@@ -2,8 +2,9 @@
 
 import { useRef } from "react"
 import type { ChangeEvent } from "react"
-import { Download, Upload, X } from "lucide-react"
+import { Download, ExternalLink, Mail, Smartphone, Upload, X } from "lucide-react"
 import type { LanguageCode, WorkshopSettings } from "@/types/calculator"
+import { LANGUAGE_OPTIONS } from "@/lib/i18n"
 import type { AppStrings } from "@/lib/i18n"
 import { CURRENCY_OPTIONS } from "@/lib/presets"
 import { parseNumberInput } from "@/lib/calculations"
@@ -84,9 +85,11 @@ export const SettingsModal = ({
                   onChange={(e) => onChange({ ...settings, language: e.target.value as LanguageCode })}
                   className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
                 >
-                  <option value="ru">Русский</option>
-                  <option value="be">Беларуская</option>
-                  <option value="en">English</option>
+                  {LANGUAGE_OPTIONS.map((lang) => (
+                    <option key={lang.code} value={lang.code}>
+                      {lang.label}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div>
@@ -257,6 +260,62 @@ export const SettingsModal = ({
                 <Upload className="h-3.5 w-3.5" />
                 {str.importJsonBtn}
               </button>
+            </div>
+          </section>
+          {/* Developer & Ecosystem */}
+          <section className="border-t border-[#DFE8E5] pt-4 dark:border-[#242E36]">
+            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-[#5D6F6A] dark:text-[#93A3AE]">
+              {str.developerTitle}
+            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F3F6F5] p-3 dark:bg-[#1C242B]">
+              <div className="flex items-center gap-3">
+                <img src="/logo.jpg" alt="3D Cost & Profit" className="h-10 w-10 rounded-xl object-cover" />
+                <div>
+                  <div className="text-sm font-bold text-[#101B18] dark:text-[#F2F6F5]">Peter Barkun</div>
+                  <div className="text-xs text-[#5D6F6A] dark:text-[#93A3AE]">Petr&apos;s Barkun Workshop</div>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href="https://play.google.com/store/apps/developer?id=Petr%27s+Barkun+Workshop"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#0E8A63] px-2.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90 dark:bg-[#22C58B] dark:text-[#0D1114]"
+                >
+                  <Smartphone className="h-3.5 w-3.5" />
+                  Google Play
+                </a>
+                <a
+                  href="https://github.com/peterbarkun1"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#C8D6D1] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#101B18] dark:border-[#323E48] dark:bg-[#151B20] dark:text-[#F2F6F5]"
+                >
+                  GitHub <ExternalLink className="h-3 w-3" />
+                </a>
+                <a
+                  href="https://linkedin.com/in/peterbarkun"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#C8D6D1] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#101B18] dark:border-[#323E48] dark:bg-[#151B20] dark:text-[#F2F6F5]"
+                >
+                  LinkedIn <ExternalLink className="h-3 w-3" />
+                </a>
+                <a
+                  href="https://behance.net/peterbarkun"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#C8D6D1] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#101B18] dark:border-[#323E48] dark:bg-[#151B20] dark:text-[#F2F6F5]"
+                >
+                  Behance <ExternalLink className="h-3 w-3" />
+                </a>
+                <a
+                  href="mailto:peterbarkun1@gmail.com"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#C8D6D1] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#101B18] dark:border-[#323E48] dark:bg-[#151B20] dark:text-[#F2F6F5]"
+                >
+                  <Mail className="h-3 w-3" /> Email
+                </a>
+              </div>
             </div>
           </section>
         </div>

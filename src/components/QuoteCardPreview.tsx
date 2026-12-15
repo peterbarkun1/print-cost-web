@@ -5,6 +5,7 @@ import { Eye, EyeOff } from "lucide-react"
 import type { CalculationResult, MaterialEntry, PrintType, WorkshopSettings } from "@/types/calculator"
 import type { AppStrings } from "@/lib/i18n"
 import { formatCompactNumber, formatDuration, formatMoney } from "@/lib/calculations"
+import { MaterialSwatchIcon } from "@/components/MaterialSwatchIcon"
 
 interface QuoteCardPreviewProps {
   str: AppStrings
@@ -115,10 +116,7 @@ export const QuoteCardPreview = ({
                 {cart.slice(0, 4).map((mat) => (
                   <div key={mat.id} className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-1.5 truncate text-[#101B18] dark:text-[#F2F6F5]">
-                      <span
-                        style={{ backgroundColor: mat.color }}
-                        className="h-2.5 w-2.5 shrink-0 rounded-full border border-[#C8D6D1] dark:border-[#323E48]"
-                      />
+                      <MaterialSwatchIcon type={mat.type ?? type} color={mat.color} size="sm" />
                       <span className="truncate">{mat.info}</span>
                     </div>
                     <span className="shrink-0 font-semibold text-[#5D6F6A] dark:text-[#93A3AE]">

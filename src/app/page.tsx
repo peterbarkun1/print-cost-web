@@ -3,12 +3,15 @@
 import { useEffect, useMemo, useState } from "react"
 import {
   Calculator,
+  ExternalLink,
   History,
+  Mail,
   Moon,
   Package,
   Plus,
   Printer as PrinterIcon,
   Settings,
+  Smartphone,
   Sun,
   X
 } from "lucide-react"
@@ -44,6 +47,7 @@ import { useLocalStorage } from "@/hooks/useLocalStorage"
 import { SlicerDropzone } from "@/components/SlicerDropzone"
 import { SummarySidebar } from "@/components/SummarySidebar"
 import { QuoteCardPreview } from "@/components/QuoteCardPreview"
+import { MaterialSwatchIcon } from "@/components/MaterialSwatchIcon"
 import { FilamentsView } from "@/components/FilamentsView"
 import { PrintersView } from "@/components/PrintersView"
 import { HistoryView } from "@/components/HistoryView"
@@ -200,7 +204,8 @@ const HomePage = () => {
       info: label,
       weight: pendingWeight,
       cost: (pendingWeight / 1000) * effectiveCostPerKg,
-      color: activeFilament?.color ?? "#10B981"
+      color: activeFilament?.color ?? "#10B981",
+      type: activeFilament?.type ?? printType
     }
     return [...cart, pendingEntry]
   }
@@ -241,7 +246,8 @@ const HomePage = () => {
       info: label,
       weight: w,
       cost: (w / 1000) * effectiveCostPerKg,
-      color: activeFilament?.color ?? "#10B981"
+      color: activeFilament?.color ?? "#10B981",
+      type: activeFilament?.type ?? printType
     }
     setCart((prev) => [...prev, entry])
     setWeightInput("")
@@ -445,20 +451,22 @@ const HomePage = () => {
     <div className="min-h-screen pb-16">
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 border-b border-[#DFE8E5] bg-white/85 backdrop-blur-md dark:border-[#242E36] dark:bg-[#0D1114]/85">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0E8A63] to-[#065F46] font-black text-white shadow-xs dark:from-[#22C58B] dark:to-[#047857] dark:text-[#0D1114]">
-              3D
-            </div>
-            <div>
-              <h1 className="text-base font-extrabold leading-tight text-[#101B18] dark:text-[#F2F6F5]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:grid md:grid-cols-[1fr_auto_1fr]">
+          <div className="flex min-w-0 items-center gap-3">
+            <img
+              src="/logo.jpg"
+              alt="3D Cost & Profit"
+              className="h-10 w-10 shrink-0 rounded-xl object-cover shadow-xs"
+            />
+            <div className="min-w-0">
+              <h1 className="truncate text-base font-extrabold leading-tight text-[#101B18] dark:text-[#F2F6F5]">
                 {settings.workshopName || str.appName}
               </h1>
-              <p className="text-xs text-[#5D6F6A] dark:text-[#93A3AE]">{str.appSubtitle}</p>
+              <p className="truncate text-xs text-[#5D6F6A] dark:text-[#93A3AE]">{str.appSubtitle}</p>
             </div>
           </div>
 
-          <nav className="flex items-center gap-1 rounded-xl bg-[#ECF2F0] p-1 dark:bg-[#151B20]" aria-label="Main">
+          <nav className="flex shrink-0 items-center gap-1 rounded-xl bg-[#ECF2F0] p-1 dark:bg-[#151B20]" aria-label="Main">
             {tabs.map((tab) => {
               const Icon = tab.icon
               const isActive = activeTab === tab.id
@@ -485,35 +493,39 @@ const HomePage = () => {
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
-            {activeTab === "calculator" && (
-              <div className="inline-flex rounded-xl border border-[#DFE8E5] bg-[#F3F6F5] p-0.5 dark:border-[#242E36] dark:bg-[#151B20]">
-                {(["FDM", "SLA"] as const).map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => {
-                      setPrintType(t)
-                      setSelectedFilamentId("custom")
-                      setSelectedPrinterId("custom")
-                    }}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
-                      printType === t
-                        ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
-                        : "text-[#5D6F6A] dark:text-[#93A3AE]"
-                    }`}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-            )}
+          <div className="flex items-center justify-end gap-2">
+            <div
+              className={`inline-flex rounded-xl border border-[#DFE8E5] bg-[#F3F6F5] p-0.5 transition-opacity dark:border-[#242E36] dark:bg-[#151B20] ${
+                activeTab === "calculator" ? "opacity-100" : "pointer-events-none opacity-0"
+              }`}
+              aria-hidden={activeTab !== "calculator"}
+            >
+              {(["FDM", "SLA"] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  tabIndex={activeTab === "calculator" ? 0 : -1}
+                  onClick={() => {
+                    setPrintType(t)
+                    setSelectedFilamentId("custom")
+                    setSelectedPrinterId("custom")
+                  }}
+                  className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                    printType === t
+                      ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
+                      : "text-[#5D6F6A] dark:text-[#93A3AE]"
+                  }`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
 
             <button
               type="button"
               onClick={() => setSettings({ ...settings, isDarkTheme: !settings.isDarkTheme })}
               aria-label={str.darkThemeLabel}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#DFE8E5] bg-white text-[#5D6F6A] transition hover:text-[#101B18] dark:border-[#242E36] dark:bg-[#151B20] dark:text-[#93A3AE] dark:hover:text-[#F2F6F5]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DFE8E5] bg-white text-[#5D6F6A] transition hover:text-[#101B18] dark:border-[#242E36] dark:bg-[#151B20] dark:text-[#93A3AE] dark:hover:text-[#F2F6F5]"
             >
               {settings.isDarkTheme ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -522,7 +534,7 @@ const HomePage = () => {
               type="button"
               onClick={() => setShowSettings(true)}
               aria-label={str.settingsTitle}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#DFE8E5] bg-white text-[#5D6F6A] transition hover:text-[#101B18] dark:border-[#242E36] dark:bg-[#151B20] dark:text-[#93A3AE] dark:hover:text-[#F2F6F5]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DFE8E5] bg-white text-[#5D6F6A] transition hover:text-[#101B18] dark:border-[#242E36] dark:bg-[#151B20] dark:text-[#93A3AE] dark:hover:text-[#F2F6F5]"
             >
               <Settings className="h-4 w-4" />
             </button>
@@ -657,10 +669,7 @@ const HomePage = () => {
                           key={entry.id}
                           className="inline-flex items-center gap-2 rounded-xl border border-[#DFE8E5] bg-[#F3F6F5] px-3 py-1.5 text-xs font-medium dark:border-[#323E48] dark:bg-[#1C242B]"
                         >
-                          <span
-                            style={{ backgroundColor: entry.color }}
-                            className="h-3 w-3 rounded-full border border-[#C8D6D1] dark:border-[#323E48]"
-                          />
+                          <MaterialSwatchIcon type={entry.type ?? printType} color={entry.color} size="sm" />
                           <span>
                             {entry.info}: <strong>{formatCompactNumber(entry.weight)}{str.gramsShort}</strong>
                           </span>
@@ -969,6 +978,60 @@ const HomePage = () => {
           />
         )}
       </main>
+
+      {/* Ecosystem & Developer Footer */}
+      <footer className="mx-auto mt-12 max-w-6xl border-t border-[#DFE8E5] px-4 pt-6 dark:border-[#242E36]">
+        <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-[#5D6F6A] dark:text-[#93A3AE]">
+          <div className="flex items-center gap-2.5">
+            <img src="/logo.jpg" alt="3D Cost & Profit" className="h-7 w-7 rounded-lg object-cover" />
+            <span>
+              <strong className="text-[#101B18] dark:text-[#F2F6F5]">3D Cost &amp; Profit</strong> · Petr&apos;s Barkun Workshop
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href="https://play.google.com/store/apps/developer?id=Petr%27s+Barkun+Workshop"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-semibold text-[#0E8A63] hover:underline dark:text-[#22C58B]"
+            >
+              <Smartphone className="h-3.5 w-3.5" />
+              {str.androidAppLabel}
+            </a>
+            <a
+              href="https://github.com/peterbarkun1"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 hover:text-[#101B18] dark:hover:text-[#F2F6F5]"
+            >
+              GitHub <ExternalLink className="h-3 w-3" />
+            </a>
+            <a
+              href="https://linkedin.com/in/peterbarkun"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 hover:text-[#101B18] dark:hover:text-[#F2F6F5]"
+            >
+              LinkedIn <ExternalLink className="h-3 w-3" />
+            </a>
+            <a
+              href="https://behance.net/peterbarkun"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 hover:text-[#101B18] dark:hover:text-[#F2F6F5]"
+            >
+              Behance <ExternalLink className="h-3 w-3" />
+            </a>
+            <a
+              href="mailto:peterbarkun1@gmail.com"
+              className="inline-flex items-center gap-1 hover:text-[#101B18] dark:hover:text-[#F2F6F5]"
+            >
+              <Mail className="h-3 w-3" /> peterbarkun1@gmail.com
+            </a>
+          </div>
+        </div>
+      </footer>
 
       {showSettings && (
         <SettingsModal

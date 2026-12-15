@@ -32,7 +32,10 @@ export const CURRENCY_OPTIONS: { symbol: string; label: string }[] = [
   { symbol: "Br", label: "BYN (Br)" },
   { symbol: "₽", label: "RUB (₽)" },
   { symbol: "$", label: "USD ($)" },
-  { symbol: "€", label: "EUR (€)" }
+  { symbol: "€", label: "EUR (€)" },
+  { symbol: "zł", label: "PLN (zł)" },
+  { symbol: "₸", label: "KZT (₸)" },
+  { symbol: "₴", label: "UAH (₴)" }
 ]
 
 export const createStarterFilaments = (): Filament[] => [

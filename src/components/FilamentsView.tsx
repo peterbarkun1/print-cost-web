@@ -6,6 +6,7 @@ import type { Filament, PrintType } from "@/types/calculator"
 import type { AppStrings } from "@/lib/i18n"
 import { FILAMENT_PRESET_COLORS } from "@/lib/presets"
 import { formatCompactNumber, formatMoney, parseNumberInput } from "@/lib/calculations"
+import { MaterialSwatchIcon } from "@/components/MaterialSwatchIcon"
 
 interface FilamentsViewProps {
   str: AppStrings
@@ -255,10 +256,7 @@ export const FilamentsView = ({ str, currencySymbol, filaments, onChange }: Fila
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3">
-                    <span
-                      style={{ backgroundColor: item.color }}
-                      className="h-9 w-9 shrink-0 rounded-full border border-[#C8D6D1] dark:border-[#323E48]"
-                    />
+                    <MaterialSwatchIcon type={item.type} color={item.color} size="lg" />
                     <div>
                       <div className="font-bold text-[#101B18] dark:text-[#F2F6F5]">{item.name}</div>
                       <div className="text-xs text-[#5D6F6A] dark:text-[#93A3AE]">
