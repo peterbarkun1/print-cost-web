@@ -1,0 +1,266 @@
+"use client"
+
+import { useRef } from "react"
+import type { ChangeEvent } from "react"
+import { Download, Upload, X } from "lucide-react"
+import type { LanguageCode, WorkshopSettings } from "@/types/calculator"
+import type { AppStrings } from "@/lib/i18n"
+import { CURRENCY_OPTIONS } from "@/lib/presets"
+import { parseNumberInput } from "@/lib/calculations"
+
+interface SettingsModalProps {
+  str: AppStrings
+  settings: WorkshopSettings
+  onChange: (next: WorkshopSettings) => void
+  onClose: () => void
+  onExportBackup: () => void
+  onImportBackup: (file: File) => void
+}
+
+export const SettingsModal = ({
+  str,
+  settings,
+  onChange,
+  onClose,
+  onExportBackup,
+  onImportBackup
+}: SettingsModalProps) => {
+  const backupInputRef = useRef<HTMLInputElement | null>(null)
+  const logoInputRef = useRef<HTMLInputElement | null>(null)
+
+  const handleLogoUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        onChange({ ...settings, workshopLogoDataUrl: reader.result })
+      }
+    }
+    reader.readAsDataURL(file)
+    e.target.value = ""
+  }
+
+  const handleBackupUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    onImportBackup(file)
+    e.target.value = ""
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-label={str.settingsTitle}
+    >
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#DFE8E5] bg-white p-6 shadow-xl dark:border-[#242E36] dark:bg-[#151B20]">
+        <div className="flex items-center justify-between border-b border-[#DFE8E5] pb-4 dark:border-[#242E36]">
+          <h2 className="text-lg font-extrabold text-[#101B18] dark:text-[#F2F6F5]">{str.settingsTitle}</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="rounded-xl p-1.5 text-[#5D6F6A] hover:bg-[#ECF2F0] dark:text-[#93A3AE] dark:hover:bg-[#1C242B]"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="mt-5 space-y-6">
+          {/* Appearance & Language */}
+          <section>
+            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-[#5D6F6A] dark:text-[#93A3AE]">
+              {str.settingsAppearanceSection}
+            </h3>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                  {str.langLabel}
+                </label>
+                <select
+                  value={settings.language}
+                  onChange={(e) => onChange({ ...settings, language: e.target.value as LanguageCode })}
+                  className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
+                >
+                  <option value="ru">Русский</option>
+                  <option value="be">Беларуская</option>
+                  <option value="en">English</option>
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                  {str.currencyLabel}
+                </label>
+                <select
+                  value={settings.currencySymbol}
+                  onChange={(e) => onChange({ ...settings, currencySymbol: e.target.value })}
+                  className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
+                >
+                  {CURRENCY_OPTIONS.map((c) => (
+                    <option key={c.symbol} value={c.symbol}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex items-end">
+                <label className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm dark:border-[#323E48] dark:bg-[#1C242B]">
+                  <span>{str.darkThemeLabel}</span>
+                  <input
+                    type="checkbox"
+                    checked={settings.isDarkTheme}
+                    onChange={(e) => onChange({ ...settings, isDarkTheme: e.target.checked })}
+                    className="h-4 w-4 accent-[#0E8A63]"
+                  />
+                </label>
+              </div>
+            </div>
+          </section>
+
+          {/* Business Defaults */}
+          <section>
+            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-[#5D6F6A] dark:text-[#93A3AE]">
+              {str.settingsBusinessSection}
+            </h3>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                  {str.priceKwh} ({settings.currencySymbol})
+                </label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={String(settings.electricityRate)}
+                  onChange={(e) => onChange({ ...settings, electricityRate: parseNumberInput(e.target.value) })}
+                  className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                  {str.laborRateLabel} ({settings.currencySymbol}{str.perHourShort})
+                </label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={String(settings.laborRate)}
+                  onChange={(e) => onChange({ ...settings, laborRate: parseNumberInput(e.target.value) })}
+                  className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* Workshop Branding */}
+          <section>
+            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-[#5D6F6A] dark:text-[#93A3AE]">
+              {str.settingsWorkshopSection}
+            </h3>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                  {str.workshopNameLabel}
+                </label>
+                <input
+                  type="text"
+                  value={settings.workshopName}
+                  onChange={(e) => onChange({ ...settings, workshopName: e.target.value })}
+                  placeholder="Barkun 3D Studio"
+                  className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                  {str.workshopContactsLabel}
+                </label>
+                <input
+                  type="text"
+                  value={settings.workshopContacts}
+                  onChange={(e) => onChange({ ...settings, workshopContacts: e.target.value })}
+                  placeholder="@my3dworkshop · +375..."
+                  className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
+                />
+              </div>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <input
+                ref={logoInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                onChange={handleLogoUpload}
+                className="hidden"
+              />
+              {settings.workshopLogoDataUrl && (
+                <img
+                  src={settings.workshopLogoDataUrl}
+                  alt="Workshop logo"
+                  className="h-11 w-11 rounded-xl border border-[#C8D6D1] object-cover dark:border-[#323E48]"
+                />
+              )}
+              <button
+                type="button"
+                onClick={() => logoInputRef.current?.click()}
+                className="rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-xs font-semibold text-[#101B18] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5]"
+              >
+                {str.workshopLogoLabel}
+              </button>
+              {settings.workshopLogoDataUrl && (
+                <button
+                  type="button"
+                  onClick={() => onChange({ ...settings, workshopLogoDataUrl: "" })}
+                  className="text-xs font-medium text-[#DC2626] dark:text-[#F87171]"
+                >
+                  {str.workshopLogoClear}
+                </button>
+              )}
+            </div>
+
+            <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs text-[#5D6F6A] dark:text-[#93A3AE]">
+              <input
+                type="checkbox"
+                checked={settings.showWatermark}
+                onChange={(e) => onChange({ ...settings, showWatermark: e.target.checked })}
+                className="h-4 w-4 accent-[#0E8A63]"
+              />
+              <span>{str.showWatermarkLabel}</span>
+            </label>
+          </section>
+
+          {/* JSON Backup */}
+          <section className="border-t border-[#DFE8E5] pt-4 dark:border-[#242E36]">
+            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-[#5D6F6A] dark:text-[#93A3AE]">
+              {str.settingsBackupSection}
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={onExportBackup}
+                className="inline-flex items-center gap-2 rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-xs font-semibold text-[#101B18] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5]"
+              >
+                <Download className="h-3.5 w-3.5" />
+                {str.exportJsonBtn}
+              </button>
+              <input
+                ref={backupInputRef}
+                type="file"
+                accept="application/json,.json"
+                onChange={handleBackupUpload}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => backupInputRef.current?.click()}
+                className="inline-flex items-center gap-2 rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-xs font-semibold text-[#101B18] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5]"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                {str.importJsonBtn}
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  )
+}

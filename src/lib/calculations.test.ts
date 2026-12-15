@@ -1,0 +1,78 @@
+import assert from "node:assert/strict"
+import { describe, it } from "node:test"
+import { calculatePrintCost, formatCompactNumber, parseNumberInput } from "./calculations.ts"
+
+describe("calculatePrintCost (parity with Android CalculationUnitTest)", () => {
+  it("parses dot and comma decimals safely", () => {
+    assert.equal(parseNumberInput("15.5"), 15.5)
+    assert.equal(parseNumberInput("15,5"), 15.5)
+    assert.equal(parseNumberInput("abc"), 0)
+    assert.equal(parseNumberInput(""), 0)
+  })
+
+  it("formats compact numbers", () => {
+    assert.equal(formatCompactNumber(20), "20")
+    assert.equal(formatCompactNumber(20.5), "20.5")
+  })
+
+  it("matches Android CalculationUnitTest exact numbers", () => {
+    const res = calculatePrintCost({
+      cart: [],
+      pendingWeightGrams: 100,
+      pendingCostPerKg: 20,
+      purgeWeightGrams: 25,
+      purgeCostPerKg: 20,
+      hours: 10,
+      minutes: 0,
+      watts: 300,
+      kwhRate: 0.5,
+      printerCost: 2000,
+      printerLifespan: 2000,
+      laborRate: 20,
+      laborMinutes: 30,
+      hardwareCost: 5,
+      wastePercent: 10,
+      markupPercent: 100,
+      quantity: 1
+    })
+
+    assert.ok(Math.abs(res.pendingMaterialCost - 2.0) < 0.001)
+    assert.ok(Math.abs(res.purgeCost - 0.5) < 0.001)
+    assert.ok(Math.abs(res.totalMaterialCost - 2.5) < 0.001)
+    assert.ok(Math.abs(res.totalWeightGrams - 125) < 0.001)
+    assert.ok(Math.abs(res.energyCost - 1.5) < 0.001)
+    assert.ok(Math.abs(res.depreciationCost - 10.0) < 0.001)
+    assert.ok(Math.abs(res.laborCost - 10.0) < 0.001)
+    assert.ok(Math.abs(res.hardwareCost - 5.0) < 0.001)
+    assert.ok(Math.abs(res.subtotalCost - 29.0) < 0.001)
+    assert.ok(Math.abs(res.wasteCost - 2.9) < 0.001)
+    assert.ok(Math.abs(res.totalCost - 31.9) < 0.001)
+    assert.ok(Math.abs(res.totalProfit - 31.9) < 0.001)
+    assert.ok(Math.abs(res.totalSellPrice - 63.8) < 0.001)
+  })
+
+  it("scales totals cleanly by batch quantity", () => {
+    const res = calculatePrintCost({
+      cart: [{ id: "1", info: "PLA Matte Black", weight: 50, cost: 2.75, color: "#1F2937" }],
+      pendingWeightGrams: 0,
+      pendingCostPerKg: 0,
+      purgeWeightGrams: 0,
+      purgeCostPerKg: 0,
+      hours: 2,
+      minutes: 0,
+      watts: 150,
+      kwhRate: 0.25,
+      printerCost: 1000,
+      printerLifespan: 2000,
+      laborRate: 0,
+      laborMinutes: 0,
+      hardwareCost: 0,
+      wastePercent: 0,
+      markupPercent: 100,
+      quantity: 4
+    })
+
+    assert.equal(res.totalWeightGrams, 200)
+    assert.ok(Math.abs(res.totalSellPrice - res.unitSellPrice * 4) < 0.001)
+  })
+})

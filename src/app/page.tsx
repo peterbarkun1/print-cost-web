@@ -1,0 +1,984 @@
+"use client"
+
+import { useEffect, useMemo, useState } from "react"
+import {
+  Calculator,
+  History,
+  Moon,
+  Package,
+  Plus,
+  Printer as PrinterIcon,
+  Settings,
+  Sun,
+  X
+} from "lucide-react"
+import type {
+  Filament,
+  HistoryItem,
+  MaterialEntry,
+  OrderStatus,
+  Printer,
+  PrintType,
+  SlicerParseResult,
+  WorkshopSettings
+} from "@/types/calculator"
+import {
+  createStarterFilaments,
+  createStarterPrinters,
+  DEFAULT_SETTINGS
+} from "@/lib/presets"
+import {
+  calculatePrintCost,
+  formatCompactNumber,
+  formatMoney,
+  parseNumberInput
+} from "@/lib/calculations"
+import { getStrings } from "@/lib/i18n"
+import {
+  buildFullReceipt,
+  buildShortReceipt,
+  exportQuotePdf,
+  exportQuotePng
+} from "@/lib/quoteExporter"
+import { useLocalStorage } from "@/hooks/useLocalStorage"
+import { SlicerDropzone } from "@/components/SlicerDropzone"
+import { SummarySidebar } from "@/components/SummarySidebar"
+import { FilamentsView } from "@/components/FilamentsView"
+import { PrintersView } from "@/components/PrintersView"
+import { HistoryView } from "@/components/HistoryView"
+import { SettingsModal } from "@/components/SettingsModal"
+
+type ActiveTab = "calculator" | "materials" | "printers" | "history"
+
+const MARKUP_PRESETS = [50, 100, 150, 200, 300]
+
+const HomePage = () => {
+  const [activeTab, setActiveTab] = useState<ActiveTab>("calculator")
+  const [showSettings, setShowSettings] = useState(false)
+  const [toast, setToast] = useState<string | null>(null)
+
+  const [settings, setSettings] = useLocalStorage<WorkshopSettings>("pcc_settings_v1", DEFAULT_SETTINGS)
+  const [filaments, setFilaments] = useLocalStorage<Filament[]>("pcc_filaments_v1", createStarterFilaments())
+  const [printers, setPrinters] = useLocalStorage<Printer[]>("pcc_printers_v1", createStarterPrinters())
+  const [history, setHistory] = useLocalStorage<HistoryItem[]>("pcc_history_v1", [])
+
+  // Calculator state
+  const [printType, setPrintType] = useState<PrintType>("FDM")
+  const [parsedFile, setParsedFile] = useState<SlicerParseResult | null>(null)
+  const [projectName, setProjectName] = useState("")
+  const [clientName, setClientName] = useState("")
+  const [quantityInput, setQuantityInput] = useState("1")
+
+  const [selectedFilamentId, setSelectedFilamentId] = useState<string>("custom")
+  const [customCostPerKg, setCustomCostPerKg] = useState("55")
+  const [weightInput, setWeightInput] = useState("80")
+  const [cart, setCart] = useState<MaterialEntry[]>([])
+
+  const [hoursInput, setHoursInput] = useState("3")
+  const [minutesInput, setMinutesInput] = useState("30")
+  const [selectedPrinterId, setSelectedPrinterId] = useState<string>("custom")
+  const [customWatts, setCustomWatts] = useState("150")
+  const [customPrinterCost, setCustomPrinterCost] = useState("1400")
+  const [customLifespan, setCustomLifespan] = useState("3000")
+
+  // Progressive disclosure add-ons
+  const [showAms, setShowAms] = useState(false)
+  const [showLabor, setShowLabor] = useState(false)
+  const [showHardware, setShowHardware] = useState(false)
+  const [showWaste, setShowWaste] = useState(true)
+
+  const [purgeWeightInput, setPurgeWeightInput] = useState("")
+  const [laborMinutesInput, setLaborMinutesInput] = useState("")
+  const [hardwareCostInput, setHardwareCostInput] = useState("")
+  const [wastePercentInput, setWastePercentInput] = useState(String(DEFAULT_SETTINGS.defaultWastePercent))
+  const [markupInput, setMarkupInput] = useState(String(DEFAULT_SETTINGS.defaultMarkupPercent))
+
+  const str = useMemo(() => getStrings(settings.language), [settings.language])
+
+  useEffect(() => {
+    const root = document.documentElement
+    if (settings.isDarkTheme) {
+      root.classList.add("dark")
+    } else {
+      root.classList.remove("dark")
+    }
+    root.lang = settings.language
+  }, [settings.isDarkTheme, settings.language])
+
+  const triggerToast = (msg: string) => {
+    setToast(msg)
+    window.setTimeout(() => {
+      setToast((prev) => (prev === msg ? null : prev))
+    }, 2600)
+  }
+
+  const filteredFilaments = useMemo(
+    () => filaments.filter((f) => f.type === printType),
+    [filaments, printType]
+  )
+
+  const filteredPrinters = useMemo(
+    () => printers.filter((p) => p.type === printType),
+    [printers, printType]
+  )
+
+  const activeFilament = useMemo(
+    () => filteredFilaments.find((f) => f.id === selectedFilamentId) ?? null,
+    [filteredFilaments, selectedFilamentId]
+  )
+
+  const activePrinter = useMemo(
+    () => filteredPrinters.find((p) => p.id === selectedPrinterId) ?? null,
+    [filteredPrinters, selectedPrinterId]
+  )
+
+  const effectiveCostPerKg = activeFilament ? activeFilament.cost : parseNumberInput(customCostPerKg)
+  const effectiveWatts = activePrinter ? activePrinter.power : parseNumberInput(customWatts)
+  const effectivePrinterCost = activePrinter ? activePrinter.cost : parseNumberInput(customPrinterCost)
+  const effectiveLifespan = activePrinter ? activePrinter.lifespan : parseNumberInput(customLifespan)
+
+  const quantity = Math.max(1, Math.floor(parseNumberInput(quantityInput) || 1))
+  const wastePercent = showWaste ? parseNumberInput(wastePercentInput) : 0
+  const markupPercent = parseNumberInput(markupInput)
+
+  const calc = useMemo(
+    () =>
+      calculatePrintCost({
+        cart,
+        pendingWeightGrams: parseNumberInput(weightInput),
+        pendingCostPerKg: effectiveCostPerKg,
+        purgeWeightGrams: showAms ? parseNumberInput(purgeWeightInput) : 0,
+        purgeCostPerKg: effectiveCostPerKg,
+        hours: parseNumberInput(hoursInput),
+        minutes: parseNumberInput(minutesInput),
+        watts: effectiveWatts,
+        kwhRate: settings.electricityRate,
+        printerCost: effectivePrinterCost,
+        printerLifespan: effectiveLifespan,
+        laborRate: settings.laborRate,
+        laborMinutes: showLabor ? parseNumberInput(laborMinutesInput) : 0,
+        hardwareCost: showHardware ? parseNumberInput(hardwareCostInput) : 0,
+        wastePercent,
+        markupPercent,
+        quantity
+      }),
+    [
+      cart,
+      weightInput,
+      effectiveCostPerKg,
+      showAms,
+      purgeWeightInput,
+      hoursInput,
+      minutesInput,
+      effectiveWatts,
+      settings.electricityRate,
+      effectivePrinterCost,
+      effectiveLifespan,
+      settings.laborRate,
+      showLabor,
+      laborMinutesInput,
+      showHardware,
+      hardwareCostInput,
+      wastePercent,
+      markupPercent,
+      quantity
+    ]
+  )
+
+  const getEffectiveCart = (): MaterialEntry[] => {
+    const pendingWeight = parseNumberInput(weightInput)
+    if (pendingWeight <= 0) return cart
+
+    const label = activeFilament
+      ? `${activeFilament.name} (${activeFilament.materialType})`
+      : `${printType} ${str.customMat}`
+
+    const pendingEntry: MaterialEntry = {
+      id: "pending",
+      filamentId: activeFilament?.id,
+      info: label,
+      weight: pendingWeight,
+      cost: (pendingWeight / 1000) * effectiveCostPerKg,
+      color: activeFilament?.color ?? "#10B981"
+    }
+    return [...cart, pendingEntry]
+  }
+
+  const handleParsedFile = (result: SlicerParseResult) => {
+    setParsedFile(result)
+    if (!projectName.trim()) {
+      setProjectName(result.fileName.replace(/\.(3mf|gcode|gco|g)$/i, ""))
+    }
+    if (result.weightGrams !== undefined) {
+      setWeightInput(String(result.weightGrams))
+    }
+    if (result.purgeGrams !== undefined && result.purgeGrams > 0) {
+      setShowAms(true)
+      setPurgeWeightInput(String(result.purgeGrams))
+    }
+    if (result.hours !== undefined) setHoursInput(String(result.hours))
+    if (result.minutes !== undefined) setMinutesInput(String(result.minutes))
+
+    if (result.materialType) {
+      const matched = filteredFilaments.find(
+        (f) => f.materialType.toLowerCase() === result.materialType?.toLowerCase()
+      )
+      if (matched) setSelectedFilamentId(matched.id)
+    }
+  }
+
+  const handleAddToCart = () => {
+    const w = parseNumberInput(weightInput)
+    if (w <= 0) return
+    const label = activeFilament
+      ? `${activeFilament.name} (${activeFilament.materialType})`
+      : `${printType} ${str.customMat}`
+
+    const entry: MaterialEntry = {
+      id: crypto.randomUUID(),
+      filamentId: activeFilament?.id,
+      info: label,
+      weight: w,
+      cost: (w / 1000) * effectiveCostPerKg,
+      color: activeFilament?.color ?? "#10B981"
+    }
+    setCart((prev) => [...prev, entry])
+    setWeightInput("")
+  }
+
+  const handleRemoveCartItem = (id: string) => {
+    setCart((prev) => prev.filter((item) => item.id !== id))
+  }
+
+  const handleReset = () => {
+    setParsedFile(null)
+    setProjectName("")
+    setClientName("")
+    setQuantityInput("1")
+    setWeightInput("")
+    setCart([])
+    setHoursInput("")
+    setMinutesInput("")
+    setPurgeWeightInput("")
+    setLaborMinutesInput("")
+    setHardwareCostInput("")
+  }
+
+  const handleSaveOrder = () => {
+    const effectiveCart = getEffectiveCart()
+    const item: HistoryItem = {
+      id: crypto.randomUUID(),
+      name: projectName.trim() || `${printType} #${history.length + 1}`,
+      clientName: clientName.trim(),
+      status: "quote",
+      quantity,
+      cart: effectiveCart,
+      totalWeight: calc.totalWeightGrams,
+      hours: calc.totalHours,
+      totalMatCost: calc.totalMaterialCost,
+      electricityCost: calc.energyCost,
+      depreciationCost: calc.depreciationCost,
+      laborCost: calc.laborCost,
+      hardwareCost: calc.hardwareCost,
+      wasteCost: calc.wasteCost,
+      wastePercent,
+      totalCost: calc.totalCost,
+      markup: markupPercent,
+      profit: calc.totalProfit,
+      sellPrice: calc.totalSellPrice,
+      date: Date.now(),
+      type: printType,
+      previewDataUrl: parsedFile?.previewDataUrl
+    }
+    setHistory((prev) => [item, ...prev])
+    triggerToast(str.savedToast)
+  }
+
+  const handleCopyShort = async () => {
+    const text = buildShortReceipt({
+      str,
+      settings,
+      projectName,
+      clientName,
+      quantity,
+      type: printType,
+      cart: getEffectiveCart(),
+      calc,
+      wastePercent,
+      markupPercent
+    })
+    await navigator.clipboard.writeText(text)
+    triggerToast(str.copiedToast)
+  }
+
+  const handleCopyFull = async () => {
+    const text = buildFullReceipt({
+      str,
+      settings,
+      projectName,
+      clientName,
+      quantity,
+      type: printType,
+      cart: getEffectiveCart(),
+      calc,
+      wastePercent,
+      markupPercent
+    })
+    await navigator.clipboard.writeText(text)
+    triggerToast(str.copiedToast)
+  }
+
+  const handleExportPng = () => {
+    void exportQuotePng({
+      str,
+      settings,
+      projectName,
+      clientName,
+      quantity,
+      type: printType,
+      cart: getEffectiveCart(),
+      calc,
+      wastePercent,
+      markupPercent,
+      previewDataUrl: parsedFile?.previewDataUrl
+    })
+  }
+
+  const handleExportPdf = () => {
+    exportQuotePdf({
+      str,
+      settings,
+      projectName,
+      clientName,
+      quantity,
+      type: printType,
+      cart: getEffectiveCart(),
+      calc,
+      wastePercent,
+      markupPercent,
+      previewDataUrl: parsedFile?.previewDataUrl
+    })
+  }
+
+  const handleOrderStatusChange = (id: string, status: OrderStatus) => {
+    setHistory((prev) => prev.map((item) => (item.id === id ? { ...item, status } : item)))
+  }
+
+  const handleDeductSpool = (order: HistoryItem) => {
+    if (order.spoolDeducted) return
+    setFilaments((prev) =>
+      prev.map((spool) => {
+        const usedForSpool = order.cart
+          .filter((entry) => entry.filamentId === spool.id)
+          .reduce((acc, entry) => acc + entry.weight * order.quantity, 0)
+        if (usedForSpool <= 0) return spool
+        return {
+          ...spool,
+          remainingGrams: Math.max(0, Number((spool.remainingGrams - usedForSpool).toFixed(1)))
+        }
+      })
+    )
+    setHistory((prev) =>
+      prev.map((item) => (item.id === order.id ? { ...item, spoolDeducted: true } : item))
+    )
+  }
+
+  const handleLoadHistoryItem = (item: HistoryItem) => {
+    setPrintType(item.type)
+    setProjectName(item.name)
+    setClientName(item.clientName)
+    setQuantityInput(String(item.quantity || 1))
+    setCart(item.cart)
+    setWeightInput("")
+    const totalMins = Math.round(item.hours * 60)
+    setHoursInput(String(Math.floor(totalMins / 60)))
+    setMinutesInput(String(totalMins % 60))
+    setMarkupInput(String(item.markup))
+    setWastePercentInput(String(item.wastePercent))
+    setActiveTab("calculator")
+  }
+
+  const handleExportBackup = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      settings,
+      filaments,
+      printers,
+      history
+    }
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = `3d-cost-profit-backup-${new Date().toISOString().slice(0, 10)}.json`
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const handleImportBackup = async (file: File) => {
+    try {
+      const parsed = JSON.parse(await file.text()) as {
+        settings?: WorkshopSettings
+        filaments?: Filament[]
+        printers?: Printer[]
+        history?: HistoryItem[]
+      }
+      if (parsed.settings) setSettings(parsed.settings)
+      if (Array.isArray(parsed.filaments)) setFilaments(parsed.filaments)
+      if (Array.isArray(parsed.printers)) setPrinters(parsed.printers)
+      if (Array.isArray(parsed.history)) setHistory(parsed.history)
+      triggerToast(str.importSuccessToast)
+    } catch {
+      triggerToast(str.importErrorToast)
+    }
+  }
+
+  const tabs: { id: ActiveTab; label: string; icon: typeof Calculator }[] = [
+    { id: "calculator", label: str.tabCalc, icon: Calculator },
+    { id: "materials", label: str.tabMaterials, icon: Package },
+    { id: "printers", label: str.tabPrinters, icon: PrinterIcon },
+    { id: "history", label: str.tabHistory, icon: History }
+  ]
+
+  return (
+    <div className="min-h-screen pb-16">
+      {/* Top Navigation */}
+      <header className="sticky top-0 z-30 border-b border-[#DFE8E5] bg-white/85 backdrop-blur-md dark:border-[#242E36] dark:bg-[#0D1114]/85">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0E8A63] to-[#065F46] font-black text-white shadow-xs dark:from-[#22C58B] dark:to-[#047857] dark:text-[#0D1114]">
+              3D
+            </div>
+            <div>
+              <h1 className="text-base font-extrabold leading-tight text-[#101B18] dark:text-[#F2F6F5]">
+                {settings.workshopName || str.appName}
+              </h1>
+              <p className="text-xs text-[#5D6F6A] dark:text-[#93A3AE]">{str.appSubtitle}</p>
+            </div>
+          </div>
+
+          <nav className="flex items-center gap-1 rounded-xl bg-[#ECF2F0] p-1 dark:bg-[#151B20]" aria-label="Main">
+            {tabs.map((tab) => {
+              const Icon = tab.icon
+              const isActive = activeTab === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    isActive
+                      ? "bg-white text-[#0E8A63] shadow-xs dark:bg-[#212A32] dark:text-[#22C58B]"
+                      : "text-[#5D6F6A] hover:text-[#101B18] dark:text-[#93A3AE] dark:hover:text-[#F2F6F5]"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{tab.label}</span>
+                  {tab.id === "history" && history.length > 0 && (
+                    <span className="rounded-full bg-[#0E8A63]/15 px-1.5 py-0.2 text-[10px] font-bold text-[#0E8A63] dark:bg-[#22C58B]/20 dark:text-[#22C58B]">
+                      {history.length}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            {activeTab === "calculator" && (
+              <div className="inline-flex rounded-xl border border-[#DFE8E5] bg-[#F3F6F5] p-0.5 dark:border-[#242E36] dark:bg-[#151B20]">
+                {(["FDM", "SLA"] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => {
+                      setPrintType(t)
+                      setSelectedFilamentId("custom")
+                      setSelectedPrinterId("custom")
+                    }}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                      printType === t
+                        ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
+                        : "text-[#5D6F6A] dark:text-[#93A3AE]"
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setSettings({ ...settings, isDarkTheme: !settings.isDarkTheme })}
+              aria-label={str.darkThemeLabel}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#DFE8E5] bg-white text-[#5D6F6A] transition hover:text-[#101B18] dark:border-[#242E36] dark:bg-[#151B20] dark:text-[#93A3AE] dark:hover:text-[#F2F6F5]"
+            >
+              {settings.isDarkTheme ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowSettings(true)}
+              aria-label={str.settingsTitle}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#DFE8E5] bg-white text-[#5D6F6A] transition hover:text-[#101B18] dark:border-[#242E36] dark:bg-[#151B20] dark:text-[#93A3AE] dark:hover:text-[#F2F6F5]"
+            >
+              <Settings className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="mx-auto max-w-6xl px-4 pt-6">
+        {activeTab === "calculator" && (
+          <div className="grid gap-6 lg:grid-cols-12">
+            <div className="space-y-4 lg:col-span-7 xl:col-span-8">
+              <SlicerDropzone
+                str={str}
+                parsedFile={parsedFile}
+                onParsed={handleParsedFile}
+                onClear={() => setParsedFile(null)}
+              />
+
+              {/* Project & Client info */}
+              <section className="rounded-2xl border border-[#DFE8E5] bg-white p-5 dark:border-[#242E36] dark:bg-[#151B20]">
+                <div className="grid gap-3 sm:grid-cols-12">
+                  <div className="sm:col-span-6">
+                    <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                      {str.projectNameLabel}
+                    </label>
+                    <input
+                      type="text"
+                      value={projectName}
+                      onChange={(e) => setProjectName(e.target.value)}
+                      placeholder={str.projectNamePlaceholder}
+                      className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                    />
+                  </div>
+                  <div className="sm:col-span-4">
+                    <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                      {str.clientNameLabel}
+                    </label>
+                    <input
+                      type="text"
+                      value={clientName}
+                      onChange={(e) => setClientName(e.target.value)}
+                      placeholder={str.clientNamePlaceholder}
+                      className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                      {str.quantityLabel}
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={quantityInput}
+                      onChange={(e) => setQuantityInput(e.target.value)}
+                      className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                    />
+                  </div>
+                </div>
+              </section>
+
+              {/* Material Card */}
+              <section className="rounded-2xl border border-[#DFE8E5] bg-white p-5 dark:border-[#242E36] dark:bg-[#151B20]">
+                <div className="mb-3 flex items-center justify-between">
+                  <h2 className="text-sm font-bold text-[#101B18] dark:text-[#F2F6F5]">{str.materialGroup}</h2>
+                  <button
+                    type="button"
+                    onClick={handleAddToCart}
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#D9F3E8] px-2.5 py-1 text-xs font-semibold text-[#0E8A63] transition hover:opacity-90 dark:bg-[#103327] dark:text-[#22C58B]"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    {str.addAnotherMaterial}
+                  </button>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                      {str.selectMat}
+                    </label>
+                    <select
+                      value={selectedFilamentId}
+                      onChange={(e) => setSelectedFilamentId(e.target.value)}
+                      className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                    >
+                      <option value="custom">{str.customMat}</option>
+                      {filteredFilaments.map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {f.name} ({f.materialType}) — {formatMoney(f.cost, settings.currencySymbol)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                      {str.pricePerUnit} ({settings.currencySymbol})
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      disabled={Boolean(activeFilament)}
+                      value={activeFilament ? String(activeFilament.cost) : customCostPerKg}
+                      onChange={(e) => setCustomCostPerKg(e.target.value)}
+                      className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none disabled:opacity-60 focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                      {str.weight}
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={weightInput}
+                      onChange={(e) => setWeightInput(e.target.value)}
+                      placeholder="0"
+                      className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                    />
+                  </div>
+                </div>
+
+                {cart.length > 0 && (
+                  <div className="mt-4 space-y-2 border-t border-[#DFE8E5] pt-3 dark:border-[#242E36]">
+                    <div className="text-xs font-semibold text-[#5D6F6A] dark:text-[#93A3AE]">
+                      {str.addedMaterialsLabel}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {cart.map((entry) => (
+                        <span
+                          key={entry.id}
+                          className="inline-flex items-center gap-2 rounded-xl border border-[#DFE8E5] bg-[#F3F6F5] px-3 py-1.5 text-xs font-medium dark:border-[#323E48] dark:bg-[#1C242B]"
+                        >
+                          <span
+                            style={{ backgroundColor: entry.color }}
+                            className="h-3 w-3 rounded-full border border-[#C8D6D1] dark:border-[#323E48]"
+                          />
+                          <span>
+                            {entry.info}: <strong>{formatCompactNumber(entry.weight)}{str.gramsShort}</strong>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveCartItem(entry.id)}
+                            aria-label="Remove material"
+                            className="text-[#5D6F6A] hover:text-[#DC2626] dark:text-[#93A3AE] dark:hover:text-[#F87171]"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </section>
+
+              {/* Print Time & Printer */}
+              <section className="rounded-2xl border border-[#DFE8E5] bg-white p-5 dark:border-[#242E36] dark:bg-[#151B20]">
+                <h2 className="mb-3 text-sm font-bold text-[#101B18] dark:text-[#F2F6F5]">{str.orderParamsTitle}</h2>
+                <div className="grid gap-3 sm:grid-cols-12">
+                  <div className="sm:col-span-3">
+                    <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                      {str.printTime} ({str.hoursShort})
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={hoursInput}
+                      onChange={(e) => setHoursInput(e.target.value)}
+                      placeholder="0"
+                      className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                    />
+                  </div>
+                  <div className="sm:col-span-3">
+                    <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                      {str.printTime} ({str.minutesShort})
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={minutesInput}
+                      onChange={(e) => setMinutesInput(e.target.value)}
+                      placeholder="0"
+                      className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                    />
+                  </div>
+                  <div className="sm:col-span-6">
+                    <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                      {str.selectPrinter}
+                    </label>
+                    <select
+                      value={selectedPrinterId}
+                      onChange={(e) => setSelectedPrinterId(e.target.value)}
+                      className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                    >
+                      <option value="custom">{str.customPrinter}</option>
+                      {filteredPrinters.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name} ({p.power}{str.wattsShort})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {!activePrinter && (
+                  <div className="mt-3 grid gap-3 border-t border-[#DFE8E5] pt-3 sm:grid-cols-3 dark:border-[#242E36]">
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                        {str.power}
+                      </label>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={customWatts}
+                        onChange={(e) => setCustomWatts(e.target.value)}
+                        className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                        {str.printerPrice} ({settings.currencySymbol})
+                      </label>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={customPrinterCost}
+                        onChange={(e) => setCustomPrinterCost(e.target.value)}
+                        className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                        {str.lifespan}
+                      </label>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={customLifespan}
+                        onChange={(e) => setCustomLifespan(e.target.value)}
+                        className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
+                      />
+                    </div>
+                  </div>
+                )}
+              </section>
+
+              {/* Add-ons (Progressive Disclosure Chips) */}
+              <section className="rounded-2xl border border-[#DFE8E5] bg-white p-5 dark:border-[#242E36] dark:bg-[#151B20]">
+                <h2 className="mb-3 text-sm font-bold text-[#101B18] dark:text-[#F2F6F5]">{str.extrasTitle}</h2>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { key: "ams", label: str.chipAms, active: showAms, toggle: () => setShowAms((v) => !v) },
+                    { key: "labor", label: str.chipLabor, active: showLabor, toggle: () => setShowLabor((v) => !v) },
+                    { key: "hw", label: str.chipHardware, active: showHardware, toggle: () => setShowHardware((v) => !v) },
+                    { key: "waste", label: str.chipWaste, active: showWaste, toggle: () => setShowWaste((v) => !v) }
+                  ].map((chip) => (
+                    <button
+                      key={chip.key}
+                      type="button"
+                      onClick={chip.toggle}
+                      className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                        chip.active
+                          ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
+                          : "border border-[#C8D6D1] bg-[#F3F6F5] text-[#5D6F6A] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#93A3AE]"
+                      }`}
+                    >
+                      {chip.label}
+                    </button>
+                  ))}
+                </div>
+
+                {(showAms || showLabor || showHardware || showWaste) && (
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    {showAms && (
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                          {str.purgeLabel}
+                        </label>
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          value={purgeWeightInput}
+                          onChange={(e) => setPurgeWeightInput(e.target.value)}
+                          placeholder="0"
+                          className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
+                        />
+                      </div>
+                    )}
+                    {showLabor && (
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                          {str.laborMinutesLabel} ({formatMoney(settings.laborRate, settings.currencySymbol)}{str.perHourShort})
+                        </label>
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          value={laborMinutesInput}
+                          onChange={(e) => setLaborMinutesInput(e.target.value)}
+                          placeholder="15"
+                          className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
+                        />
+                      </div>
+                    )}
+                    {showHardware && (
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                          {str.hardwareLabel} ({settings.currencySymbol})
+                        </label>
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          value={hardwareCostInput}
+                          onChange={(e) => setHardwareCostInput(e.target.value)}
+                          placeholder="0"
+                          className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
+                        />
+                      </div>
+                    )}
+                    {showWaste && (
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                          {str.wasteLabel}
+                        </label>
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          value={wastePercentInput}
+                          onChange={(e) => setWastePercentInput(e.target.value)}
+                          placeholder="5"
+                          className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
+              </section>
+
+              {/* Markup Card */}
+              <section className="rounded-2xl border border-[#DFE8E5] bg-white p-5 dark:border-[#242E36] dark:bg-[#151B20]">
+                <div className="mb-3 flex items-center justify-between">
+                  <h2 className="text-sm font-bold text-[#101B18] dark:text-[#F2F6F5]">{str.markupTitle}</h2>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={markupInput}
+                      onChange={(e) => setMarkupInput(e.target.value)}
+                      aria-label={str.markupTitle}
+                      className="w-20 rounded-lg border border-[#C8D6D1] bg-[#F3F6F5] px-2.5 py-1 text-right text-sm font-bold text-[#0E8A63] outline-none dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#22C58B]"
+                    />
+                    <span className="text-sm font-bold text-[#5D6F6A] dark:text-[#93A3AE]">%</span>
+                  </div>
+                </div>
+
+                <input
+                  type="range"
+                  min={0}
+                  max={400}
+                  step={5}
+                  value={Math.min(400, markupPercent)}
+                  onChange={(e) => setMarkupInput(e.target.value)}
+                  aria-label={str.markupTitle}
+                  className="w-full accent-[#0E8A63] dark:accent-[#22C58B]"
+                />
+
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {MARKUP_PRESETS.map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setMarkupInput(String(preset))}
+                      className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                        markupPercent === preset
+                          ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
+                          : "border border-[#C8D6D1] bg-[#F3F6F5] text-[#5D6F6A] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#93A3AE]"
+                      }`}
+                    >
+                      +{preset}%
+                    </button>
+                  ))}
+                </div>
+              </section>
+            </div>
+
+            {/* Right Sticky Summary */}
+            <div className="lg:col-span-5 xl:col-span-4">
+              <SummarySidebar
+                str={str}
+                currencySymbol={settings.currencySymbol}
+                quantity={quantity}
+                calc={calc}
+                wastePercent={wastePercent}
+                markupPercent={markupPercent}
+                onSaveOrder={handleSaveOrder}
+                onReset={handleReset}
+                onCopyShort={() => void handleCopyShort()}
+                onCopyFull={() => void handleCopyFull()}
+                onExportPng={handleExportPng}
+                onExportPdf={handleExportPdf}
+              />
+            </div>
+          </div>
+        )}
+
+        {activeTab === "materials" && (
+          <FilamentsView
+            str={str}
+            currencySymbol={settings.currencySymbol}
+            filaments={filaments}
+            onChange={setFilaments}
+          />
+        )}
+
+        {activeTab === "printers" && (
+          <PrintersView
+            str={str}
+            currencySymbol={settings.currencySymbol}
+            printers={printers}
+            onChange={setPrinters}
+          />
+        )}
+
+        {activeTab === "history" && (
+          <HistoryView
+            str={str}
+            currencySymbol={settings.currencySymbol}
+            history={history}
+            onStatusChange={handleOrderStatusChange}
+            onDeductSpool={handleDeductSpool}
+            onLoad={handleLoadHistoryItem}
+            onDelete={(id) => setHistory((prev) => prev.filter((item) => item.id !== id))}
+          />
+        )}
+      </main>
+
+      {showSettings && (
+        <SettingsModal
+          str={str}
+          settings={settings}
+          onChange={setSettings}
+          onClose={() => setShowSettings(false)}
+          onExportBackup={handleExportBackup}
+          onImportBackup={(file) => void handleImportBackup(file)}
+        />
+      )}
+
+      {toast && (
+        <div
+          role="status"
+          className="fixed bottom-5 right-5 z-50 rounded-xl bg-[#101B18] px-4 py-2.5 text-sm font-semibold text-white shadow-lg dark:bg-[#22C58B] dark:text-[#0D1114]"
+        >
+          {toast}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default HomePage

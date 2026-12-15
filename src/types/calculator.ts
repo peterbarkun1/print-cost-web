@@ -1,0 +1,136 @@
+export type PrintType = "FDM" | "SLA"
+
+export type LanguageCode = "ru" | "be" | "en"
+
+export type OrderStatus = "quote" | "printing" | "ready" | "paid"
+
+export interface Filament {
+  id: string
+  name: string
+  materialType: string
+  cost: number
+  type: PrintType
+  color: string
+  spoolWeightGrams: number
+  remainingGrams: number
+}
+
+export interface Printer {
+  id: string
+  name: string
+  power: number
+  cost: number
+  lifespan: number
+  type: PrintType
+}
+
+export interface MaterialEntry {
+  id: string
+  filamentId?: string
+  info: string
+  weight: number
+  cost: number
+  color: string
+}
+
+export interface PrinterPreset {
+  name: string
+  power: number
+  costUsd: number
+  lifespan: number
+  type: PrintType
+}
+
+export interface WorkshopSettings {
+  language: LanguageCode
+  currencySymbol: string
+  isDarkTheme: boolean
+  electricityRate: number
+  laborRate: number
+  defaultWastePercent: number
+  defaultMarkupPercent: number
+  workshopName: string
+  workshopContacts: string
+  workshopLogoDataUrl: string
+  showWatermark: boolean
+}
+
+export interface CalculationInput {
+  cart: MaterialEntry[]
+  pendingWeightGrams: number
+  pendingCostPerKg: number
+  purgeWeightGrams: number
+  purgeCostPerKg: number
+  hours: number
+  minutes: number
+  watts: number
+  kwhRate: number
+  printerCost: number
+  printerLifespan: number
+  laborRate: number
+  laborMinutes: number
+  hardwareCost: number
+  wastePercent: number
+  markupPercent: number
+  quantity: number
+}
+
+export interface CalculationResult {
+  totalHours: number
+  totalWeightGrams: number
+  pendingMaterialCost: number
+  purgeCost: number
+  totalMaterialCost: number
+  energyCost: number
+  depreciationPerHour: number
+  depreciationCost: number
+  laborCost: number
+  hardwareCost: number
+  subtotalCost: number
+  wasteCost: number
+  unitCost: number
+  unitProfit: number
+  unitSellPrice: number
+  totalCost: number
+  totalProfit: number
+  totalSellPrice: number
+  marginPercent: number
+}
+
+export interface HistoryItem {
+  id: string
+  name: string
+  clientName: string
+  status: OrderStatus
+  quantity: number
+  cart: MaterialEntry[]
+  totalWeight: number
+  hours: number
+  totalMatCost: number
+  electricityCost: number
+  depreciationCost: number
+  laborCost: number
+  hardwareCost: number
+  wasteCost: number
+  wastePercent: number
+  totalCost: number
+  markup: number
+  profit: number
+  sellPrice: number
+  date: number
+  type: PrintType
+  previewDataUrl?: string
+  spoolDeducted?: boolean
+}
+
+export interface SlicerParseResult {
+  fileName: string
+  format: "gcode" | "3mf"
+  slicerName?: string
+  weightGrams?: number
+  purgeGrams?: number
+  hours?: number
+  minutes?: number
+  materialType?: string
+  previewDataUrl?: string
+}
