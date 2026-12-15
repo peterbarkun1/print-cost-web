@@ -125,7 +125,7 @@ export interface HistoryItem {
 
 export interface SlicerParseResult {
   fileName: string
-  format: "gcode" | "3mf"
+  format: "gcode" | "3mf" | "stl"
   slicerName?: string
   weightGrams?: number
   purgeGrams?: number
@@ -133,4 +133,7 @@ export interface SlicerParseResult {
   minutes?: number
   materialType?: string
   previewDataUrl?: string
+  volumeCm3?: number
+  dimensionsMm?: { x: number; y: number; z: number }
+  isEstimated?: boolean
 }

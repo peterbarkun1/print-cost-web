@@ -45,7 +45,7 @@ export const SummarySidebar = ({
   ]
 
   return (
-    <aside className="sticky top-6 space-y-4">
+    <aside className="space-y-4">
       <div className="overflow-hidden rounded-2xl border border-[#DFE8E5] bg-white shadow-sm dark:border-[#242E36] dark:bg-[#151B20]">
         {/* Hero Selling Price */}
         <div className="bg-gradient-to-br from-[#0E8A63] to-[#065F46] p-5 text-white dark:from-[#10B981] dark:to-[#047857]">

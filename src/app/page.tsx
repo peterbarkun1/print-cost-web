@@ -43,6 +43,7 @@ import {
 import { useLocalStorage } from "@/hooks/useLocalStorage"
 import { SlicerDropzone } from "@/components/SlicerDropzone"
 import { SummarySidebar } from "@/components/SummarySidebar"
+import { QuoteCardPreview } from "@/components/QuoteCardPreview"
 import { FilamentsView } from "@/components/FilamentsView"
 import { PrintersView } from "@/components/PrintersView"
 import { HistoryView } from "@/components/HistoryView"
@@ -207,7 +208,7 @@ const HomePage = () => {
   const handleParsedFile = (result: SlicerParseResult) => {
     setParsedFile(result)
     if (!projectName.trim()) {
-      setProjectName(result.fileName.replace(/\.(3mf|gcode|gco|g)$/i, ""))
+      setProjectName(result.fileName.replace(/\.(stl|3mf|gcode|gco|g)$/i, ""))
     }
     if (result.weightGrams !== undefined) {
       setWeightInput(String(result.weightGrams))
@@ -908,7 +909,7 @@ const HomePage = () => {
             </div>
 
             {/* Right Sticky Summary */}
-            <div className="lg:col-span-5 xl:col-span-4">
+            <div className="space-y-4 lg:sticky lg:top-20 lg:col-span-5 lg:self-start xl:col-span-4">
               <SummarySidebar
                 str={str}
                 currencySymbol={settings.currencySymbol}
@@ -922,6 +923,17 @@ const HomePage = () => {
                 onCopyFull={() => void handleCopyFull()}
                 onExportPng={handleExportPng}
                 onExportPdf={handleExportPdf}
+              />
+              <QuoteCardPreview
+                str={str}
+                settings={settings}
+                projectName={projectName}
+                clientName={clientName}
+                quantity={quantity}
+                type={printType}
+                cart={getEffectiveCart()}
+                calc={calc}
+                previewDataUrl={parsedFile?.previewDataUrl}
               />
             </div>
           </div>

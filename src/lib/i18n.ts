@@ -14,6 +14,11 @@ export interface AppStrings {
   dropzoneParsed: string
   dropzoneError: string
   dropzoneClear: string
+  stlInfillLabel: string
+  stlEstimatedHint: string
+  livePreviewTitle: string
+  livePreviewShow: string
+  livePreviewHide: string
   projectNameLabel: string
   projectNamePlaceholder: string
   clientNameLabel: string
@@ -134,11 +139,16 @@ const ruStrings: AppStrings = {
   tabHistory: "Заказы",
   typeFdm: "FDM",
   typeSla: "SLA",
-  dropzoneTitle: "Перетащите .3mf или .gcode сюда",
-  dropzoneSubtitle: "Bambu Studio, OrcaSlicer, PrusaSlicer, Cura — вес, AMS-продувка, время и превью подтянутся автоматически (в браузере, без отправки на сервер)",
+  dropzoneTitle: "Перетащите .stl, .3mf или .gcode сюда",
+  dropzoneSubtitle: "Bambu Studio, OrcaSlicer, PrusaSlicer, Cura и сырые .STL — объём, вес, AMS-продувка, время и превью считаются локально в браузере",
   dropzoneParsed: "Файл распознан",
-  dropzoneError: "Не удалось извлечь данные из файла. Проверьте, что файл нарезан в слайсере.",
+  dropzoneError: "Не удалось извлечь данные из файла. Проверьте формат .stl, .3mf или .gcode.",
   dropzoneClear: "Очистить файл",
+  stlInfillLabel: "Заполнение STL",
+  stlEstimatedHint: "Оценка по объёму",
+  livePreviewTitle: "Живой превью карточки клиента",
+  livePreviewShow: "Показать превью КП",
+  livePreviewHide: "Скрыть превью КП",
   projectNameLabel: "Название заказа / детали",
   projectNamePlaceholder: "Например: Корпус датчика v2",
   clientNameLabel: "Клиент (необязательно)",
@@ -264,11 +274,16 @@ const enStrings: AppStrings = {
   tabHistory: "Orders",
   typeFdm: "FDM",
   typeSla: "SLA",
-  dropzoneTitle: "Drop .3mf or .gcode file here",
-  dropzoneSubtitle: "Bambu Studio, OrcaSlicer, PrusaSlicer, Cura — weight, AMS purge, print time & preview extracted locally in your browser",
+  dropzoneTitle: "Drop .stl, .3mf or .gcode file here",
+  dropzoneSubtitle: "Bambu Studio, OrcaSlicer, PrusaSlicer, Cura & raw .STL — volume, weight, AMS purge, time & preview computed locally in your browser",
   dropzoneParsed: "File parsed",
-  dropzoneError: "Could not extract print metadata. Make sure the file is sliced.",
+  dropzoneError: "Could not extract print metadata. Please check the .stl, .3mf, or .gcode file.",
   dropzoneClear: "Clear file",
+  stlInfillLabel: "STL Infill",
+  stlEstimatedHint: "Volume estimate",
+  livePreviewTitle: "Live Client Quote Card",
+  livePreviewShow: "Show Quote Preview",
+  livePreviewHide: "Hide Quote Preview",
   projectNameLabel: "Project / Part name",
   projectNamePlaceholder: "e.g. Sensor enclosure v2",
   clientNameLabel: "Client (optional)",
@@ -394,11 +409,16 @@ const beStrings: AppStrings = {
   tabHistory: "Замовы",
   typeFdm: "FDM",
   typeSla: "SLA",
-  dropzoneTitle: "Перацягніце .3mf або .gcode сюды",
-  dropzoneSubtitle: "Bambu Studio, OrcaSlicer, PrusaSlicer, Cura — вага, AMS-прадуўка, час і прэв'ю падцягнуцца аўтаматычна ў браўзеры",
+  dropzoneTitle: "Перацягніце .stl, .3mf або .gcode сюды",
+  dropzoneSubtitle: "Bambu Studio, OrcaSlicer, PrusaSlicer, Cura і сырыя .STL — аб'ём, вага, AMS-прадуўка, час і прэв'ю лічацца ў браўзеры",
   dropzoneParsed: "Файл распазнаны",
-  dropzoneError: "Не ўдалося выцягнуць даныя з файла. Праверце, што файл нарэзаны ў слайсеры.",
+  dropzoneError: "Не ўдалося выцягнуць даныя з файла. Праверце фармат .stl, .3mf або .gcode.",
   dropzoneClear: "Ачысціць файл",
+  stlInfillLabel: "Запаўненне STL",
+  stlEstimatedHint: "Ацэнка па аб'ёме",
+  livePreviewTitle: "Жывое прэв'ю карткі кліента",
+  livePreviewShow: "Паказаць прэв'ю КП",
+  livePreviewHide: "Схаваць прэв'ю КП",
   projectNameLabel: "Назва замовы / дэталі",
   projectNamePlaceholder: "Напрыклад: Корпус датчыка v2",
   clientNameLabel: "Кліент (неабавязкова)",

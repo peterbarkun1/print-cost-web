@@ -197,10 +197,141 @@ export const parse3mfFile = async (file: File): Promise<SlicerParseResult> => {
   return result
 }
 
+export const estimateFromStlVolume = (
+  volumeCm3: number,
+  infillPercent: number,
+  densityGPerCm3 = 1.24
+): { weightGrams: number; hours: number; minutes: number } => {
+  const safeVol = Math.max(0, volumeCm3)
+  const clampedInfill = Math.min(100, Math.max(0, infillPercent))
+  const effectiveFill = Math.min(1, 0.25 + 0.75 * (clampedInfill / 100))
+  const weightGrams = Number((safeVol * densityGPerCm3 * effectiveFill).toFixed(1))
+  const totalMinutes = Math.max(10, Math.round((weightGrams / 14) * 60))
+  return {
+    weightGrams,
+    hours: Math.floor(totalMinutes / 60),
+    minutes: totalMinutes % 60
+  }
+}
+
+const signedTriangleVolume = (
+  x1: number,
+  y1: number,
+  z1: number,
+  x2: number,
+  y2: number,
+  z2: number,
+  x3: number,
+  y3: number,
+  z3: number
+): number => {
+  const v321 = x3 * y2 * z1
+  const v231 = x2 * y3 * z1
+  const v312 = x3 * y1 * z2
+  const v132 = x1 * y3 * z2
+  const v213 = x2 * y1 * z3
+  const v123 = x1 * y2 * z3
+  return (1 / 6) * (-v321 + v231 + v312 - v132 - v213 + v123)
+}
+
+export const parseStlBuffer = (buffer: ArrayBuffer, fileName: string, infillPercent = 20): SlicerParseResult => {
+  const view = new DataView(buffer)
+  let totalVolumeMm3 = 0
+  let minX = Infinity
+  let minY = Infinity
+  let minZ = Infinity
+  let maxX = -Infinity
+  let maxY = -Infinity
+  let maxZ = -Infinity
+  let triangleCount = 0
+
+  const isBinary =
+    buffer.byteLength >= 84 &&
+    84 + view.getUint32(80, true) * 50 === buffer.byteLength
+
+  if (isBinary) {
+    triangleCount = view.getUint32(80, true)
+    let offset = 84
+    for (let i = 0; i < triangleCount; i++) {
+      // Skip 12-byte normal vector
+      offset += 12
+      const x1 = view.getFloat32(offset, true)
+      const y1 = view.getFloat32(offset + 4, true)
+      const z1 = view.getFloat32(offset + 8, true)
+      const x2 = view.getFloat32(offset + 12, true)
+      const y2 = view.getFloat32(offset + 16, true)
+      const z2 = view.getFloat32(offset + 20, true)
+      const x3 = view.getFloat32(offset + 24, true)
+      const y3 = view.getFloat32(offset + 28, true)
+      const z3 = view.getFloat32(offset + 32, true)
+      offset += 38 // 36 bytes vertices + 2 bytes attribute
+
+      totalVolumeMm3 += signedTriangleVolume(x1, y1, z1, x2, y2, z2, x3, y3, z3)
+      minX = Math.min(minX, x1, x2, x3)
+      maxX = Math.max(maxX, x1, x2, x3)
+      minY = Math.min(minY, y1, y2, y3)
+      maxY = Math.max(maxY, y1, y2, y3)
+      minZ = Math.min(minZ, z1, z2, z3)
+      maxZ = Math.max(maxZ, z1, z2, z3)
+    }
+  } else {
+    const text = new TextDecoder().decode(buffer)
+    const vertexRegex = /vertex\s+([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)\s+([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)\s+([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)/gi
+    const coords: number[] = []
+    let match: RegExpExecArray | null
+    while ((match = vertexRegex.exec(text)) !== null) {
+      coords.push(
+        Number.parseFloat(match[1]),
+        Number.parseFloat(match[2]),
+        Number.parseFloat(match[3])
+      )
+      if (coords.length === 9) {
+        const [x1, y1, z1, x2, y2, z2, x3, y3, z3] = coords
+        totalVolumeMm3 += signedTriangleVolume(x1, y1, z1, x2, y2, z2, x3, y3, z3)
+        minX = Math.min(minX, x1, x2, x3)
+        maxX = Math.max(maxX, x1, x2, x3)
+        minY = Math.min(minY, y1, y2, y3)
+        maxY = Math.max(maxY, y1, y2, y3)
+        minZ = Math.min(minZ, z1, z2, z3)
+        maxZ = Math.max(maxZ, z1, z2, z3)
+        triangleCount += 1
+        coords.length = 0
+      }
+    }
+  }
+
+  const volumeCm3 = Number((Math.abs(totalVolumeMm3) / 1000).toFixed(2))
+  if (triangleCount === 0 || volumeCm3 <= 0) {
+    return { fileName, format: "stl" }
+  }
+
+  const est = estimateFromStlVolume(volumeCm3, infillPercent)
+
+  return {
+    fileName,
+    format: "stl",
+    slicerName: "STL Mesh",
+    volumeCm3,
+    dimensionsMm: {
+      x: Number((maxX - minX).toFixed(1)),
+      y: Number((maxY - minY).toFixed(1)),
+      z: Number((maxZ - minZ).toFixed(1))
+    },
+    weightGrams: est.weightGrams,
+    hours: est.hours,
+    minutes: est.minutes,
+    isEstimated: true
+  }
+}
+
 export const parseSlicerFile = async (file: File): Promise<SlicerParseResult> => {
   const lowerName = file.name.toLowerCase()
   if (lowerName.endsWith(".3mf")) {
     return parse3mfFile(file)
+  }
+  if (lowerName.endsWith(".stl")) {
+    const buffer = await file.arrayBuffer()
+    return parseStlBuffer(buffer, file.name)
   }
   const text = await file.text()
   return parseGcodeText(text, file.name)

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import { parseGcodeText } from "./slicerParser.ts"
+import { estimateFromStlVolume, parseGcodeText, parseStlBuffer } from "./slicerParser.ts"
 
 describe("parseGcodeText", () => {
   it("parses Bambu / OrcaSlicer gcode metadata including AMS flush weight", () => {
@@ -31,5 +31,109 @@ G28
     assert.equal(parsed.hours, 1)
     assert.equal(parsed.minutes, 31)
     assert.ok(parsed.weightGrams && parsed.weightGrams > 29 && parsed.weightGrams < 30.5)
+  })
+})
+
+describe("parseStlBuffer", () => {
+  it("calculates exact volume and dimensions for a 10x10x10mm ASCII STL cube", () => {
+    const asciiCube = `solid cube
+facet normal 0 0 -1
+  outer loop
+    vertex 0 0 0
+    vertex 10 10 0
+    vertex 10 0 0
+  endloop
+endfacet
+facet normal 0 0 -1
+  outer loop
+    vertex 0 0 0
+    vertex 0 10 0
+    vertex 10 10 0
+  endloop
+endfacet
+facet normal 0 0 1
+  outer loop
+    vertex 0 0 10
+    vertex 10 0 10
+    vertex 10 10 10
+  endloop
+endfacet
+facet normal 0 0 1
+  outer loop
+    vertex 0 0 10
+    vertex 10 10 10
+    vertex 0 10 10
+  endloop
+endfacet
+facet normal 0 -1 0
+  outer loop
+    vertex 0 0 0
+    vertex 10 0 0
+    vertex 10 0 10
+  endloop
+endfacet
+facet normal 0 -1 0
+  outer loop
+    vertex 0 0 0
+    vertex 10 0 10
+    vertex 0 0 10
+  endloop
+endfacet
+facet normal 0 1 0
+  outer loop
+    vertex 0 10 0
+    vertex 10 10 10
+    vertex 10 10 0
+  endloop
+endfacet
+facet normal 0 1 0
+  outer loop
+    vertex 0 10 0
+    vertex 0 10 10
+    vertex 10 10 10
+  endloop
+endfacet
+facet normal -1 0 0
+  outer loop
+    vertex 0 0 0
+    vertex 0 0 10
+    vertex 0 10 10
+  endloop
+endfacet
+facet normal -1 0 0
+  outer loop
+    vertex 0 0 0
+    vertex 0 10 10
+    vertex 0 10 0
+  endloop
+endfacet
+facet normal 1 0 0
+  outer loop
+    vertex 10 0 0
+    vertex 10 10 10
+    vertex 10 0 10
+  endloop
+endfacet
+facet normal 1 0 0
+  outer loop
+    vertex 10 0 0
+    vertex 10 10 0
+    vertex 10 10 10
+  endloop
+endfacet
+endsolid cube`
+
+    const buffer = new TextEncoder().encode(asciiCube).buffer
+    const parsed = parseStlBuffer(buffer, "cube.stl", 100)
+    assert.equal(parsed.format, "stl")
+    assert.equal(parsed.volumeCm3, 1)
+    assert.deepEqual(parsed.dimensionsMm, { x: 10, y: 10, z: 10 })
+    assert.equal(parsed.weightGrams, 1.2)
+  })
+
+  it("scales estimated weight when infill changes", () => {
+    const low = estimateFromStlVolume(100, 15)
+    const full = estimateFromStlVolume(100, 100)
+    assert.ok(full.weightGrams > low.weightGrams * 2)
   })
 })
