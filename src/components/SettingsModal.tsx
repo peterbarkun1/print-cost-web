@@ -17,7 +17,8 @@ interface SettingsModalProps {
   settings: WorkshopSettings
   cloudUserEmail: string | null
   cloudSyncState: CloudSyncState
-  onSendMagicLink: (email: string) => Promise<void>
+  onSignIn: (email: string, password: string) => Promise<string | null>
+  onSignUp: (email: string, password: string) => Promise<string | null>
   onSignOut: () => Promise<void>
   onSyncNow: () => Promise<void>
   onChange: (next: WorkshopSettings) => void
@@ -31,7 +32,8 @@ export const SettingsModal = ({
   settings,
   cloudUserEmail,
   cloudSyncState,
-  onSendMagicLink,
+  onSignIn,
+  onSignUp,
   onSignOut,
   onSyncNow,
   onChange,
@@ -41,18 +43,29 @@ export const SettingsModal = ({
 }: SettingsModalProps) => {
   const backupInputRef = useRef<HTMLInputElement | null>(null)
   const logoInputRef = useRef<HTMLInputElement | null>(null)
+  const [authMode, setAuthMode] = useState<"signin" | "signup">("signin")
   const [emailInput, setEmailInput] = useState("")
-  const [isSendingLink, setIsSendingLink] = useState(false)
+  const [passwordInput, setPasswordInput] = useState("")
+  const [authError, setAuthError] = useState<string | null>(null)
+  const [isSubmittingAuth, setIsSubmittingAuth] = useState(false)
 
-  const handleMagicLinkSubmit = async (e: FormEvent) => {
+  const handleAuthSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!emailInput.trim()) return
-    setIsSendingLink(true)
+    if (!emailInput.trim() || !passwordInput) return
+    setAuthError(null)
+    setIsSubmittingAuth(true)
     try {
-      await onSendMagicLink(emailInput.trim())
-      setEmailInput("")
+      const err =
+        authMode === "signin"
+          ? await onSignIn(emailInput.trim(), passwordInput)
+          : await onSignUp(emailInput.trim(), passwordInput)
+      if (err) {
+        setAuthError(err)
+      } else {
+        setPasswordInput("")
+      }
     } finally {
-      setIsSendingLink(false)
+      setIsSubmittingAuth(false)
     }
   }
 
@@ -312,25 +325,56 @@ export const SettingsModal = ({
                 </div>
               </div>
             ) : (
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 <p className="text-xs text-[#5D6F6A] dark:text-[#93A3AE]">{str.cloudSyncDesc}</p>
-                <form onSubmit={(e) => void handleMagicLinkSubmit(e)} className="flex flex-wrap gap-2">
+                <div className="inline-flex rounded-xl border border-[#DFE8E5] bg-[#F3F6F5] p-0.5 dark:border-[#323E48] dark:bg-[#1C242B]">
+                  {(["signin", "signup"] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => {
+                        setAuthMode(mode)
+                        setAuthError(null)
+                      }}
+                      className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
+                        authMode === mode
+                          ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
+                          : "text-[#5D6F6A] dark:text-[#93A3AE]"
+                      }`}
+                    >
+                      {mode === "signin" ? str.cloudTabSignIn : str.cloudTabSignUp}
+                    </button>
+                  ))}
+                </div>
+                <form onSubmit={(e) => void handleAuthSubmit(e)} className="grid gap-2 sm:grid-cols-12">
                   <input
                     type="email"
                     required
                     value={emailInput}
                     onChange={(e) => setEmailInput(e.target.value)}
                     placeholder={str.cloudEmailPlaceholder}
-                    className="min-w-[200px] flex-1 rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                    className="rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] sm:col-span-5 dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                  />
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    value={passwordInput}
+                    onChange={(e) => setPasswordInput(e.target.value)}
+                    placeholder={str.cloudPasswordPlaceholder}
+                    className="rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] sm:col-span-4 dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
                   />
                   <button
                     type="submit"
-                    disabled={isSendingLink}
-                    className="rounded-xl bg-[#0E8A63] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-60 dark:bg-[#22C58B] dark:text-[#0D1114]"
+                    disabled={isSubmittingAuth}
+                    className="rounded-xl bg-[#0E8A63] px-3 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-60 sm:col-span-3 dark:bg-[#22C58B] dark:text-[#0D1114]"
                   >
-                    {isSendingLink ? "..." : str.cloudSendLinkBtn}
+                    {isSubmittingAuth ? "..." : authMode === "signin" ? str.cloudSignInBtn : str.cloudSignUpBtn}
                   </button>
                 </form>
+                {authError && (
+                  <p className="text-xs font-medium text-[#DC2626] dark:text-[#F87171]">{authError}</p>
+                )}
               </div>
             )}
           </section>

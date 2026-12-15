@@ -207,16 +207,30 @@ const HomePage = () => {
     return () => window.clearTimeout(timer)
   }, [cloudUserId, isLocalHydrated, settings, filaments, printers, history, handleSyncWithCloud])
 
-  const handleSendMagicLink = async (email: string) => {
+  const handleSignIn = async (email: string, password: string): Promise<string | null> => {
     const supabase = getSupabaseClient()
-    if (!supabase) return
-    const { error } = await supabase.auth.signInWithOtp({
+    if (!supabase) return "Cloud sync not configured"
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) return error.message
+    triggerToast(str.cloudSignedInToast)
+    return null
+  }
+
+  const handleSignUp = async (email: string, password: string): Promise<string | null> => {
+    const supabase = getSupabaseClient()
+    if (!supabase) return "Cloud sync not configured"
+    const { data, error } = await supabase.auth.signUp({
       email,
+      password,
       options: { emailRedirectTo: window.location.origin }
     })
-    if (!error) {
-      triggerToast(str.cloudLinkSentToast)
+    if (error) return error.message
+    if (data.session) {
+      triggerToast(str.cloudSignedInToast)
+    } else {
+      triggerToast(str.cloudCheckEmailToast)
     }
+    return null
   }
 
   const handleSignOut = async () => {
@@ -1151,7 +1165,8 @@ const HomePage = () => {
           settings={settings}
           cloudUserEmail={cloudUserEmail}
           cloudSyncState={cloudSyncState}
-          onSendMagicLink={handleSendMagicLink}
+          onSignIn={handleSignIn}
+          onSignUp={handleSignUp}
           onSignOut={handleSignOut}
           onSyncNow={async () => {
             if (cloudUserId) await handleSyncWithCloud(cloudUserId)
