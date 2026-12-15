@@ -130,6 +130,17 @@ export interface AppStrings {
   importErrorToast: string
   developerTitle: string
   androidAppLabel: string
+  cloudSyncSection: string
+  cloudSyncDesc: string
+  cloudEmailPlaceholder: string
+  cloudSendLinkBtn: string
+  cloudLinkSentToast: string
+  cloudSignOutBtn: string
+  cloudSyncNowBtn: string
+  cloudStatusSynced: string
+  cloudStatusSyncing: string
+  cloudStatusLocal: string
+  cloudNotConfiguredHint: string
 }
 
 export const LANGUAGE_OPTIONS: { code: LanguageCode; label: string }[] = [
@@ -275,7 +286,18 @@ const ruStrings: AppStrings = {
   importSuccessToast: "Данные успешно восстановлены",
   importErrorToast: "Некорректный файл бэкапа",
   developerTitle: "О разработчике",
-  androidAppLabel: "Android-приложение в Google Play"
+  androidAppLabel: "Android-приложение в Google Play",
+  cloudSyncSection: "Облачная синхронизация (ПК ↔ iOS ↔ Android)",
+  cloudSyncDesc: "Войдите по email (без пароля), чтобы синхронизировать катушки, принтеры и заказы между всеми устройствами.",
+  cloudEmailPlaceholder: "you@email.com",
+  cloudSendLinkBtn: "Войти по ссылке",
+  cloudLinkSentToast: "Ссылка для входа отправлена на почту",
+  cloudSignOutBtn: "Выйти",
+  cloudSyncNowBtn: "Синхронизировать",
+  cloudStatusSynced: "Синхронизировано",
+  cloudStatusSyncing: "Синхронизация...",
+  cloudStatusLocal: "Локально",
+  cloudNotConfiguredHint: "Чтобы активировать облачную синхронизацию, добавьте ключи Supabase в настройки Vercel."
 }
 
 const enStrings: AppStrings = {
@@ -412,7 +434,18 @@ const enStrings: AppStrings = {
   importSuccessToast: "Backup restored successfully",
   importErrorToast: "Invalid backup file",
   developerTitle: "Developer & Ecosystem",
-  androidAppLabel: "Android App on Google Play"
+  androidAppLabel: "Android App on Google Play",
+  cloudSyncSection: "Cloud Sync (PC ↔ iOS ↔ Android)",
+  cloudSyncDesc: "Sign in via passwordless email link to sync your spools, printers, and orders across all devices.",
+  cloudEmailPlaceholder: "you@email.com",
+  cloudSendLinkBtn: "Send Magic Link",
+  cloudLinkSentToast: "Sign-in link sent to your email",
+  cloudSignOutBtn: "Sign out",
+  cloudSyncNowBtn: "Sync now",
+  cloudStatusSynced: "Synced",
+  cloudStatusSyncing: "Syncing...",
+  cloudStatusLocal: "Local only",
+  cloudNotConfiguredHint: "Add Supabase keys in Vercel Environment Variables to enable cross-device cloud sync."
 }
 
 const beStrings: AppStrings = {
@@ -549,7 +582,18 @@ const beStrings: AppStrings = {
   importSuccessToast: "Даныя паспяхова адноўлены",
   importErrorToast: "Некарэктны файл бэкапа",
   developerTitle: "Пра распрацоўшчыка",
-  androidAppLabel: "Android-дадатак у Google Play"
+  androidAppLabel: "Android-дадатак у Google Play",
+  cloudSyncSection: "Воблачная сінхранізацыя (ПК ↔ iOS ↔ Android)",
+  cloudSyncDesc: "Увайдзіце па email без пароля, каб сінхранізаваць катушкі, прынтары і замовы паміж усімі прыладамі.",
+  cloudEmailPlaceholder: "you@email.com",
+  cloudSendLinkBtn: "Увайсці па спасылцы",
+  cloudLinkSentToast: "Спасылка для ўваходу адпраўлена на пошту",
+  cloudSignOutBtn: "Выйсці",
+  cloudSyncNowBtn: "Сінхранізаваць",
+  cloudStatusSynced: "Сінхранізавана",
+  cloudStatusSyncing: "Сінхранізацыя...",
+  cloudStatusLocal: "Лакальна",
+  cloudNotConfiguredHint: "Дадайце ключы Supabase ў наладах Vercel, каб уключыць воблачную сінхранізацыю."
 }
 
 const plStrings: AppStrings = {
@@ -686,7 +730,18 @@ const plStrings: AppStrings = {
   importSuccessToast: "Dane zostały przywrócone",
   importErrorToast: "Nieprawidłowy plik kopii",
   developerTitle: "O twórcy i ekosystemie",
-  androidAppLabel: "Aplikacja Android w Google Play"
+  androidAppLabel: "Aplikacja Android w Google Play",
+  cloudSyncSection: "Synchronizacja w chmurze (PC ↔ iOS ↔ Android)",
+  cloudSyncDesc: "Zaloguj się przez link email (bez hasła), aby synchronizować szpule, drukarki i zlecenia między urządzeniami.",
+  cloudEmailPlaceholder: "you@email.com",
+  cloudSendLinkBtn: "Wyślij link logowania",
+  cloudLinkSentToast: "Link logowania został wysłany na email",
+  cloudSignOutBtn: "Wyloguj",
+  cloudSyncNowBtn: "Synchronizuj",
+  cloudStatusSynced: "Zsynchronizowano",
+  cloudStatusSyncing: "Synchronizacja...",
+  cloudStatusLocal: "Lokalnie",
+  cloudNotConfiguredHint: "Dodaj klucze Supabase w ustawieniach Vercel, aby włączyć synchronizację w chmurze."
 }
 
 const deStrings: AppStrings = {
@@ -823,7 +878,18 @@ const deStrings: AppStrings = {
   importSuccessToast: "Backup erfolgreich wiederhergestellt",
   importErrorToast: "Ungültige Backup-Datei",
   developerTitle: "Entwickler & Ökosystem",
-  androidAppLabel: "Android-App bei Google Play"
+  androidAppLabel: "Android-App bei Google Play",
+  cloudSyncSection: "Cloud-Sync (PC ↔ iOS ↔ Android)",
+  cloudSyncDesc: "Per E-Mail-Link (ohne Passwort) anmelden, um Spulen, Drucker und Aufträge geräteübergreifend zu synchronisieren.",
+  cloudEmailPlaceholder: "you@email.com",
+  cloudSendLinkBtn: "Login-Link senden",
+  cloudLinkSentToast: "Anmelde-Link per E-Mail gesendet",
+  cloudSignOutBtn: "Abmelden",
+  cloudSyncNowBtn: "Jetzt synchronisieren",
+  cloudStatusSynced: "Synchronisiert",
+  cloudStatusSyncing: "Synchronisiere...",
+  cloudStatusLocal: "Lokal",
+  cloudNotConfiguredHint: "Füge Supabase-Keys in Vercel hinzu, um Cloud-Sync zu aktivieren."
 }
 
 const esStrings: AppStrings = {
@@ -960,7 +1026,18 @@ const esStrings: AppStrings = {
   importSuccessToast: "Copia restaurada con éxito",
   importErrorToast: "Archivo de copia inválido",
   developerTitle: "Desarrollador y ecosistema",
-  androidAppLabel: "App Android en Google Play"
+  androidAppLabel: "App Android en Google Play",
+  cloudSyncSection: "Sincronización en la nube (PC ↔ iOS ↔ Android)",
+  cloudSyncDesc: "Inicia sesión con un enlace por correo (sin contraseña) para sincronizar bobinas, impresoras y pedidos.",
+  cloudEmailPlaceholder: "you@email.com",
+  cloudSendLinkBtn: "Enviar enlace",
+  cloudLinkSentToast: "Enlace de acceso enviado a tu correo",
+  cloudSignOutBtn: "Cerrar sesión",
+  cloudSyncNowBtn: "Sincronizar ahora",
+  cloudStatusSynced: "Sincronizado",
+  cloudStatusSyncing: "Sincronizando...",
+  cloudStatusLocal: "Solo local",
+  cloudNotConfiguredHint: "Añade las claves de Supabase en Vercel para activar la sincronización en la nube."
 }
 
 export const getStrings = (lang: LanguageCode): AppStrings => {

@@ -1,8 +1,9 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   Calculator,
+  Cloud,
   ExternalLink,
   History,
   Mail,
@@ -52,6 +53,9 @@ import { FilamentsView } from "@/components/FilamentsView"
 import { PrintersView } from "@/components/PrintersView"
 import { HistoryView } from "@/components/HistoryView"
 import { SettingsModal } from "@/components/SettingsModal"
+import type { CloudSyncState } from "@/components/SettingsModal"
+import { getSupabaseClient } from "@/lib/supabaseClient"
+import { mergeById, pullCloudWorkspace, pushCloudWorkspace } from "@/lib/cloudSync"
 
 type ActiveTab = "calculator" | "materials" | "printers" | "history"
 
@@ -62,10 +66,16 @@ const HomePage = () => {
   const [showSettings, setShowSettings] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
 
-  const [settings, setSettings] = useLocalStorage<WorkshopSettings>("pcc_settings_v1", DEFAULT_SETTINGS)
-  const [filaments, setFilaments] = useLocalStorage<Filament[]>("pcc_filaments_v1", createStarterFilaments())
-  const [printers, setPrinters] = useLocalStorage<Printer[]>("pcc_printers_v1", createStarterPrinters())
-  const [history, setHistory] = useLocalStorage<HistoryItem[]>("pcc_history_v1", [])
+  const [settings, setSettings, isSettingsHydrated] = useLocalStorage<WorkshopSettings>("pcc_settings_v1", DEFAULT_SETTINGS)
+  const [filaments, setFilaments, isFilamentsHydrated] = useLocalStorage<Filament[]>("pcc_filaments_v1", createStarterFilaments())
+  const [printers, setPrinters, isPrintersHydrated] = useLocalStorage<Printer[]>("pcc_printers_v1", createStarterPrinters())
+  const [history, setHistory, isHistoryHydrated] = useLocalStorage<HistoryItem[]>("pcc_history_v1", [])
+
+  // Cross-platform Cloud Sync state
+  const [cloudUserId, setCloudUserId] = useState<string | null>(null)
+  const [cloudUserEmail, setCloudUserEmail] = useState<string | null>(null)
+  const [cloudSyncState, setCloudSyncState] = useState<CloudSyncState>("local")
+  const hasPulledInitialCloud = useRef(false)
 
   // Calculator state
   const [printType, setPrintType] = useState<PrintType>("FDM")
@@ -110,11 +120,109 @@ const HomePage = () => {
     root.lang = settings.language
   }, [settings.isDarkTheme, settings.language])
 
-  const triggerToast = (msg: string) => {
+  const triggerToast = useCallback((msg: string) => {
     setToast(msg)
     window.setTimeout(() => {
       setToast((prev) => (prev === msg ? null : prev))
     }, 2600)
+  }, [])
+
+  const isLocalHydrated =
+    isSettingsHydrated && isFilamentsHydrated && isPrintersHydrated && isHistoryHydrated
+
+  const handleSyncWithCloud = useCallback(
+    async (userId: string) => {
+      setCloudSyncState("syncing")
+      const remote = await pullCloudWorkspace(userId)
+      if (remote) {
+        const mergedFilaments = mergeById(filaments, remote.filaments)
+        const mergedPrinters = mergeById(printers, remote.printers)
+        const mergedHistory = mergeById(history, remote.history).sort((a, b) => b.date - a.date)
+        const mergedSettings: WorkshopSettings = { ...settings, ...remote.settings }
+
+        setSettings(mergedSettings)
+        setFilaments(mergedFilaments)
+        setPrinters(mergedPrinters)
+        setHistory(mergedHistory)
+
+        await pushCloudWorkspace(userId, {
+          settings: mergedSettings,
+          filaments: mergedFilaments,
+          printers: mergedPrinters,
+          history: mergedHistory
+        })
+      } else {
+        await pushCloudWorkspace(userId, { settings, filaments, printers, history })
+      }
+      hasPulledInitialCloud.current = true
+      setCloudSyncState("synced")
+    },
+    [filaments, history, printers, setFilaments, setHistory, setPrinters, setSettings, settings]
+  )
+
+  useEffect(() => {
+    const supabase = getSupabaseClient()
+    if (!supabase) return
+
+    void supabase.auth.getSession().then(({ data }) => {
+      const user = data.session?.user
+      if (user) {
+        setCloudUserId(user.id)
+        setCloudUserEmail(user.email ?? null)
+      }
+    })
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      const user = session?.user
+      if (user) {
+        setCloudUserId(user.id)
+        setCloudUserEmail(user.email ?? null)
+      } else {
+        setCloudUserId(null)
+        setCloudUserEmail(null)
+        hasPulledInitialCloud.current = false
+        setCloudSyncState("local")
+      }
+    })
+
+    return () => {
+      sub.subscription.unsubscribe()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!cloudUserId || !isLocalHydrated) return
+    if (!hasPulledInitialCloud.current) {
+      void handleSyncWithCloud(cloudUserId)
+      return
+    }
+
+    const timer = window.setTimeout(() => {
+      setCloudSyncState("syncing")
+      void pushCloudWorkspace(cloudUserId, { settings, filaments, printers, history }).then((ok) => {
+        setCloudSyncState(ok ? "synced" : "local")
+      })
+    }, 1400)
+
+    return () => window.clearTimeout(timer)
+  }, [cloudUserId, isLocalHydrated, settings, filaments, printers, history, handleSyncWithCloud])
+
+  const handleSendMagicLink = async (email: string) => {
+    const supabase = getSupabaseClient()
+    if (!supabase) return
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: window.location.origin }
+    })
+    if (!error) {
+      triggerToast(str.cloudLinkSentToast)
+    }
+  }
+
+  const handleSignOut = async () => {
+    const supabase = getSupabaseClient()
+    if (!supabase) return
+    await supabase.auth.signOut()
   }
 
   const filteredFilaments = useMemo(
@@ -534,9 +642,13 @@ const HomePage = () => {
               type="button"
               onClick={() => setShowSettings(true)}
               aria-label={str.settingsTitle}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DFE8E5] bg-white text-[#5D6F6A] transition hover:text-[#101B18] dark:border-[#242E36] dark:bg-[#151B20] dark:text-[#93A3AE] dark:hover:text-[#F2F6F5]"
+              className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DFE8E5] bg-white text-[#5D6F6A] transition hover:text-[#101B18] dark:border-[#242E36] dark:bg-[#151B20] dark:text-[#93A3AE] dark:hover:text-[#F2F6F5]"
             >
-              <Settings className="h-4 w-4" />
+              {cloudSyncState === "synced" ? (
+                <Cloud className="h-4 w-4 text-[#0E8A63] dark:text-[#22C58B]" />
+              ) : (
+                <Settings className="h-4 w-4" />
+              )}
             </button>
           </div>
         </div>
@@ -1037,6 +1149,13 @@ const HomePage = () => {
         <SettingsModal
           str={str}
           settings={settings}
+          cloudUserEmail={cloudUserEmail}
+          cloudSyncState={cloudSyncState}
+          onSendMagicLink={handleSendMagicLink}
+          onSignOut={handleSignOut}
+          onSyncNow={async () => {
+            if (cloudUserId) await handleSyncWithCloud(cloudUserId)
+          }}
           onChange={setSettings}
           onClose={() => setShowSettings(false)}
           onExportBackup={handleExportBackup}

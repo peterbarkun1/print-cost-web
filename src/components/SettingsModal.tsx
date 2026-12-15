@@ -1,17 +1,25 @@
 "use client"
 
-import { useRef } from "react"
-import type { ChangeEvent } from "react"
-import { Download, ExternalLink, Mail, Smartphone, Upload, X } from "lucide-react"
+import { useRef, useState } from "react"
+import type { ChangeEvent, FormEvent } from "react"
+import { Cloud, CloudOff, Download, ExternalLink, LogOut, Mail, RefreshCw, Smartphone, Upload, X } from "lucide-react"
 import type { LanguageCode, WorkshopSettings } from "@/types/calculator"
 import { LANGUAGE_OPTIONS } from "@/lib/i18n"
 import type { AppStrings } from "@/lib/i18n"
 import { CURRENCY_OPTIONS } from "@/lib/presets"
 import { parseNumberInput } from "@/lib/calculations"
+import { isCloudSyncConfigured } from "@/lib/supabaseClient"
+
+export type CloudSyncState = "local" | "syncing" | "synced"
 
 interface SettingsModalProps {
   str: AppStrings
   settings: WorkshopSettings
+  cloudUserEmail: string | null
+  cloudSyncState: CloudSyncState
+  onSendMagicLink: (email: string) => Promise<void>
+  onSignOut: () => Promise<void>
+  onSyncNow: () => Promise<void>
   onChange: (next: WorkshopSettings) => void
   onClose: () => void
   onExportBackup: () => void
@@ -21,6 +29,11 @@ interface SettingsModalProps {
 export const SettingsModal = ({
   str,
   settings,
+  cloudUserEmail,
+  cloudSyncState,
+  onSendMagicLink,
+  onSignOut,
+  onSyncNow,
   onChange,
   onClose,
   onExportBackup,
@@ -28,6 +41,20 @@ export const SettingsModal = ({
 }: SettingsModalProps) => {
   const backupInputRef = useRef<HTMLInputElement | null>(null)
   const logoInputRef = useRef<HTMLInputElement | null>(null)
+  const [emailInput, setEmailInput] = useState("")
+  const [isSendingLink, setIsSendingLink] = useState(false)
+
+  const handleMagicLinkSubmit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (!emailInput.trim()) return
+    setIsSendingLink(true)
+    try {
+      await onSendMagicLink(emailInput.trim())
+      setEmailInput("")
+    } finally {
+      setIsSendingLink(false)
+    }
+  }
 
   const handleLogoUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -229,6 +256,83 @@ export const SettingsModal = ({
               />
               <span>{str.showWatermarkLabel}</span>
             </label>
+          </section>
+
+          {/* Cloud Sync (Cross-Platform) */}
+          <section className="border-t border-[#DFE8E5] pt-4 dark:border-[#242E36]">
+            <div className="mb-2 flex items-center justify-between">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#5D6F6A] dark:text-[#93A3AE]">
+                {str.cloudSyncSection}
+              </h3>
+              <span
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                  cloudSyncState === "synced"
+                    ? "bg-emerald-500/15 text-[#0E8A63] dark:text-[#22C58B]"
+                    : cloudSyncState === "syncing"
+                      ? "bg-sky-500/15 text-sky-700 dark:text-sky-300"
+                      : "bg-slate-500/15 text-[#5D6F6A] dark:text-[#93A3AE]"
+                }`}
+              >
+                {cloudSyncState === "local" ? <CloudOff className="h-3 w-3" /> : <Cloud className="h-3 w-3" />}
+                {cloudSyncState === "synced"
+                  ? str.cloudStatusSynced
+                  : cloudSyncState === "syncing"
+                    ? str.cloudStatusSyncing
+                    : str.cloudStatusLocal}
+              </span>
+            </div>
+
+            {!isCloudSyncConfigured ? (
+              <div className="rounded-xl border border-dashed border-[#C8D6D1] bg-[#F3F6F5]/60 p-3 text-xs text-[#5D6F6A] dark:border-[#323E48] dark:bg-[#1C242B]/50 dark:text-[#93A3AE]">
+                {str.cloudNotConfiguredHint}
+              </div>
+            ) : cloudUserEmail ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F3F6F5] p-3 dark:bg-[#1C242B]">
+                <div className="text-xs">
+                  <div className="font-bold text-[#101B18] dark:text-[#F2F6F5]">{cloudUserEmail}</div>
+                  <div className="text-[#5D6F6A] dark:text-[#93A3AE]">{str.cloudStatusSynced}</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void onSyncNow()}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#0E8A63] px-3 py-1.5 text-xs font-semibold text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
+                  >
+                    <RefreshCw className={`h-3.5 w-3.5 ${cloudSyncState === "syncing" ? "animate-spin" : ""}`} />
+                    {str.cloudSyncNowBtn}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void onSignOut()}
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#C8D6D1] bg-white px-3 py-1.5 text-xs font-semibold text-[#5D6F6A] hover:text-[#DC2626] dark:border-[#323E48] dark:bg-[#151B20] dark:text-[#93A3AE]"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    {str.cloudSignOutBtn}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                <p className="text-xs text-[#5D6F6A] dark:text-[#93A3AE]">{str.cloudSyncDesc}</p>
+                <form onSubmit={(e) => void handleMagicLinkSubmit(e)} className="flex flex-wrap gap-2">
+                  <input
+                    type="email"
+                    required
+                    value={emailInput}
+                    onChange={(e) => setEmailInput(e.target.value)}
+                    placeholder={str.cloudEmailPlaceholder}
+                    className="min-w-[200px] flex-1 rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={isSendingLink}
+                    className="rounded-xl bg-[#0E8A63] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-60 dark:bg-[#22C58B] dark:text-[#0D1114]"
+                  >
+                    {isSendingLink ? "..." : str.cloudSendLinkBtn}
+                  </button>
+                </form>
+              </div>
+            )}
           </section>
 
           {/* JSON Backup */}

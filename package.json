@@ -10,6 +10,7 @@
     "test": "node --experimental-strip-types --test src/lib/calculations.test.ts src/lib/slicerParser.test.ts"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
     "jszip": "^3.10.1",
     "lucide-react": "^0.511.0",
     "next": "^15.3.3",
