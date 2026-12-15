@@ -6,9 +6,10 @@
   html {
     font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     scrollbar-gutter: stable;
+    overflow-x: hidden;
   }
 
   body {
-    @apply bg-[#F3F6F5] text-[#101B18] antialiased transition-colors duration-200 dark:bg-[#0D1114] dark:text-[#F2F6F5];
+    @apply overflow-x-hidden bg-[#F3F6F5] text-[#101B18] antialiased transition-colors duration-200 dark:bg-[#0D1114] dark:text-[#F2F6F5];
   }
 }

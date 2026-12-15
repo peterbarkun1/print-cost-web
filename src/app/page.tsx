@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   Calculator,
-  Cloud,
   ExternalLink,
   History,
   Mail,
@@ -14,6 +13,7 @@ import {
   Settings,
   Smartphone,
   Sun,
+  User,
   X
 } from "lucide-react"
 import type {
@@ -53,7 +53,8 @@ import { FilamentsView } from "@/components/FilamentsView"
 import { PrintersView } from "@/components/PrintersView"
 import { HistoryView } from "@/components/HistoryView"
 import { SettingsModal } from "@/components/SettingsModal"
-import type { CloudSyncState } from "@/components/SettingsModal"
+import { AuthModal } from "@/components/AuthModal"
+import type { CloudSyncState } from "@/components/AuthModal"
 import { getSupabaseClient } from "@/lib/supabaseClient"
 import { mergeById, pullCloudWorkspace, pushCloudWorkspace } from "@/lib/cloudSync"
 
@@ -64,6 +65,7 @@ const MARKUP_PRESETS = [50, 100, 150, 200, 300]
 const HomePage = () => {
   const [activeTab, setActiveTab] = useState<ActiveTab>("calculator")
   const [showSettings, setShowSettings] = useState(false)
+  const [showAuth, setShowAuth] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
 
   const [settings, setSettings, isSettingsHydrated] = useLocalStorage<WorkshopSettings>("pcc_settings_v1", DEFAULT_SETTINGS)
@@ -581,25 +583,31 @@ const HomePage = () => {
   ]
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen overflow-x-hidden pb-24 md:pb-16">
       {/* Top Navigation */}
-      <header className="sticky top-0 z-30 border-b border-[#DFE8E5] bg-white/85 backdrop-blur-md dark:border-[#242E36] dark:bg-[#0D1114]/85">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:grid md:grid-cols-[1fr_auto_1fr]">
-          <div className="flex min-w-0 items-center gap-3">
+      <header className="sticky top-0 z-30 border-b border-[#DFE8E5] bg-white/90 backdrop-blur-md dark:border-[#242E36] dark:bg-[#0D1114]/90">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:px-4 sm:py-3 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-3">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <img
               src="/logo.jpg"
               alt="3D Cost & Profit"
-              className="h-10 w-10 shrink-0 rounded-xl object-cover shadow-xs"
+              className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-xs sm:h-10 sm:w-10"
             />
             <div className="min-w-0">
-              <h1 className="truncate text-base font-extrabold leading-tight text-[#101B18] dark:text-[#F2F6F5]">
+              <h1 className="truncate text-sm font-extrabold leading-tight text-[#101B18] sm:text-base dark:text-[#F2F6F5]">
                 {settings.workshopName || str.appName}
               </h1>
-              <p className="truncate text-xs text-[#5D6F6A] dark:text-[#93A3AE]">{str.appSubtitle}</p>
+              <p className="hidden truncate text-xs text-[#5D6F6A] sm:block dark:text-[#93A3AE]">
+                {str.appSubtitle}
+              </p>
             </div>
           </div>
 
-          <nav className="flex shrink-0 items-center gap-1 rounded-xl bg-[#ECF2F0] p-1 dark:bg-[#151B20]" aria-label="Main">
+          {/* Desktop Center Navigation */}
+          <nav
+            className="hidden shrink-0 items-center gap-1 rounded-xl bg-[#ECF2F0] p-1 md:flex dark:bg-[#151B20]"
+            aria-label="Main"
+          >
             {tabs.map((tab) => {
               const Icon = tab.icon
               const isActive = activeTab === tab.id
@@ -626,10 +634,11 @@ const HomePage = () => {
             })}
           </nav>
 
-          <div className="flex items-center justify-end gap-2">
+          {/* Right Action Controls */}
+          <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2">
             <div
               className={`inline-flex rounded-xl border border-[#DFE8E5] bg-[#F3F6F5] p-0.5 transition-opacity dark:border-[#242E36] dark:bg-[#151B20] ${
-                activeTab === "calculator" ? "opacity-100" : "pointer-events-none opacity-0"
+                activeTab === "calculator" ? "opacity-100" : "pointer-events-none hidden opacity-0 md:inline-flex"
               }`}
               aria-hidden={activeTab !== "calculator"}
             >
@@ -643,7 +652,7 @@ const HomePage = () => {
                     setSelectedFilamentId("custom")
                     setSelectedPrinterId("custom")
                   }}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                  className={`rounded-lg px-2 py-1 text-[11px] font-bold transition sm:px-2.5 sm:text-xs ${
                     printType === t
                       ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
                       : "text-[#5D6F6A] dark:text-[#93A3AE]"
@@ -653,6 +662,19 @@ const HomePage = () => {
                 </button>
               ))}
             </div>
+
+            <button
+              type="button"
+              onClick={() => setShowAuth(true)}
+              aria-label={cloudUserEmail ? cloudUserEmail : str.cloudTabSignIn}
+              title={cloudUserEmail ? `${cloudUserEmail} (${str.cloudStatusSynced})` : str.cloudTabSignIn}
+              className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DFE8E5] bg-white text-[#5D6F6A] transition hover:border-[#0E8A63] hover:text-[#101B18] dark:border-[#242E36] dark:bg-[#151B20] dark:text-[#93A3AE] dark:hover:border-[#22C58B] dark:hover:text-[#F2F6F5]"
+            >
+              <User className={`h-4 w-4 ${cloudUserEmail ? "text-[#0E8A63] dark:text-[#22C58B]" : ""}`} />
+              {cloudUserEmail && (
+                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#0E8A63] ring-2 ring-white dark:bg-[#22C58B] dark:ring-[#151B20]" />
+              )}
+            </button>
 
             <button
               type="button"
@@ -667,13 +689,9 @@ const HomePage = () => {
               type="button"
               onClick={() => setShowSettings(true)}
               aria-label={str.settingsTitle}
-              className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DFE8E5] bg-white text-[#5D6F6A] transition hover:text-[#101B18] dark:border-[#242E36] dark:bg-[#151B20] dark:text-[#93A3AE] dark:hover:text-[#F2F6F5]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DFE8E5] bg-white text-[#5D6F6A] transition hover:text-[#101B18] dark:border-[#242E36] dark:bg-[#151B20] dark:text-[#93A3AE] dark:hover:text-[#F2F6F5]"
             >
-              {cloudSyncState === "synced" ? (
-                <Cloud className="h-4 w-4 text-[#0E8A63] dark:text-[#22C58B]" />
-              ) : (
-                <Settings className="h-4 w-4" />
-              )}
+              <Settings className="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -1170,10 +1188,54 @@ const HomePage = () => {
         </div>
       </footer>
 
-      {showSettings && (
-        <SettingsModal
+      {/* Mobile Bottom Navigation Bar (Android Material 3 style) */}
+      <nav
+        aria-label="Mobile Navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#DFE8E5] bg-white/95 px-2 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden dark:border-[#242E36] dark:bg-[#151B20]/95"
+      >
+        <div className="mx-auto grid max-w-md grid-cols-4 gap-1">
+          {tabs.map((tab) => {
+            const Icon = tab.icon
+            const isActive = activeTab === tab.id
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className="flex flex-col items-center justify-center gap-0.5 py-1"
+              >
+                <span
+                  className={`relative flex h-8 w-14 items-center justify-center rounded-full transition-colors ${
+                    isActive
+                      ? "bg-[#D9F3E8] text-[#0E8A63] dark:bg-[#103327] dark:text-[#22C58B]"
+                      : "text-[#5D6F6A] dark:text-[#93A3AE]"
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  {tab.id === "history" && history.length > 0 && (
+                    <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#0E8A63] px-1 text-[9px] font-bold text-white dark:bg-[#22C58B] dark:text-[#0D1114]">
+                      {history.length}
+                    </span>
+                  )}
+                </span>
+                <span
+                  className={`max-w-full truncate text-[11px] font-semibold ${
+                    isActive
+                      ? "text-[#0E8A63] dark:text-[#22C58B]"
+                      : "text-[#5D6F6A] dark:text-[#93A3AE]"
+                  }`}
+                >
+                  {tab.label}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </nav>
+
+      {showAuth && (
+        <AuthModal
           str={str}
-          settings={settings}
           cloudUserEmail={cloudUserEmail}
           cloudSyncState={cloudSyncState}
           onSignIn={handleSignIn}
@@ -1183,6 +1245,14 @@ const HomePage = () => {
           onSyncNow={async () => {
             if (cloudUserId) await handleSyncWithCloud(cloudUserId)
           }}
+          onClose={() => setShowAuth(false)}
+        />
+      )}
+
+      {showSettings && (
+        <SettingsModal
+          str={str}
+          settings={settings}
           onChange={setSettings}
           onClose={() => setShowSettings(false)}
           onExportBackup={handleExportBackup}
@@ -1193,7 +1263,7 @@ const HomePage = () => {
       {toast && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-50 rounded-xl bg-[#101B18] px-4 py-2.5 text-sm font-semibold text-white shadow-lg dark:bg-[#22C58B] dark:text-[#0D1114]"
+          className="fixed bottom-20 right-4 z-50 rounded-xl bg-[#101B18] px-4 py-2.5 text-sm font-semibold text-white shadow-lg md:bottom-5 md:right-5 dark:bg-[#22C58B] dark:text-[#0D1114]"
         >
           {toast}
         </div>
