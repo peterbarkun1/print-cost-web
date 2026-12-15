@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import Link from "next/link"
 import {
   Calculator,
   ExternalLink,
@@ -56,7 +57,7 @@ import { SettingsModal } from "@/components/SettingsModal"
 import { AuthModal } from "@/components/AuthModal"
 import type { CloudSyncState } from "@/components/AuthModal"
 import { getSupabaseClient } from "@/lib/supabaseClient"
-import { mergeById, pullCloudWorkspace, pushCloudWorkspace } from "@/lib/cloudSync"
+import { deleteCloudAccount, mergeById, pullCloudWorkspace, pushCloudWorkspace } from "@/lib/cloudSync"
 
 type ActiveTab = "calculator" | "materials" | "printers" | "history"
 
@@ -250,6 +251,16 @@ const HomePage = () => {
     const supabase = getSupabaseClient()
     if (!supabase) return
     await supabase.auth.signOut()
+  }
+
+  const handleDeleteAccount = async (): Promise<string | null> => {
+    const res = await deleteCloudAccount()
+    if (!res.ok) return res.error ?? "Failed to delete account"
+    setCloudUserId(null)
+    setCloudUserEmail(null)
+    setCloudSyncState("local")
+    hasPulledInitialCloud.current = false
+    return null
   }
 
   const filteredFilaments = useMemo(
@@ -1184,6 +1195,9 @@ const HomePage = () => {
             >
               <Mail className="h-3 w-3" /> peterbarkun1@gmail.com
             </a>
+            <Link href="/privacy" className="hover:text-[#101B18] hover:underline dark:hover:text-[#F2F6F5]">
+              Privacy
+            </Link>
           </div>
         </div>
       </footer>
@@ -1242,6 +1256,7 @@ const HomePage = () => {
           onSignUp={handleSignUp}
           onGoogleSignIn={handleGoogleSignIn}
           onSignOut={handleSignOut}
+          onDeleteAccount={handleDeleteAccount}
           onSyncNow={async () => {
             if (cloudUserId) await handleSyncWithCloud(cloudUserId)
           }}

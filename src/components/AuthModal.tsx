@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react"
 import type { FormEvent } from "react"
-import { Cloud, CloudOff, LogOut, RefreshCw, X } from "lucide-react"
+import Link from "next/link"
+import { Cloud, CloudOff, LogOut, RefreshCw, Trash2, X } from "lucide-react"
 import type { AppStrings } from "@/lib/i18n"
 import { isCloudSyncConfigured } from "@/lib/supabaseClient"
 
@@ -16,6 +17,7 @@ interface AuthModalProps {
   onSignUp: (email: string, password: string) => Promise<string | null>
   onGoogleSignIn: () => Promise<string | null>
   onSignOut: () => Promise<void>
+  onDeleteAccount: () => Promise<string | null>
   onSyncNow: () => Promise<void>
   onClose: () => void
 }
@@ -28,6 +30,7 @@ export const AuthModal = ({
   onSignUp,
   onGoogleSignIn,
   onSignOut,
+  onDeleteAccount,
   onSyncNow,
   onClose
 }: AuthModalProps) => {
@@ -36,6 +39,7 @@ export const AuthModal = ({
   const [passwordInput, setPasswordInput] = useState("")
   const [authError, setAuthError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -71,6 +75,26 @@ export const AuthModal = ({
     try {
       const err = await onGoogleSignIn()
       if (err) setAuthError(err)
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleDeleteClick = async () => {
+    if (!confirmDelete) {
+      setConfirmDelete(true)
+      return
+    }
+    setAuthError(null)
+    setIsSubmitting(true)
+    try {
+      const err = await onDeleteAccount()
+      if (err) {
+        setAuthError(err)
+      } else {
+        setConfirmDelete(false)
+        onClose()
+      }
     } finally {
       setIsSubmitting(false)
     }
@@ -162,6 +186,25 @@ export const AuthModal = ({
                   {str.cloudSignOutBtn}
                 </button>
               </div>
+
+              <div className="border-t border-[#DFE8E5] pt-3 dark:border-[#242E36]">
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() => void handleDeleteClick()}
+                  className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                    confirmDelete
+                      ? "bg-[#DC2626] text-white"
+                      : "text-[#DC2626] hover:bg-red-500/10 dark:text-[#F87171]"
+                  }`}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  {confirmDelete ? "Confirm permanent deletion" : "Delete account & cloud data"}
+                </button>
+                {authError && (
+                  <p className="mt-2 text-center text-xs font-medium text-[#DC2626] dark:text-[#F87171]">{authError}</p>
+                )}
+              </div>
             </div>
           ) : (
             <div className="space-y-4">
@@ -252,6 +295,12 @@ export const AuthModal = ({
                 </svg>
                 {str.cloudGoogleBtn}
               </button>
+
+              <p className="text-center text-[11px] text-[#5D6F6A] dark:text-[#93A3AE]">
+                <Link href="/privacy" onClick={onClose} className="underline hover:text-[#0E8A63] dark:hover:text-[#22C58B]">
+                  Privacy Policy
+                </Link>
+              </p>
             </div>
           )}
         </div>

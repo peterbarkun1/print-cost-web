@@ -62,3 +62,15 @@ export const pushCloudWorkspace = async (
 
   return !error
 }
+
+export const deleteCloudAccount = async (): Promise<{ ok: boolean; error?: string }> => {
+  const supabase = getSupabaseClient()
+  if (!supabase) return { ok: false, error: "Cloud sync not configured" }
+
+  const { error } = await supabase.rpc("delete_own_account")
+  if (error) {
+    return { ok: false, error: error.message }
+  }
+  await supabase.auth.signOut()
+  return { ok: true }
+}
