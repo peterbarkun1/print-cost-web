@@ -138,6 +138,8 @@ export interface AppStrings {
   cloudTabSignUp: string
   cloudSignInBtn: string
   cloudSignUpBtn: string
+  cloudGoogleBtn: string
+  cloudOrDivider: string
   cloudCheckEmailToast: string
   cloudSignedInToast: string
   cloudSignOutBtn: string
@@ -300,6 +302,8 @@ const ruStrings: AppStrings = {
   cloudTabSignUp: "Регистрация",
   cloudSignInBtn: "Войти",
   cloudSignUpBtn: "Создать аккаунт",
+  cloudGoogleBtn: "Продолжить через Google",
+  cloudOrDivider: "или",
   cloudCheckEmailToast: "Проверьте почту для подтверждения аккаунта",
   cloudSignedInToast: "Вы вошли в аккаунт",
   cloudSignOutBtn: "Выйти",
@@ -453,6 +457,8 @@ const enStrings: AppStrings = {
   cloudTabSignUp: "Sign Up",
   cloudSignInBtn: "Sign In",
   cloudSignUpBtn: "Create Account",
+  cloudGoogleBtn: "Continue with Google",
+  cloudOrDivider: "or",
   cloudCheckEmailToast: "Check your email to confirm your account",
   cloudSignedInToast: "Signed in successfully",
   cloudSignOutBtn: "Sign out",
@@ -606,6 +612,8 @@ const beStrings: AppStrings = {
   cloudTabSignUp: "Рэгістрацыя",
   cloudSignInBtn: "Увайсці",
   cloudSignUpBtn: "Стварыць акаўнт",
+  cloudGoogleBtn: "Працягнуць праз Google",
+  cloudOrDivider: "або",
   cloudCheckEmailToast: "Праверце пошту для пацвярджэння акаўнта",
   cloudSignedInToast: "Вы ўвайшлі ў акаўнт",
   cloudSignOutBtn: "Выйсці",
@@ -759,6 +767,8 @@ const plStrings: AppStrings = {
   cloudTabSignUp: "Rejestracja",
   cloudSignInBtn: "Zaloguj się",
   cloudSignUpBtn: "Utwórz konto",
+  cloudGoogleBtn: "Kontynuuj przez Google",
+  cloudOrDivider: "lub",
   cloudCheckEmailToast: "Sprawdź email, aby potwierdzić konto",
   cloudSignedInToast: "Zalogowano pomyślnie",
   cloudSignOutBtn: "Wyloguj",
@@ -912,6 +922,8 @@ const deStrings: AppStrings = {
   cloudTabSignUp: "Registrieren",
   cloudSignInBtn: "Anmelden",
   cloudSignUpBtn: "Konto erstellen",
+  cloudGoogleBtn: "Mit Google fortfahren",
+  cloudOrDivider: "oder",
   cloudCheckEmailToast: "Prüfe deine E-Mails zur Bestätigung",
   cloudSignedInToast: "Erfolgreich angemeldet",
   cloudSignOutBtn: "Abmelden",
@@ -1065,6 +1077,8 @@ const esStrings: AppStrings = {
   cloudTabSignUp: "Registrarse",
   cloudSignInBtn: "Entrar",
   cloudSignUpBtn: "Crear cuenta",
+  cloudGoogleBtn: "Continuar con Google",
+  cloudOrDivider: "o",
   cloudCheckEmailToast: "Revisa tu correo para confirmar la cuenta",
   cloudSignedInToast: "Sesión iniciada",
   cloudSignOutBtn: "Cerrar sesión",

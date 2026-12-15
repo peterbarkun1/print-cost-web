@@ -233,6 +233,17 @@ const HomePage = () => {
     return null
   }
 
+  const handleGoogleSignIn = async (): Promise<string | null> => {
+    const supabase = getSupabaseClient()
+    if (!supabase) return "Cloud sync not configured"
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin }
+    })
+    if (error) return error.message
+    return null
+  }
+
   const handleSignOut = async () => {
     const supabase = getSupabaseClient()
     if (!supabase) return
@@ -1167,6 +1178,7 @@ const HomePage = () => {
           cloudSyncState={cloudSyncState}
           onSignIn={handleSignIn}
           onSignUp={handleSignUp}
+          onGoogleSignIn={handleGoogleSignIn}
           onSignOut={handleSignOut}
           onSyncNow={async () => {
             if (cloudUserId) await handleSyncWithCloud(cloudUserId)
