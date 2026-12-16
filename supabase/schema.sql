@@ -14,6 +14,9 @@ create table if not exists public.user_workspaces (
 -- Enable Row Level Security (each user can ONLY read/write their own workspace)
 alter table public.user_workspaces enable row level security;
 
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.user_workspaces to authenticated;
+
 create policy "Users can view their own workspace"
   on public.user_workspaces
   for select
