@@ -123,7 +123,7 @@ const drawRoundedRect = (
   ctx.closePath()
 }
 
-export const exportQuotePng = async (params: QuoteExportParams): Promise<void> => {
+const renderQuoteCanvas = async (params: QuoteExportParams): Promise<HTMLCanvasElement | null> => {
   const { str, settings, projectName, clientName, quantity, type, cart, calc, previewDataUrl } = params
   const isDark = settings.isDarkTheme
   const width = 1080
@@ -135,7 +135,7 @@ export const exportQuotePng = async (params: QuoteExportParams): Promise<void> =
   canvas.width = width
   canvas.height = height
   const ctx = canvas.getContext("2d")
-  if (!ctx) return
+  if (!ctx) return null
 
   const bgTop = isDark ? "#0D1114" : "#F3F6F5"
   const bgBottom = isDark ? "#151B20" : "#E7EEEC"
@@ -348,11 +348,44 @@ export const exportQuotePng = async (params: QuoteExportParams): Promise<void> =
     ctx.fillText(footerText, width / 2, height - cardMargin - 34)
   }
 
+  return canvas
+}
+
+export const exportQuotePng = async (params: QuoteExportParams): Promise<void> => {
+  const canvas = await renderQuoteCanvas(params)
+  if (!canvas) return
   const link = document.createElement("a")
-  const safeName = (projectName.trim() || "3d-quote").replace(/[^a-zA-Z0-9а-яА-ЯёЁ_-]+/g, "_")
+  const safeName = (params.projectName.trim() || "3d-quote").replace(/[^a-zA-Z0-9а-яА-ЯёЁ_-]+/g, "_")
   link.download = `${safeName}.png`
   link.href = canvas.toDataURL("image/png")
   link.click()
+}
+
+export const copyQuotePngToClipboard = async (params: QuoteExportParams): Promise<boolean> => {
+  const canvas = await renderQuoteCanvas(params)
+  if (!canvas) return false
+
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"))
+  if (!blob) return false
+
+  try {
+    if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })])
+      return true
+    }
+  } catch {
+    // Fallback below if browser restricts clipboard image write
+  }
+
+  // Fallback: trigger PNG download so user never hits a dead end
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement("a")
+  const safeName = (params.projectName.trim() || "3d-quote").replace(/[^a-zA-Z0-9а-яА-ЯёЁ_-]+/g, "_")
+  link.download = `${safeName}.png`
+  link.href = url
+  link.click()
+  URL.revokeObjectURL(url)
+  return false
 }
 
 export const exportQuotePdf = (params: QuoteExportParams): void => {

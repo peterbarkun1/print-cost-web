@@ -1,39 +1,64 @@
 "use client"
 
-import { Copy, FileText, Image as ImageIcon, Printer as PrinterIcon, RotateCcw, Save } from "lucide-react"
-import type { CalculationResult } from "@/types/calculator"
+import { useState } from "react"
+import {
+  ChevronDown,
+  Copy,
+  Download,
+  FileText,
+  Printer as PrinterIcon,
+  RotateCcw,
+  Save
+} from "lucide-react"
+import type { CalculationResult, MaterialEntry, PrintType, WorkshopSettings } from "@/types/calculator"
 import type { AppStrings } from "@/lib/i18n"
 import { formatCompactNumber, formatDuration, formatMoney } from "@/lib/calculations"
+import { MaterialSwatchIcon } from "@/components/MaterialSwatchIcon"
 
 interface SummarySidebarProps {
   str: AppStrings
-  currencySymbol: string
+  settings: WorkshopSettings
+  projectName: string
+  clientName: string
   quantity: number
+  type: PrintType
+  cart: MaterialEntry[]
   calc: CalculationResult
   wastePercent: number
   markupPercent: number
+  previewDataUrl?: string
   onSaveOrder: () => void
   onReset: () => void
   onCopyShort: () => void
   onCopyFull: () => void
+  onCopyPng: () => void
   onExportPng: () => void
   onExportPdf: () => void
 }
 
 export const SummarySidebar = ({
   str,
-  currencySymbol,
+  settings,
+  projectName,
+  clientName,
   quantity,
+  type,
+  cart,
   calc,
   wastePercent,
   markupPercent,
+  previewDataUrl,
   onSaveOrder,
   onReset,
   onCopyShort,
   onCopyFull,
+  onCopyPng,
   onExportPng,
   onExportPdf
 }: SummarySidebarProps) => {
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false)
+  const currencySymbol = settings.currencySymbol
+
   const totalForBar = Math.max(calc.totalCost, 0.01)
   const segments = [
     { label: str.materialCostLabel, value: calc.totalMaterialCost, color: "bg-[#4F46E5] dark:bg-[#818CF8]" },
@@ -43,6 +68,12 @@ export const SummarySidebar = ({
     { label: str.hardwareCostLabel, value: calc.hardwareCost, color: "bg-teal-500" },
     { label: `${str.wasteCostLabel} (${formatCompactNumber(wastePercent)}%)`, value: calc.wasteCost, color: "bg-[#D97706] dark:bg-[#FBBF24]" }
   ]
+
+  const dateStr = new Date().toLocaleDateString(settings.language === "en" ? "en-US" : "ru-RU", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric"
+  })
 
   return (
     <aside className="space-y-4">
@@ -114,60 +145,190 @@ export const SummarySidebar = ({
             })}
           </div>
 
-          {/* Primary Actions */}
-          <div className="mt-5 grid grid-cols-2 gap-2">
+          {/* Primary Actions: long sleek Save button + compact icon-only Reset button */}
+          <div className="mt-5 flex items-center gap-2">
             <button
               type="button"
               onClick={onSaveOrder}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0E8A63] px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0B7352] dark:bg-[#22C58B] dark:text-[#0D1114] dark:hover:bg-[#1EB07B]"
+              className="inline-flex h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#0E8A63] px-4 text-sm font-semibold text-white transition hover:bg-[#0B7352] dark:bg-[#22C58B] dark:text-[#0D1114] dark:hover:bg-[#1EB07B]"
             >
-              <Save className="h-4 w-4" />
+              <Save className="h-4 w-4 shrink-0" />
               {str.saveBtn}
             </button>
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2.5 text-sm font-semibold text-[#101B18] transition hover:bg-[#E7EEEC] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5] dark:hover:bg-[#212A32]"
+              title={str.resetBtn}
+              aria-label={str.resetBtn}
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] text-[#5D6F6A] transition hover:border-[#0E8A63] hover:text-[#101B18] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#93A3AE] dark:hover:border-[#22C58B] dark:hover:text-[#F2F6F5]"
             >
               <RotateCcw className="h-4 w-4" />
-              {str.resetBtn}
             </button>
           </div>
 
-          {/* Export Buttons */}
-          <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#DFE8E5] pt-3 dark:border-[#242E36]">
-            <button
-              type="button"
-              onClick={onCopyShort}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#DFE8E5] bg-white px-3 py-2 text-xs font-semibold text-[#101B18] transition hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5] dark:hover:border-[#22C58B]"
-            >
-              <Copy className="h-3.5 w-3.5 text-[#0E8A63] dark:text-[#22C58B]" />
-              {str.shortReceiptBtn}
-            </button>
-            <button
-              type="button"
-              onClick={onCopyFull}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#DFE8E5] bg-white px-3 py-2 text-xs font-semibold text-[#101B18] transition hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5] dark:hover:border-[#22C58B]"
-            >
-              <FileText className="h-3.5 w-3.5 text-[#0E8A63] dark:text-[#22C58B]" />
-              {str.fullReceiptBtn}
-            </button>
-            <button
-              type="button"
-              onClick={onExportPng}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#DFE8E5] bg-white px-3 py-2 text-xs font-semibold text-[#101B18] transition hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5] dark:hover:border-[#22C58B]"
-            >
-              <ImageIcon className="h-3.5 w-3.5 text-[#0E8A63] dark:text-[#22C58B]" />
-              {str.shareCardPngBtn}
-            </button>
+          {/* Export Buttons (Text + Full Report + PDF) */}
+          <div className="mt-3 space-y-2 border-t border-[#DFE8E5] pt-3 dark:border-[#242E36]">
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={onCopyShort}
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#DFE8E5] bg-white px-3 text-xs font-semibold text-[#101B18] transition hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5] dark:hover:border-[#22C58B]"
+              >
+                <Copy className="h-3.5 w-3.5 shrink-0 text-[#0E8A63] dark:text-[#22C58B]" />
+                <span className="truncate">{str.shortReceiptBtn}</span>
+              </button>
+              <button
+                type="button"
+                onClick={onCopyFull}
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#DFE8E5] bg-white px-3 text-xs font-semibold text-[#101B18] transition hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5] dark:hover:border-[#22C58B]"
+              >
+                <FileText className="h-3.5 w-3.5 shrink-0 text-[#0E8A63] dark:text-[#22C58B]" />
+                <span className="truncate">{str.fullReceiptBtn}</span>
+              </button>
+            </div>
             <button
               type="button"
               onClick={onExportPdf}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#DFE8E5] bg-white px-3 py-2 text-xs font-semibold text-[#101B18] transition hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5] dark:hover:border-[#22C58B]"
+              className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-[#DFE8E5] bg-white px-3 text-xs font-semibold text-[#101B18] transition hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5] dark:hover:border-[#22C58B]"
             >
-              <PrinterIcon className="h-3.5 w-3.5 text-[#0E8A63] dark:text-[#22C58B]" />
+              <PrinterIcon className="h-3.5 w-3.5 shrink-0 text-[#0E8A63] dark:text-[#22C58B]" />
               {str.exportPdfBtn}
             </button>
+          </div>
+
+          {/* Integrated Client Card Spoiler */}
+          <div className="mt-3 border-t border-[#DFE8E5] pt-3 dark:border-[#242E36]">
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setIsPreviewOpen((v) => !v)}
+                aria-expanded={isPreviewOpen}
+                className="inline-flex flex-1 items-center gap-1.5 py-1 text-left text-xs font-bold text-[#5D6F6A] transition hover:text-[#101B18] dark:text-[#93A3AE] dark:hover:text-[#F2F6F5]"
+              >
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 transition-transform duration-150 ${
+                    isPreviewOpen ? "rotate-180 text-[#0E8A63] dark:text-[#22C58B]" : ""
+                  }`}
+                />
+                <span>{str.livePreviewTitle}</span>
+              </button>
+
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={onCopyPng}
+                  title={str.copiedToast}
+                  aria-label="Copy quote card image"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFE8E5] bg-[#F3F6F5] text-[#0E8A63] transition hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#22C58B] dark:hover:border-[#22C58B]"
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onExportPng}
+                  title={str.shareCardPngBtn}
+                  aria-label="Download PNG"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFE8E5] bg-[#F3F6F5] text-[#5D6F6A] transition hover:border-[#0E8A63] hover:text-[#101B18] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#93A3AE] dark:hover:border-[#22C58B] dark:hover:text-[#F2F6F5]"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {isPreviewOpen && (
+              <div className="mt-3 rounded-2xl bg-gradient-to-b from-[#F3F6F5] to-[#E7EEEC] p-3 dark:from-[#0D1114] dark:to-[#151B20]">
+                <div className="rounded-xl border border-[#DFE8E5] bg-white p-4 shadow-sm dark:border-[#242E36] dark:bg-[#181E27]">
+                  <div className="flex items-center justify-between">
+                    <div className="h-1.5 w-12 rounded-full bg-[#0E8A63] dark:bg-[#22C58B]" />
+                    <span className="rounded-full bg-[#D9F3E8] px-2.5 py-0.5 text-[10px] font-bold text-[#0E8A63] dark:bg-[#103327] dark:text-[#22C58B]">
+                      {type} 3D{quantity > 1 ? ` ×${quantity}` : ""}
+                    </span>
+                  </div>
+
+                  <div className="mt-3 flex items-center gap-2.5">
+                    {settings.workshopLogoDataUrl && (
+                      <img
+                        src={settings.workshopLogoDataUrl}
+                        alt="Workshop logo"
+                        className="h-10 w-10 shrink-0 rounded-lg object-cover"
+                      />
+                    )}
+                    <div className="min-w-0">
+                      <div className="truncate text-[10px] font-bold uppercase tracking-wider text-[#5D6F6A] dark:text-[#93A3AE]">
+                        {settings.workshopName || str.shareCardTitle}
+                      </div>
+                      <div className="truncate text-base font-extrabold text-[#101B18] dark:text-[#F2F6F5]">
+                        {projectName.trim() || str.receiptHeader}
+                      </div>
+                      <div className="truncate text-[11px] text-[#5D6F6A] dark:text-[#93A3AE]">
+                        {dateStr}{clientName.trim() ? ` · ${clientName.trim()}` : ""}
+                      </div>
+                    </div>
+                  </div>
+
+                  {previewDataUrl && (
+                    <div className="mt-3 flex justify-center rounded-xl bg-[#F3F6F5] p-2 dark:bg-[#212A32]">
+                      <img src={previewDataUrl} alt="3D preview" className="h-24 object-contain" />
+                    </div>
+                  )}
+
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <div className="rounded-xl bg-[#F3F6F5] px-3 py-2 dark:bg-[#212A32]">
+                      <div className="text-[10px] text-[#5D6F6A] dark:text-[#93A3AE]">{str.totalWeightLabel}</div>
+                      <div className="text-sm font-extrabold text-[#101B18] dark:text-[#F2F6F5]">
+                        {formatCompactNumber(calc.totalWeightGrams)} {str.gramsShort}
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-[#F3F6F5] px-3 py-2 dark:bg-[#212A32]">
+                      <div className="text-[10px] text-[#5D6F6A] dark:text-[#93A3AE]">{str.printTime}</div>
+                      <div className="text-sm font-extrabold text-[#101B18] dark:text-[#F2F6F5]">
+                        {formatDuration(calc.totalHours * quantity, str.hoursShort, str.minutesShort)}
+                      </div>
+                    </div>
+                  </div>
+
+                  {cart.length > 0 && (
+                    <div className="mt-3 space-y-1.5 border-t border-[#DFE8E5] pt-2.5 dark:border-[#242E36]">
+                      {cart.slice(0, 4).map((mat) => (
+                        <div key={mat.id} className="flex items-center justify-between text-xs">
+                          <div className="flex items-center gap-1.5 truncate text-[#101B18] dark:text-[#F2F6F5]">
+                            <MaterialSwatchIcon type={mat.type ?? type} color={mat.color} size="sm" />
+                            <span className="truncate">{mat.info}</span>
+                          </div>
+                          <span className="shrink-0 font-semibold text-[#5D6F6A] dark:text-[#93A3AE]">
+                            {formatCompactNumber(mat.weight * quantity)} {str.gramsShort}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="mt-3 flex items-end justify-between rounded-xl bg-gradient-to-r from-[#0E8A63] to-[#065F46] px-3.5 py-3 text-white dark:from-[#10B981] dark:to-[#047857]">
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-white/80">
+                        {str.receiptToPay}
+                      </div>
+                      <div className="text-xl font-extrabold leading-tight">
+                        {formatMoney(calc.totalSellPrice, currencySymbol)}
+                      </div>
+                    </div>
+                    {quantity > 1 && (
+                      <div className="text-[11px] font-semibold text-white/90">
+                        {formatMoney(calc.unitSellPrice, currencySymbol)} {str.perUnitLabel}
+                      </div>
+                    )}
+                  </div>
+
+                  {(settings.workshopContacts.trim() || settings.showWatermark) && (
+                    <div className="mt-2.5 text-center text-[10px] text-[#5D6F6A] dark:text-[#93A3AE]">
+                      {[settings.workshopContacts.trim(), settings.showWatermark ? str.quoteGeneratedFooter : ""]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

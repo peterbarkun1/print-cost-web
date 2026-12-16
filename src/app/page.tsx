@@ -42,14 +42,16 @@ import { getStrings } from "@/lib/i18n"
 import {
   buildFullReceipt,
   buildShortReceipt,
+  copyQuotePngToClipboard,
   exportQuotePdf,
   exportQuotePng
 } from "@/lib/quoteExporter"
 import { useLocalStorage } from "@/hooks/useLocalStorage"
 import { SlicerDropzone } from "@/components/SlicerDropzone"
 import { SummarySidebar } from "@/components/SummarySidebar"
-import { QuoteCardPreview } from "@/components/QuoteCardPreview"
 import { MaterialSwatchIcon } from "@/components/MaterialSwatchIcon"
+import { CustomSelect } from "@/components/CustomSelect"
+import type { SelectOption } from "@/components/CustomSelect"
 import { FilamentsView } from "@/components/FilamentsView"
 import { PrintersView } from "@/components/PrintersView"
 import { HistoryView } from "@/components/HistoryView"
@@ -541,6 +543,23 @@ const HomePage = () => {
     triggerToast(str.copiedToast)
   }
 
+  const handleCopyPng = async () => {
+    await copyQuotePngToClipboard({
+      str,
+      settings,
+      projectName,
+      clientName,
+      quantity,
+      type: printType,
+      cart: getEffectiveCart(),
+      calc,
+      wastePercent,
+      markupPercent,
+      previewDataUrl: parsedFile?.previewDataUrl
+    })
+    triggerToast(str.copiedToast)
+  }
+
   const handleExportPng = () => {
     void exportQuotePng({
       str,
@@ -645,6 +664,35 @@ const HomePage = () => {
       triggerToast(str.importErrorToast)
     }
   }
+
+  const materialSelectOptions: SelectOption[] = useMemo(
+    () => [
+      {
+        value: "custom",
+        label: str.customMat,
+        icon: <MaterialSwatchIcon type={printType} color="#10B981" size="sm" />
+      },
+      ...filteredFilaments.map((f) => ({
+        value: f.id,
+        label: `${f.name} (${f.materialType})`,
+        sublabel: formatMoney(f.cost, settings.currencySymbol),
+        icon: <MaterialSwatchIcon type={f.type} color={f.color} size="sm" />
+      }))
+    ],
+    [filteredFilaments, printType, settings.currencySymbol, str.customMat]
+  )
+
+  const printerSelectOptions: SelectOption[] = useMemo(
+    () => [
+      { value: "custom", label: str.customPrinter },
+      ...filteredPrinters.map((p) => ({
+        value: p.id,
+        label: p.name,
+        sublabel: `${p.power}${str.wattsShort} · ${formatMoney(p.cost, settings.currencySymbol)}`
+      }))
+    ],
+    [filteredPrinters, settings.currencySymbol, str.customPrinter, str.wattsShort]
+  )
 
   const tabs: { id: ActiveTab; label: string; icon: typeof Calculator }[] = [
     { id: "calculator", label: str.tabCalc, icon: Calculator },
@@ -841,18 +889,12 @@ const HomePage = () => {
                     <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
                       {str.selectMat}
                     </label>
-                    <select
+                    <CustomSelect
                       value={selectedFilamentId}
-                      onChange={(e) => setSelectedFilamentId(e.target.value)}
-                      className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
-                    >
-                      <option value="custom">{str.customMat}</option>
-                      {filteredFilaments.map((f) => (
-                        <option key={f.id} value={f.id}>
-                          {f.name} ({f.materialType}) — {formatMoney(f.cost, settings.currencySymbol)}
-                        </option>
-                      ))}
-                    </select>
+                      options={materialSelectOptions}
+                      onChange={setSelectedFilamentId}
+                      ariaLabel={str.selectMat}
+                    />
                   </div>
 
                   <div>
@@ -948,18 +990,12 @@ const HomePage = () => {
                     <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
                       {str.selectPrinter}
                     </label>
-                    <select
+                    <CustomSelect
                       value={selectedPrinterId}
-                      onChange={(e) => setSelectedPrinterId(e.target.value)}
-                      className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
-                    >
-                      <option value="custom">{str.customPrinter}</option>
-                      {filteredPrinters.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name} ({p.power}{str.wattsShort})
-                        </option>
-                      ))}
-                    </select>
+                      options={printerSelectOptions}
+                      onChange={setSelectedPrinterId}
+                      ariaLabel={str.selectPrinter}
+                    />
                   </div>
                 </div>
 
@@ -1147,20 +1183,6 @@ const HomePage = () => {
             <div className="space-y-4 lg:sticky lg:top-20 lg:col-span-5 lg:self-start xl:col-span-4">
               <SummarySidebar
                 str={str}
-                currencySymbol={settings.currencySymbol}
-                quantity={quantity}
-                calc={calc}
-                wastePercent={wastePercent}
-                markupPercent={markupPercent}
-                onSaveOrder={handleSaveOrder}
-                onReset={handleReset}
-                onCopyShort={() => void handleCopyShort()}
-                onCopyFull={() => void handleCopyFull()}
-                onExportPng={handleExportPng}
-                onExportPdf={handleExportPdf}
-              />
-              <QuoteCardPreview
-                str={str}
                 settings={settings}
                 projectName={projectName}
                 clientName={clientName}
@@ -1168,7 +1190,16 @@ const HomePage = () => {
                 type={printType}
                 cart={getEffectiveCart()}
                 calc={calc}
+                wastePercent={wastePercent}
+                markupPercent={markupPercent}
                 previewDataUrl={parsedFile?.previewDataUrl}
+                onSaveOrder={handleSaveOrder}
+                onReset={handleReset}
+                onCopyShort={() => void handleCopyShort()}
+                onCopyFull={() => void handleCopyFull()}
+                onCopyPng={() => void handleCopyPng()}
+                onExportPng={handleExportPng}
+                onExportPdf={handleExportPdf}
               />
             </div>
           </div>

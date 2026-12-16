@@ -8,6 +8,7 @@ import { LANGUAGE_OPTIONS } from "@/lib/i18n"
 import type { AppStrings } from "@/lib/i18n"
 import { CURRENCY_OPTIONS } from "@/lib/presets"
 import { parseNumberInput } from "@/lib/calculations"
+import { CustomSelect } from "@/components/CustomSelect"
 
 interface SettingsModalProps {
   str: AppStrings
@@ -94,33 +95,23 @@ export const SettingsModal = ({
                 <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
                   {str.langLabel}
                 </label>
-                <select
+                <CustomSelect
                   value={settings.language}
-                  onChange={(e) => onChange({ ...settings, language: e.target.value as LanguageCode })}
-                  className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
-                >
-                  {LANGUAGE_OPTIONS.map((lang) => (
-                    <option key={lang.code} value={lang.code}>
-                      {lang.label}
-                    </option>
-                  ))}
-                </select>
+                  options={LANGUAGE_OPTIONS.map((lang) => ({ value: lang.code, label: lang.label }))}
+                  onChange={(val) => onChange({ ...settings, language: val as LanguageCode })}
+                  ariaLabel={str.langLabel}
+                />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
                   {str.currencyLabel}
                 </label>
-                <select
+                <CustomSelect
                   value={settings.currencySymbol}
-                  onChange={(e) => onChange({ ...settings, currencySymbol: e.target.value })}
-                  className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
-                >
-                  {CURRENCY_OPTIONS.map((c) => (
-                    <option key={c.symbol} value={c.symbol}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
+                  options={CURRENCY_OPTIONS.map((c) => ({ value: c.symbol, label: c.label }))}
+                  onChange={(val) => onChange({ ...settings, currencySymbol: val })}
+                  ariaLabel={str.currencyLabel}
+                />
               </div>
               <div className="flex items-end">
                 <label className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm dark:border-[#323E48] dark:bg-[#1C242B]">
