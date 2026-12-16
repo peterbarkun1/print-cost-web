@@ -79,6 +79,8 @@ const HomePage = () => {
   const [cloudUserEmail, setCloudUserEmail] = useState<string | null>(null)
   const [cloudSyncState, setCloudSyncState] = useState<CloudSyncState>("local")
   const hasPulledInitialCloud = useRef(false)
+  const isApplyingRemoteRef = useRef(false)
+  const lastRemoteUpdatedAtRef = useRef<string | null>(null)
 
   // Calculator state
   const [printType, setPrintType] = useState<PrintType>("FDM")
@@ -134,26 +136,40 @@ const HomePage = () => {
     isSettingsHydrated && isFilamentsHydrated && isPrintersHydrated && isHistoryHydrated
 
   const handleSyncWithCloud = useCallback(
-    async (userId: string) => {
+    async (userId: string, mergeLocal = true) => {
       setCloudSyncState("syncing")
       const remote = await pullCloudWorkspace(userId)
       if (remote) {
-        const mergedFilaments = mergeById(filaments, remote.filaments)
-        const mergedPrinters = mergeById(printers, remote.printers)
-        const mergedHistory = mergeById(history, remote.history).sort((a, b) => b.date - a.date)
-        const mergedSettings: WorkshopSettings = { ...settings, ...remote.settings }
+        if (!mergeLocal && remote.updatedAt && remote.updatedAt === lastRemoteUpdatedAtRef.current) {
+          setCloudSyncState("synced")
+          return
+        }
 
-        setSettings(mergedSettings)
-        setFilaments(mergedFilaments)
-        setPrinters(mergedPrinters)
-        setHistory(mergedHistory)
+        const nextFilaments = mergeLocal ? mergeById(filaments, remote.filaments) : remote.filaments
+        const nextPrinters = mergeLocal ? mergeById(printers, remote.printers) : remote.printers
+        const nextHistory = (mergeLocal ? mergeById(history, remote.history) : remote.history).sort(
+          (a, b) => b.date - a.date
+        )
+        const nextSettings: WorkshopSettings = { ...settings, ...remote.settings }
 
-        await pushCloudWorkspace(userId, {
-          settings: mergedSettings,
-          filaments: mergedFilaments,
-          printers: mergedPrinters,
-          history: mergedHistory
-        })
+        isApplyingRemoteRef.current = true
+        lastRemoteUpdatedAtRef.current = remote.updatedAt ?? new Date().toISOString()
+        setSettings(nextSettings)
+        setFilaments(nextFilaments)
+        setPrinters(nextPrinters)
+        setHistory(nextHistory)
+
+        if (mergeLocal) {
+          await pushCloudWorkspace(userId, {
+            settings: nextSettings,
+            filaments: nextFilaments,
+            printers: nextPrinters,
+            history: nextHistory
+          })
+        }
+        window.setTimeout(() => {
+          isApplyingRemoteRef.current = false
+        }, 300)
       } else {
         await pushCloudWorkspace(userId, { settings, filaments, printers, history })
       }
@@ -196,19 +212,63 @@ const HomePage = () => {
   useEffect(() => {
     if (!cloudUserId || !isLocalHydrated) return
     if (!hasPulledInitialCloud.current) {
-      void handleSyncWithCloud(cloudUserId)
+      void handleSyncWithCloud(cloudUserId, true)
       return
     }
+    if (isApplyingRemoteRef.current) return
 
     const timer = window.setTimeout(() => {
       setCloudSyncState("syncing")
+      const nowIso = new Date().toISOString()
       void pushCloudWorkspace(cloudUserId, { settings, filaments, printers, history }).then((ok) => {
+        if (ok) lastRemoteUpdatedAtRef.current = nowIso
         setCloudSyncState(ok ? "synced" : "local")
       })
-    }, 1400)
+    }, 1200)
 
     return () => window.clearTimeout(timer)
   }, [cloudUserId, isLocalHydrated, settings, filaments, printers, history, handleSyncWithCloud])
+
+  // Auto-pull latest cloud changes when returning to tab or receiving Realtime update from Android
+  useEffect(() => {
+    if (!cloudUserId || !isLocalHydrated) return
+    const supabase = getSupabaseClient()
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === "visible" && hasPulledInitialCloud.current) {
+        void handleSyncWithCloud(cloudUserId, false)
+      }
+    }
+
+    window.addEventListener("focus", handleVisibilityOrFocus)
+    document.addEventListener("visibilitychange", handleVisibilityOrFocus)
+
+    const channel = supabase
+      ?.channel(`workspace-sync-${cloudUserId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "user_workspaces",
+          filter: `user_id=eq.${cloudUserId}`
+        },
+        () => {
+          if (hasPulledInitialCloud.current) {
+            void handleSyncWithCloud(cloudUserId, false)
+          }
+        }
+      )
+      .subscribe()
+
+    return () => {
+      window.removeEventListener("focus", handleVisibilityOrFocus)
+      document.removeEventListener("visibilitychange", handleVisibilityOrFocus)
+      if (channel && supabase) {
+        void supabase.removeChannel(channel)
+      }
+    }
+  }, [cloudUserId, isLocalHydrated, handleSyncWithCloud])
 
   const handleSignIn = async (email: string, password: string): Promise<string | null> => {
     const supabase = getSupabaseClient()
@@ -1258,7 +1318,7 @@ const HomePage = () => {
           onSignOut={handleSignOut}
           onDeleteAccount={handleDeleteAccount}
           onSyncNow={async () => {
-            if (cloudUserId) await handleSyncWithCloud(cloudUserId)
+            if (cloudUserId) await handleSyncWithCloud(cloudUserId, false)
           }}
           onClose={() => setShowAuth(false)}
         />
