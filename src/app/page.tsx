@@ -678,7 +678,7 @@ const HomePage = () => {
       ...filteredFilaments.map((f) => ({
         value: f.id,
         label: `${f.name} (${f.materialType})`,
-        sublabel: formatMoney(f.cost, settings.currencySymbol),
+        sublabel: `${f.brand ? `${f.brand} · ` : ""}${formatMoney(f.cost, settings.currencySymbol)}`,
         icon: <MaterialSwatchIcon type={f.type} color={f.color} size="sm" />
       }))
     ],

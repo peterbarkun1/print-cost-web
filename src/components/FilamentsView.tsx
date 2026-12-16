@@ -1,12 +1,20 @@
 "use client"
 
-import { useState } from "react"
-import { AlertTriangle, Pencil, Plus, Trash2 } from "lucide-react"
+import { useMemo, useState } from "react"
+import { AlertTriangle, Check, Pencil, Plus, Trash2 } from "lucide-react"
 import type { Filament, PrintType } from "@/types/calculator"
 import type { AppStrings } from "@/lib/i18n"
-import { FILAMENT_PRESET_COLORS } from "@/lib/presets"
+import {
+  FDM_MATERIAL_TYPES,
+  FILAMENT_PRESET_COLORS,
+  POPULAR_MATERIAL_BRANDS,
+  SLA_MATERIAL_TYPES
+} from "@/lib/presets"
 import { formatCompactNumber, formatMoney, parseNumberInput } from "@/lib/calculations"
+import { useLocalStorage } from "@/hooks/useLocalStorage"
 import { MaterialSwatchIcon } from "@/components/MaterialSwatchIcon"
+import { CustomSelect } from "@/components/CustomSelect"
+import type { SelectOption } from "@/components/CustomSelect"
 
 interface FilamentsViewProps {
   str: AppStrings
@@ -15,13 +23,25 @@ interface FilamentsViewProps {
   onChange: (next: Filament[]) => void
 }
 
+const CUSTOM_TYPE_VALUE = "__custom_type__"
+const ADD_BRAND_VALUE = "__add_brand__"
+
 export const FilamentsView = ({ str, currencySymbol, filaments, onChange }: FilamentsViewProps) => {
   const [filter, setFilter] = useState<"ALL" | PrintType>("ALL")
   const [editingId, setEditingId] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
 
+  const [customBrands, setCustomBrands] = useLocalStorage<string[]>("pcc_custom_brands_v1", [])
+
   const [name, setName] = useState("")
+  const [brand, setBrand] = useState("")
+  const [isAddingBrand, setIsAddingBrand] = useState(false)
+  const [newBrandInput, setNewBrandInput] = useState("")
+
   const [materialType, setMaterialType] = useState("PLA")
+  const [isCustomType, setIsCustomType] = useState(false)
+  const [customTypeInput, setCustomTypeInput] = useState("")
+
   const [cost, setCost] = useState("55")
   const [type, setType] = useState<PrintType>("FDM")
   const [color, setColor] = useState(FILAMENT_PRESET_COLORS[0])
@@ -30,12 +50,43 @@ export const FilamentsView = ({ str, currencySymbol, filaments, onChange }: Fila
 
   const filtered = filter === "ALL" ? filaments : filaments.filter((f) => f.type === filter)
 
+  const typePresetList = type === "FDM" ? FDM_MATERIAL_TYPES : SLA_MATERIAL_TYPES
+
+  const typeOptions: SelectOption[] = useMemo(
+    () => [
+      ...typePresetList.map((t) => ({ value: t, label: t })),
+      { value: CUSTOM_TYPE_VALUE, label: str.materialTypeCustom }
+    ],
+    [str.materialTypeCustom, typePresetList]
+  )
+
+  const allBrands = useMemo(() => {
+    const existingFromItems = filaments
+      .map((f) => f.brand?.trim() ?? "")
+      .filter(Boolean)
+    return Array.from(new Set([...customBrands, ...existingFromItems, ...POPULAR_MATERIAL_BRANDS]))
+  }, [customBrands, filaments])
+
+  const brandOptions: SelectOption[] = useMemo(
+    () => [
+      { value: "", label: str.materialBrandNone },
+      ...allBrands.map((b) => ({ value: b, label: b })),
+      { value: ADD_BRAND_VALUE, label: str.materialBrandAddBtn }
+    ],
+    [allBrands, str.materialBrandAddBtn, str.materialBrandNone]
+  )
+
   const handleOpenNew = () => {
     setEditingId(null)
     setName("")
-    setMaterialType("PLA")
-    setCost("55")
+    setBrand("")
+    setIsAddingBrand(false)
+    setNewBrandInput("")
     setType("FDM")
+    setMaterialType("PLA")
+    setIsCustomType(false)
+    setCustomTypeInput("")
+    setCost("55")
     setColor(FILAMENT_PRESET_COLORS[0])
     setSpoolWeight("1000")
     setRemaining("1000")
@@ -45,21 +96,83 @@ export const FilamentsView = ({ str, currencySymbol, filaments, onChange }: Fila
   const handleOpenEdit = (item: Filament) => {
     setEditingId(item.id)
     setName(item.name)
-    setMaterialType(item.materialType)
-    setCost(String(item.cost))
+    setBrand(item.brand ?? "")
+    setIsAddingBrand(false)
+    setNewBrandInput("")
     setType(item.type)
+    const presets = item.type === "FDM" ? FDM_MATERIAL_TYPES : SLA_MATERIAL_TYPES
+    if (presets.includes(item.materialType)) {
+      setMaterialType(item.materialType)
+      setIsCustomType(false)
+      setCustomTypeInput("")
+    } else {
+      setMaterialType(CUSTOM_TYPE_VALUE)
+      setIsCustomType(true)
+      setCustomTypeInput(item.materialType)
+    }
+    setCost(String(item.cost))
     setColor(item.color)
     setSpoolWeight(String(item.spoolWeightGrams || 1000))
     setRemaining(String(item.remainingGrams ?? item.spoolWeightGrams ?? 1000))
     setShowForm(true)
   }
 
+  const handlePrintTypeChange = (nextType: PrintType) => {
+    setType(nextType)
+    const nextPresets = nextType === "FDM" ? FDM_MATERIAL_TYPES : SLA_MATERIAL_TYPES
+    if (!isCustomType && !nextPresets.includes(materialType)) {
+      setMaterialType(nextPresets[0])
+    }
+  }
+
+  const handleTypeSelect = (val: string) => {
+    if (val === CUSTOM_TYPE_VALUE) {
+      setMaterialType(CUSTOM_TYPE_VALUE)
+      setIsCustomType(true)
+      return
+    }
+    setMaterialType(val)
+    setIsCustomType(false)
+    setCustomTypeInput("")
+  }
+
+  const handleBrandSelect = (val: string) => {
+    if (val === ADD_BRAND_VALUE) {
+      setIsAddingBrand(true)
+      setNewBrandInput("")
+      return
+    }
+    setBrand(val)
+    setIsAddingBrand(false)
+  }
+
+  const handleConfirmNewBrand = () => {
+    const trimmed = newBrandInput.trim()
+    if (!trimmed) return
+    if (!allBrands.some((b) => b.toLowerCase() === trimmed.toLowerCase())) {
+      setCustomBrands((prev) => [trimmed, ...prev])
+    }
+    setBrand(trimmed)
+    setIsAddingBrand(false)
+    setNewBrandInput("")
+  }
+
   const handleSave = () => {
     if (!name.trim()) return
+    const resolvedType = isCustomType
+      ? customTypeInput.trim() || (type === "FDM" ? "PLA" : "Standard Resin")
+      : materialType
+    const resolvedBrand = isAddingBrand && newBrandInput.trim() ? newBrandInput.trim() : brand.trim()
+
+    if (resolvedBrand && !allBrands.some((b) => b.toLowerCase() === resolvedBrand.toLowerCase())) {
+      setCustomBrands((prev) => [resolvedBrand, ...prev])
+    }
+
     const nextItem: Filament = {
       id: editingId ?? crypto.randomUUID(),
       name: name.trim(),
-      materialType: materialType.trim() || (type === "FDM" ? "PLA" : "Resin"),
+      brand: resolvedBrand || undefined,
+      materialType: resolvedType,
       cost: parseNumberInput(cost),
       type,
       color,
@@ -127,18 +240,86 @@ export const FilamentsView = ({ str, currencySymbol, filaments, onChange }: Fila
                 className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
               />
             </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">FDM / SLA</label>
+              <div className="grid grid-cols-2 gap-2">
+                {(["FDM", "SLA"] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => handlePrintTypeChange(t)}
+                    className={`h-[38px] rounded-xl text-xs font-semibold transition ${
+                      type === t
+                        ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
+                        : "border border-[#C8D6D1] bg-[#F3F6F5] text-[#5D6F6A] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#93A3AE]"
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div>
               <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
                 {str.materialTypeLabel}
               </label>
-              <input
-                type="text"
-                value={materialType}
-                onChange={(e) => setMaterialType(e.target.value)}
-                placeholder="PLA / PETG / Resin"
-                className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+              <CustomSelect
+                value={isCustomType ? CUSTOM_TYPE_VALUE : materialType}
+                options={typeOptions}
+                onChange={handleTypeSelect}
+                ariaLabel={str.materialTypeLabel}
               />
+              {isCustomType && (
+                <input
+                  type="text"
+                  value={customTypeInput}
+                  onChange={(e) => setCustomTypeInput(e.target.value)}
+                  placeholder="PLA-Silk / PA12..."
+                  className="mt-2 w-full rounded-xl border border-[#0E8A63]/50 bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#22C58B]/50 dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                />
+              )}
             </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                {str.materialBrandLabel}
+              </label>
+              {isAddingBrand ? (
+                <div className="flex gap-1.5">
+                  <input
+                    type="text"
+                    value={newBrandInput}
+                    onChange={(e) => setNewBrandInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault()
+                        handleConfirmNewBrand()
+                      }
+                    }}
+                    placeholder={str.materialBrandPlaceholder}
+                    className="min-w-0 flex-1 rounded-xl border border-[#0E8A63] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#22C58B] dark:bg-[#1C242B]"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleConfirmNewBrand}
+                    aria-label={str.dialogAdd}
+                    className="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-xl bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
+                  >
+                    <Check className="h-4 w-4" />
+                  </button>
+                </div>
+              ) : (
+                <CustomSelect
+                  value={brand}
+                  options={brandOptions}
+                  onChange={handleBrandSelect}
+                  ariaLabel={str.materialBrandLabel}
+                />
+              )}
+            </div>
+
             <div>
               <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
                 {str.pricePerUnit} ({currencySymbol})
@@ -151,47 +332,31 @@ export const FilamentsView = ({ str, currencySymbol, filaments, onChange }: Fila
                 className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
               />
             </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
-                {str.spoolWeightLabel}
-              </label>
-              <input
-                type="text"
-                inputMode="decimal"
-                value={spoolWeight}
-                onChange={(e) => setSpoolWeight(e.target.value)}
-                className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
-                {str.remainingGramsLabel}
-              </label>
-              <input
-                type="text"
-                inputMode="decimal"
-                value={remaining}
-                onChange={(e) => setRemaining(e.target.value)}
-                className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">FDM / SLA</label>
-              <div className="grid grid-cols-2 gap-2">
-                {(["FDM", "SLA"] as const).map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setType(t)}
-                    className={`rounded-xl py-2 text-xs font-semibold transition ${
-                      type === t
-                        ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
-                        : "border border-[#C8D6D1] bg-[#F3F6F5] text-[#5D6F6A] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#93A3AE]"
-                    }`}
-                  >
-                    {t}
-                  </button>
-                ))}
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                  {str.spoolWeightLabel}
+                </label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={spoolWeight}
+                  onChange={(e) => setSpoolWeight(e.target.value)}
+                  className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                  {str.remainingGramsLabel}
+                </label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={remaining}
+                  onChange={(e) => setRemaining(e.target.value)}
+                  className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                />
               </div>
             </div>
           </div>
@@ -260,6 +425,7 @@ export const FilamentsView = ({ str, currencySymbol, filaments, onChange }: Fila
                     <div>
                       <div className="font-bold text-[#101B18] dark:text-[#F2F6F5]">{item.name}</div>
                       <div className="text-xs text-[#5D6F6A] dark:text-[#93A3AE]">
+                        {item.brand ? `${item.brand} · ` : ""}
                         {item.materialType} · {item.type} ·{" "}
                         <span className="font-semibold text-[#0E8A63] dark:text-[#22C58B]">
                           {formatMoney(item.cost, currencySymbol)}

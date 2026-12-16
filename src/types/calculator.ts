@@ -7,6 +7,7 @@ export type OrderStatus = "quote" | "printing" | "ready" | "paid"
 export interface Filament {
   id: string
   name: string
+  brand?: string
   materialType: string
   cost: number
   type: PrintType

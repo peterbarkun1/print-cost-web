@@ -90,7 +90,12 @@ export interface AppStrings {
   dialogNewMatTitle: string
   dialogEditMatTitle: string
   dialogMatName: string
+  materialBrandLabel: string
+  materialBrandNone: string
+  materialBrandAddBtn: string
+  materialBrandPlaceholder: string
   materialTypeLabel: string
+  materialTypeCustom: string
   spoolWeightLabel: string
   remainingGramsLabel: string
   lowSpoolWarning: string
@@ -250,7 +255,12 @@ const ruStrings: AppStrings = {
   dialogNewMatTitle: "Новый материал",
   dialogEditMatTitle: "Редактировать материал",
   dialogMatName: "Название / цвет",
-  materialTypeLabel: "Тип (PLA, PETG, ABS, Resin...)",
+  materialBrandLabel: "Производитель",
+  materialBrandNone: "Не указан",
+  materialBrandAddBtn: "+ Добавить свой",
+  materialBrandPlaceholder: "Например: Kingroon",
+  materialTypeLabel: "Тип материала",
+  materialTypeCustom: "Свой тип...",
   spoolWeightLabel: "Вес полной катушки (г)",
   remainingGramsLabel: "Остаток сейчас (г)",
   lowSpoolWarning: "Мало пластика",
@@ -406,7 +416,12 @@ const enStrings: AppStrings = {
   dialogNewMatTitle: "New Material",
   dialogEditMatTitle: "Edit Material",
   dialogMatName: "Name / Color",
-  materialTypeLabel: "Type (PLA, PETG, ABS, Resin...)",
+  materialBrandLabel: "Manufacturer / Brand",
+  materialBrandNone: "Not specified",
+  materialBrandAddBtn: "+ Add custom",
+  materialBrandPlaceholder: "e.g. Kingroon",
+  materialTypeLabel: "Material type",
+  materialTypeCustom: "Custom type...",
   spoolWeightLabel: "Full spool weight (g)",
   remainingGramsLabel: "Remaining now (g)",
   lowSpoolWarning: "Low spool",
@@ -562,7 +577,12 @@ const beStrings: AppStrings = {
   dialogNewMatTitle: "Новы матэрыял",
   dialogEditMatTitle: "Рэдагаваць матэрыял",
   dialogMatName: "Назва / колер",
-  materialTypeLabel: "Тып (PLA, PETG, ABS, Resin...)",
+  materialBrandLabel: "Вытворца",
+  materialBrandNone: "Не пазначаны",
+  materialBrandAddBtn: "+ Дадаць свой",
+  materialBrandPlaceholder: "Напрыклад: Kingroon",
+  materialTypeLabel: "Тып матэрыялу",
+  materialTypeCustom: "Свой тып...",
   spoolWeightLabel: "Вага поўнай катушкі (г)",
   remainingGramsLabel: "Рэшта зараз (г)",
   lowSpoolWarning: "Мала пластыку",
@@ -718,7 +738,12 @@ const plStrings: AppStrings = {
   dialogNewMatTitle: "Nowy materiał",
   dialogEditMatTitle: "Edytuj materiał",
   dialogMatName: "Nazwa / kolor",
-  materialTypeLabel: "Typ (PLA, PETG, ABS, Resin...)",
+  materialBrandLabel: "Producent",
+  materialBrandNone: "Nie podano",
+  materialBrandAddBtn: "+ Dodaj własny",
+  materialBrandPlaceholder: "np. Rosa3D",
+  materialTypeLabel: "Typ materiału",
+  materialTypeCustom: "Własny typ...",
   spoolWeightLabel: "Waga pełnej szpuli (g)",
   remainingGramsLabel: "Pozostało teraz (g)",
   lowSpoolWarning: "Mało filamentu",
@@ -874,7 +899,12 @@ const deStrings: AppStrings = {
   dialogNewMatTitle: "Neues Material",
   dialogEditMatTitle: "Material bearbeiten",
   dialogMatName: "Name / Farbe",
-  materialTypeLabel: "Typ (PLA, PETG, ABS, Resin...)",
+  materialBrandLabel: "Hersteller",
+  materialBrandNone: "Nicht angegeben",
+  materialBrandAddBtn: "+ Neu hinzufügen",
+  materialBrandPlaceholder: "z. B. Extrudr",
+  materialTypeLabel: "Materialtyp",
+  materialTypeCustom: "Eigener Typ...",
   spoolWeightLabel: "Volle Spule (g)",
   remainingGramsLabel: "Restbestand (g)",
   lowSpoolWarning: "Wenig Material",
@@ -1030,7 +1060,12 @@ const esStrings: AppStrings = {
   dialogNewMatTitle: "Nuevo material",
   dialogEditMatTitle: "Editar material",
   dialogMatName: "Nombre / color",
-  materialTypeLabel: "Tipo (PLA, PETG, ABS, Resin...)",
+  materialBrandLabel: "Fabricante",
+  materialBrandNone: "Sin especificar",
+  materialBrandAddBtn: "+ Añadir nuevo",
+  materialBrandPlaceholder: "ej. Smartfil",
+  materialTypeLabel: "Tipo de material",
+  materialTypeCustom: "Otro tipo...",
   spoolWeightLabel: "Peso bobina llena (g)",
   remainingGramsLabel: "Restante ahora (g)",
   lowSpoolWarning: "Poco material",

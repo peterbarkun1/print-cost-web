@@ -28,6 +28,50 @@ export const FILAMENT_PRESET_COLORS: string[] = [
   "#92400E"
 ]
 
+export const FDM_MATERIAL_TYPES: string[] = [
+  "PLA",
+  "PLA+",
+  "PETG",
+  "ABS",
+  "ASA",
+  "TPU",
+  "PA (Nylon)",
+  "PC",
+  "PLA-CF",
+  "PETG-CF",
+  "PVA",
+  "HIPS"
+]
+
+export const SLA_MATERIAL_TYPES: string[] = [
+  "Standard Resin",
+  "ABS-Like Resin",
+  "Tough Resin",
+  "Water-Washable",
+  "Flexible Resin",
+  "8K High-Detail",
+  "Castable Resin"
+]
+
+export const POPULAR_MATERIAL_BRANDS: string[] = [
+  "Bambu Lab",
+  "eSUN",
+  "SUNLU",
+  "Polymaker",
+  "Elegoo",
+  "Anycubic",
+  "Creality",
+  "Prusament",
+  "Phrozen",
+  "Siraya Tech",
+  "REC",
+  "BestFilament",
+  "FDPlast",
+  "Harz Labs",
+  "Devil Design",
+  "Fiberlogy"
+]
+
 export const CURRENCY_OPTIONS: { symbol: string; label: string }[] = [
   { symbol: "Br", label: "BYN (Br)" },
   { symbol: "₽", label: "RUB (₽)" },
