@@ -21,6 +21,7 @@ interface SummarySidebarProps {
   projectName: string
   clientName: string
   quantity: number
+  parallelPrinters: number
   type: PrintType
   cart: MaterialEntry[]
   calc: CalculationResult
@@ -42,6 +43,7 @@ export const SummarySidebar = ({
   projectName,
   clientName,
   quantity,
+  parallelPrinters,
   type,
   cart,
   calc,
@@ -58,6 +60,7 @@ export const SummarySidebar = ({
 }: SummarySidebarProps) => {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
   const currencySymbol = settings.currencySymbol
+  const wallClockHours = (calc.totalHours * quantity) / Math.max(1, parallelPrinters)
 
   const totalForBar = Math.max(calc.totalCost, 0.01)
   const segments = [
@@ -115,7 +118,8 @@ export const SummarySidebar = ({
             <span className="font-semibold uppercase tracking-wider">{str.resultGroup}</span>
             <span>
               {formatCompactNumber(calc.totalWeightGrams)} {str.gramsShort} ·{" "}
-              {formatDuration(calc.totalHours * quantity, str.hoursShort, str.minutesShort)}
+              {formatDuration(wallClockHours, str.hoursShort, str.minutesShort)}
+              {parallelPrinters > 1 ? ` (×${parallelPrinters})` : ""}
             </span>
           </div>
 
@@ -282,7 +286,7 @@ export const SummarySidebar = ({
                     <div className="rounded-xl bg-[#F3F6F5] px-3 py-2 dark:bg-[#212A32]">
                       <div className="text-[10px] text-[#5D6F6A] dark:text-[#93A3AE]">{str.printTime}</div>
                       <div className="text-sm font-extrabold text-[#101B18] dark:text-[#F2F6F5]">
-                        {formatDuration(calc.totalHours * quantity, str.hoursShort, str.minutesShort)}
+                        {formatDuration(wallClockHours, str.hoursShort, str.minutesShort)}
                       </div>
                     </div>
                   </div>

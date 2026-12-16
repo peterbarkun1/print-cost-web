@@ -90,6 +90,7 @@ const HomePage = () => {
   const [projectName, setProjectName] = useState("")
   const [clientName, setClientName] = useState("")
   const [quantityInput, setQuantityInput] = useState("1")
+  const [parallelPrintersInput, setParallelPrintersInput] = useState("1")
 
   const [selectedFilamentId, setSelectedFilamentId] = useState<string>("custom")
   const [customCostPerKg, setCustomCostPerKg] = useState("55")
@@ -351,6 +352,7 @@ const HomePage = () => {
   const effectiveLifespan = activePrinter ? activePrinter.lifespan : parseNumberInput(customLifespan)
 
   const quantity = Math.max(1, Math.floor(parseNumberInput(quantityInput) || 1))
+  const parallelPrinters = Math.min(quantity, Math.max(1, Math.floor(parseNumberInput(parallelPrintersInput) || 1)))
   const wastePercent = showWaste ? parseNumberInput(wastePercentInput) : 0
   const markupPercent = parseNumberInput(markupInput)
 
@@ -470,6 +472,7 @@ const HomePage = () => {
     setProjectName("")
     setClientName("")
     setQuantityInput("1")
+    setParallelPrintersInput("1")
     setWeightInput("")
     setCart([])
     setHoursInput("")
@@ -831,7 +834,7 @@ const HomePage = () => {
               {/* Project & Client info */}
               <section className="rounded-2xl border border-[#DFE8E5] bg-white p-5 dark:border-[#242E36] dark:bg-[#151B20]">
                 <div className="grid gap-3 sm:grid-cols-12">
-                  <div className="sm:col-span-6">
+                  <div className={quantity > 1 ? "sm:col-span-5" : "sm:col-span-6"}>
                     <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
                       {str.projectNameLabel}
                     </label>
@@ -843,7 +846,7 @@ const HomePage = () => {
                       className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
                     />
                   </div>
-                  <div className="sm:col-span-4">
+                  <div className={quantity > 1 ? "sm:col-span-3" : "sm:col-span-4"}>
                     <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
                       {str.clientNameLabel}
                     </label>
@@ -867,6 +870,20 @@ const HomePage = () => {
                       className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
                     />
                   </div>
+                  {quantity > 1 && (
+                    <div className="sm:col-span-2">
+                      <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                        {str.parallelPrintersLabel}
+                      </label>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        value={parallelPrintersInput}
+                        onChange={(e) => setParallelPrintersInput(e.target.value)}
+                        className="w-full rounded-xl border border-[#0E8A63]/50 bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#22C58B]/50 dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                      />
+                    </div>
+                  )}
                 </div>
               </section>
 
@@ -1187,6 +1204,7 @@ const HomePage = () => {
                 projectName={projectName}
                 clientName={clientName}
                 quantity={quantity}
+                parallelPrinters={parallelPrinters}
                 type={printType}
                 cart={getEffectiveCart()}
                 calc={calc}
