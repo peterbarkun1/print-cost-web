@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { ChevronDown } from "lucide-react"
 import type { LanguageCode } from "@/types/calculator"
 
@@ -65,11 +66,28 @@ export const SeoFaqSection = ({ language }: SeoFaqSectionProps) => {
   const [openIdx, setOpenIdx] = useState<number | null>(0)
   const content = language === "ru" || language === "be" ? FAQ_RU : FAQ_EN
 
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: content.items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.a
+      }
+    }))
+  }
+
   return (
     <section
       aria-label="FAQ"
       className="mx-auto mt-10 max-w-6xl px-4"
     >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       <div className="rounded-2xl border border-[#DFE8E5] bg-white/70 p-6 dark:border-[#242E36] dark:bg-[#151B20]/70">
         <h2 className="text-base font-extrabold text-[#101B18] dark:text-[#F2F6F5]">
           {content.title}
@@ -104,6 +122,26 @@ export const SeoFaqSection = ({ language }: SeoFaqSectionProps) => {
               </div>
             )
           })}
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2 border-t border-[#DFE8E5] pt-4 text-xs dark:border-[#242E36]">
+          <Link
+            href="/stl-calculator"
+            className="rounded-lg border border-[#DFE8E5] bg-[#F3F6F5] px-2.5 py-1 font-semibold text-[#5D6F6A] transition hover:border-[#0E8A63] hover:text-[#101B18] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#93A3AE] dark:hover:border-[#22C58B] dark:hover:text-[#F2F6F5]"
+          >
+            STL Calculator
+          </Link>
+          <Link
+            href="/3mf-gcode-calculator"
+            className="rounded-lg border border-[#DFE8E5] bg-[#F3F6F5] px-2.5 py-1 font-semibold text-[#5D6F6A] transition hover:border-[#0E8A63] hover:text-[#101B18] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#93A3AE] dark:hover:border-[#22C58B] dark:hover:text-[#F2F6F5]"
+          >
+            3MF / GCODE + AMS
+          </Link>
+          <Link
+            href="/sla-resin-calculator"
+            className="rounded-lg border border-[#DFE8E5] bg-[#F3F6F5] px-2.5 py-1 font-semibold text-[#5D6F6A] transition hover:border-[#0E8A63] hover:text-[#101B18] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#93A3AE] dark:hover:border-[#22C58B] dark:hover:text-[#F2F6F5]"
+          >
+            SLA Resin Calculator
+          </Link>
         </div>
       </div>
     </section>

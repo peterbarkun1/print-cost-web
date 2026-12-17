@@ -12,6 +12,24 @@ const sitemap = (): MetadataRoute.Sitemap => {
       priority: 1
     },
     {
+      url: `${SITE_URL}/stl-calculator`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.9
+    },
+    {
+      url: `${SITE_URL}/3mf-gcode-calculator`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.9
+    },
+    {
+      url: `${SITE_URL}/sla-resin-calculator`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.9
+    },
+    {
       url: `${SITE_URL}/privacy`,
       lastModified: now,
       changeFrequency: "monthly",

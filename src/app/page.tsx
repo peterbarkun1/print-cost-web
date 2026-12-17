@@ -121,6 +121,13 @@ const HomePage = () => {
   const str = useMemo(() => getStrings(settings.language), [settings.language])
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get("type")?.toUpperCase() === "SLA") {
+      setPrintType("SLA")
+    }
+  }, [])
+
+  useEffect(() => {
     const root = document.documentElement
     if (settings.isDarkTheme) {
       root.classList.add("dark")
