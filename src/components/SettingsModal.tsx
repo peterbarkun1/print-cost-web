@@ -52,11 +52,11 @@ export const SettingsModal = ({
     setFileError(null)
 
     if (!ALLOWED_LOGO_MIME_TYPES.has(file.type)) {
-      setFileError("PNG, JPEG, WebP only")
+      setFileError(str.workshopLogoFormatError)
       return
     }
     if (file.size > MAX_LOGO_FILE_BYTES) {
-      setFileError("Logo max size: 2 MB")
+      setFileError(str.workshopLogoSizeError)
       return
     }
 
@@ -65,7 +65,7 @@ export const SettingsModal = ({
       if (typeof reader.result !== "string") return
       const safeDataUrl = sanitizeImageDataUrl(reader.result)
       if (!safeDataUrl) {
-        setFileError("Invalid image format")
+        setFileError(str.workshopLogoFormatError)
         return
       }
       onChange({ ...settings, workshopLogoDataUrl: safeDataUrl })
@@ -80,7 +80,7 @@ export const SettingsModal = ({
     setFileError(null)
 
     if (file.size > MAX_BACKUP_FILE_BYTES) {
-      setFileError("Backup max size: 5 MB")
+      setFileError(str.backupSizeError)
       return
     }
     onImportBackup(file)
@@ -242,6 +242,9 @@ export const SettingsModal = ({
               >
                 {str.workshopLogoLabel}
               </button>
+              <span className="text-[11px] text-[#5D6F6A] dark:text-[#93A3AE]">
+                {str.workshopLogoLimitHint}
+              </span>
               {settings.workshopLogoDataUrl && (
                 <button
                   type="button"
@@ -293,6 +296,9 @@ export const SettingsModal = ({
                 <Upload className="h-3.5 w-3.5" />
                 {str.importJsonBtn}
               </button>
+              <span className="self-center text-[11px] text-[#5D6F6A] dark:text-[#93A3AE]">
+                {str.backupLimitHint}
+              </span>
             </div>
             {fileError && (
               <div className="mt-3 flex items-center gap-2 rounded-xl bg-red-500/10 px-3 py-2 text-xs text-[#DC2626] dark:text-[#F87171]">

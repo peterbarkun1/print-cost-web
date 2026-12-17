@@ -11,6 +11,8 @@ export interface AppStrings {
   typeSla: string
   dropzoneTitle: string
   dropzoneSubtitle: string
+  dropzoneLimitHint: string
+  dropzoneSizeError: string
   dropzoneParsed: string
   dropzoneError: string
   dropzoneClear: string
@@ -127,6 +129,9 @@ export interface AppStrings {
   workshopNameLabel: string
   workshopContactsLabel: string
   workshopLogoLabel: string
+  workshopLogoLimitHint: string
+  workshopLogoFormatError: string
+  workshopLogoSizeError: string
   workshopLogoClear: string
   showWatermarkLabel: string
   langLabel: string
@@ -134,6 +139,8 @@ export interface AppStrings {
   darkThemeLabel: string
   exportJsonBtn: string
   importJsonBtn: string
+  backupLimitHint: string
+  backupSizeError: string
   importSuccessToast: string
   importErrorToast: string
   developerTitle: string
@@ -178,6 +185,8 @@ const ruStrings: AppStrings = {
   typeSla: "SLA",
   dropzoneTitle: "Перетащите .stl, .3mf или .gcode сюда",
   dropzoneSubtitle: "Bambu Studio, OrcaSlicer, PrusaSlicer, Cura и сырые .STL — объём, вес, AMS-продувка, время и превью считаются локально в браузере",
+  dropzoneLimitHint: "Форматы: .stl, .3mf, .gcode · до 50 МБ",
+  dropzoneSizeError: "Файл слишком большой. Максимальный размер — 50 МБ.",
   dropzoneParsed: "Файл распознан",
   dropzoneError: "Не удалось извлечь данные из файла. Проверьте формат .stl, .3mf или .gcode.",
   dropzoneClear: "Очистить файл",
@@ -298,7 +307,10 @@ const ruStrings: AppStrings = {
   settingsBackupSection: "Резервная копия (JSON)",
   workshopNameLabel: "Название мастерской",
   workshopContactsLabel: "Контакты (Telegram, телефон, сайт)",
-  workshopLogoLabel: "Логотип (PNG / SVG / JPG)",
+  workshopLogoLabel: "Логотип (PNG / JPG / WebP)",
+  workshopLogoLimitHint: "PNG, JPG или WebP · до 2 МБ",
+  workshopLogoFormatError: "Поддерживаются только PNG, JPG и WebP.",
+  workshopLogoSizeError: "Логотип слишком большой. Максимум — 2 МБ.",
   workshopLogoClear: "Удалить лого",
   showWatermarkLabel: "Показывать подпись «Рассчитано в 3D Cost & Profit»",
   langLabel: "Язык",
@@ -306,6 +318,8 @@ const ruStrings: AppStrings = {
   darkThemeLabel: "Тёмная тема",
   exportJsonBtn: "Скачать бэкап (.json)",
   importJsonBtn: "Восстановить из .json",
+  backupLimitHint: "Формат .json · до 5 МБ",
+  backupSizeError: "Файл бэкапа слишком большой. Максимум — 5 МБ.",
   importSuccessToast: "Данные успешно восстановлены",
   importErrorToast: "Некорректный файл бэкапа",
   developerTitle: "О разработчике",
@@ -341,6 +355,8 @@ const enStrings: AppStrings = {
   typeSla: "SLA",
   dropzoneTitle: "Drop .stl, .3mf or .gcode file here",
   dropzoneSubtitle: "Bambu Studio, OrcaSlicer, PrusaSlicer, Cura & raw .STL — volume, weight, AMS purge, time & preview computed locally in your browser",
+  dropzoneLimitHint: "Formats: .stl, .3mf, .gcode · up to 50 MB",
+  dropzoneSizeError: "File is too large. Maximum size is 50 MB.",
   dropzoneParsed: "File parsed",
   dropzoneError: "Could not extract print metadata. Please check the .stl, .3mf, or .gcode file.",
   dropzoneClear: "Clear file",
@@ -461,7 +477,10 @@ const enStrings: AppStrings = {
   settingsBackupSection: "Backup & Restore (JSON)",
   workshopNameLabel: "Workshop name",
   workshopContactsLabel: "Contacts (Telegram, phone, website)",
-  workshopLogoLabel: "Logo (PNG / SVG / JPG)",
+  workshopLogoLabel: "Logo (PNG / JPG / WebP)",
+  workshopLogoLimitHint: "PNG, JPG or WebP · up to 2 MB",
+  workshopLogoFormatError: "Only PNG, JPG, and WebP images are supported.",
+  workshopLogoSizeError: "Logo is too large. Maximum size is 2 MB.",
   workshopLogoClear: "Remove logo",
   showWatermarkLabel: "Show «Calculated with 3D Cost & Profit» footer",
   langLabel: "Language",
@@ -469,6 +488,8 @@ const enStrings: AppStrings = {
   darkThemeLabel: "Dark theme",
   exportJsonBtn: "Download backup (.json)",
   importJsonBtn: "Restore from .json",
+  backupLimitHint: ".json format · up to 5 MB",
+  backupSizeError: "Backup file is too large. Maximum size is 5 MB.",
   importSuccessToast: "Backup restored successfully",
   importErrorToast: "Invalid backup file",
   developerTitle: "Developer & Ecosystem",
@@ -504,6 +525,8 @@ const beStrings: AppStrings = {
   typeSla: "SLA",
   dropzoneTitle: "Перацягніце .stl, .3mf або .gcode сюды",
   dropzoneSubtitle: "Bambu Studio, OrcaSlicer, PrusaSlicer, Cura і сырыя .STL — аб'ём, вага, AMS-прадуўка, час і прэв'ю лічацца ў браўзеры",
+  dropzoneLimitHint: "Фарматы: .stl, .3mf, .gcode · да 50 МБ",
+  dropzoneSizeError: "Файл занадта вялікі. Максімальны памер — 50 МБ.",
   dropzoneParsed: "Файл распазнаны",
   dropzoneError: "Не ўдалося выцягнуць даныя з файла. Праверце фармат .stl, .3mf або .gcode.",
   dropzoneClear: "Ачысціць файл",
@@ -624,7 +647,10 @@ const beStrings: AppStrings = {
   settingsBackupSection: "Рэзервовая копія (JSON)",
   workshopNameLabel: "Назва майстэрні",
   workshopContactsLabel: "Кантакты (Telegram, тэлефон, сайт)",
-  workshopLogoLabel: "Лагатып (PNG / SVG / JPG)",
+  workshopLogoLabel: "Лагатып (PNG / JPG / WebP)",
+  workshopLogoLimitHint: "PNG, JPG або WebP · да 2 МБ",
+  workshopLogoFormatError: "Падтрымліваюцца толькі PNG, JPG і WebP.",
+  workshopLogoSizeError: "Лагатып занадта вялікі. Максімум — 2 МБ.",
   workshopLogoClear: "Выдаліць лагатып",
   showWatermarkLabel: "Паказваць подпіс «Разлічана ў 3D Cost & Profit»",
   langLabel: "Мова",
@@ -632,6 +658,8 @@ const beStrings: AppStrings = {
   darkThemeLabel: "Цёмная тэма",
   exportJsonBtn: "Спампаваць бэкап (.json)",
   importJsonBtn: "Аднавіць з .json",
+  backupLimitHint: "Фармат .json · да 5 МБ",
+  backupSizeError: "Файл бэкапа занадта вялікі. Максімум — 5 МБ.",
   importSuccessToast: "Даныя паспяхова адноўлены",
   importErrorToast: "Некарэктны файл бэкапа",
   developerTitle: "Пра распрацоўшчыка",
@@ -667,6 +695,8 @@ const plStrings: AppStrings = {
   typeSla: "SLA",
   dropzoneTitle: "Upuść plik .stl, .3mf lub .gcode tutaj",
   dropzoneSubtitle: "Bambu Studio, OrcaSlicer, PrusaSlicer, Cura i .STL — objętość, waga, AMS, czas i podgląd liczone lokalnie w przeglądarce",
+  dropzoneLimitHint: "Formaty: .stl, .3mf, .gcode · do 50 MB",
+  dropzoneSizeError: "Plik jest za duży. Maksymalny rozmiar to 50 MB.",
   dropzoneParsed: "Plik odczytany",
   dropzoneError: "Nie udało się odczytać danych z pliku. Sprawdź format .stl, .3mf lub .gcode.",
   dropzoneClear: "Wyczyść plik",
@@ -787,7 +817,10 @@ const plStrings: AppStrings = {
   settingsBackupSection: "Kopia zapasowa (JSON)",
   workshopNameLabel: "Nazwa pracowni",
   workshopContactsLabel: "Kontakt (Telegram, telefon, strona)",
-  workshopLogoLabel: "Logo (PNG / SVG / JPG)",
+  workshopLogoLabel: "Logo (PNG / JPG / WebP)",
+  workshopLogoLimitHint: "PNG, JPG lub WebP · do 2 MB",
+  workshopLogoFormatError: "Obsługiwane są tylko obrazy PNG, JPG i WebP.",
+  workshopLogoSizeError: "Logo jest za duże. Maksymalny rozmiar to 2 MB.",
   workshopLogoClear: "Usuń logo",
   showWatermarkLabel: "Pokaż stopkę «Obliczono w 3D Cost & Profit»",
   langLabel: "Język",
@@ -795,6 +828,8 @@ const plStrings: AppStrings = {
   darkThemeLabel: "Ciemny motyw",
   exportJsonBtn: "Pobierz kopię (.json)",
   importJsonBtn: "Przywróć z .json",
+  backupLimitHint: "Format .json · do 5 MB",
+  backupSizeError: "Plik kopii jest za duży. Maksymalny rozmiar to 5 MB.",
   importSuccessToast: "Dane zostały przywrócone",
   importErrorToast: "Nieprawidłowy plik kopii",
   developerTitle: "O twórcy i ekosystemie",
@@ -830,6 +865,8 @@ const deStrings: AppStrings = {
   typeSla: "SLA",
   dropzoneTitle: ".stl, .3mf oder .gcode hier ablegen",
   dropzoneSubtitle: "Bambu Studio, OrcaSlicer, PrusaSlicer, Cura & .STL — Volumen, Gewicht, AMS, Druckzeit & Vorschau direkt im Browser",
+  dropzoneLimitHint: "Formate: .stl, .3mf, .gcode · bis 50 MB",
+  dropzoneSizeError: "Datei ist zu groß. Maximale Größe: 50 MB.",
   dropzoneParsed: "Datei gelesen",
   dropzoneError: "Metadaten konnten nicht gelesen werden. Bitte .stl, .3mf oder .gcode prüfen.",
   dropzoneClear: "Datei entfernen",
@@ -950,7 +987,10 @@ const deStrings: AppStrings = {
   settingsBackupSection: "Backup & Wiederherstellung (JSON)",
   workshopNameLabel: "Werkstattname",
   workshopContactsLabel: "Kontakt (Telegram, Telefon, Website)",
-  workshopLogoLabel: "Logo (PNG / SVG / JPG)",
+  workshopLogoLabel: "Logo (PNG / JPG / WebP)",
+  workshopLogoLimitHint: "PNG, JPG oder WebP · bis 2 MB",
+  workshopLogoFormatError: "Es werden nur PNG-, JPG- und WebP-Bilder unterstützt.",
+  workshopLogoSizeError: "Logo ist zu groß. Maximal 2 MB.",
   workshopLogoClear: "Logo entfernen",
   showWatermarkLabel: "Fußzeile «Berechnet mit 3D Cost & Profit» anzeigen",
   langLabel: "Sprache",
@@ -958,6 +998,8 @@ const deStrings: AppStrings = {
   darkThemeLabel: "Dunkles Design",
   exportJsonBtn: "Backup laden (.json)",
   importJsonBtn: "Aus .json wiederherstellen",
+  backupLimitHint: ".json-Format · bis 5 MB",
+  backupSizeError: "Backup-Datei ist zu groß. Maximal 5 MB.",
   importSuccessToast: "Backup erfolgreich wiederhergestellt",
   importErrorToast: "Ungültige Backup-Datei",
   developerTitle: "Entwickler & Ökosystem",
@@ -993,6 +1035,8 @@ const esStrings: AppStrings = {
   typeSla: "SLA",
   dropzoneTitle: "Arrastra un archivo .stl, .3mf o .gcode aquí",
   dropzoneSubtitle: "Bambu Studio, OrcaSlicer, PrusaSlicer, Cura y .STL — volumen, peso, AMS, tiempo y vista previa en tu navegador",
+  dropzoneLimitHint: "Formatos: .stl, .3mf, .gcode · máx. 50 MB",
+  dropzoneSizeError: "El archivo es demasiado grande. Tamaño máximo: 50 MB.",
   dropzoneParsed: "Archivo leído",
   dropzoneError: "No se pudieron extraer los datos. Verifica el archivo .stl, .3mf o .gcode.",
   dropzoneClear: "Quitar archivo",
@@ -1113,7 +1157,10 @@ const esStrings: AppStrings = {
   settingsBackupSection: "Copia de seguridad (JSON)",
   workshopNameLabel: "Nombre del taller",
   workshopContactsLabel: "Contacto (Telegram, teléfono, web)",
-  workshopLogoLabel: "Logo (PNG / SVG / JPG)",
+  workshopLogoLabel: "Logo (PNG / JPG / WebP)",
+  workshopLogoLimitHint: "PNG, JPG o WebP · máx. 2 MB",
+  workshopLogoFormatError: "Solo se admiten imágenes PNG, JPG y WebP.",
+  workshopLogoSizeError: "El logo es demasiado grande. Máximo: 2 MB.",
   workshopLogoClear: "Quitar logo",
   showWatermarkLabel: "Mostrar pie «Calculado con 3D Cost & Profit»",
   langLabel: "Idioma",
@@ -1121,6 +1168,8 @@ const esStrings: AppStrings = {
   darkThemeLabel: "Tema oscuro",
   exportJsonBtn: "Descargar copia (.json)",
   importJsonBtn: "Restaurar desde .json",
+  backupLimitHint: "Formato .json · máx. 5 MB",
+  backupSizeError: "El archivo de copia es demasiado grande. Máximo: 5 MB.",
   importSuccessToast: "Copia restaurada con éxito",
   importErrorToast: "Archivo de copia inválido",
   developerTitle: "Desarrollador y ecosistema",

@@ -27,7 +27,7 @@ export const SlicerDropzone = ({ str, parsedFile, onParsed, onClear }: SlicerDro
   const handleFile = async (file: File) => {
     setErrorMsg(null)
     if (file.size > MAX_SLICER_FILE_BYTES) {
-      setErrorMsg(`${str.dropzoneError} (max 50 MB)`)
+      setErrorMsg(str.dropzoneSizeError)
       return
     }
     setIsParsing(true)
@@ -138,6 +138,9 @@ export const SlicerDropzone = ({ str, parsedFile, onParsed, onClear }: SlicerDro
           <p className="mt-1 max-w-lg text-xs text-[#5D6F6A] dark:text-[#93A3AE]">
             {str.dropzoneSubtitle}
           </p>
+          <span className="mt-2 inline-flex items-center rounded-full border border-[#DFE8E5] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#5D6F6A] dark:border-[#242E36] dark:bg-[#151B20] dark:text-[#93A3AE]">
+            {str.dropzoneLimitHint}
+          </span>
         </div>
       ) : (
         <div className="space-y-3 rounded-xl bg-[#ECF2F0] p-3 dark:bg-[#1C242B]">
