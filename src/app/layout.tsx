@@ -52,8 +52,14 @@ export const metadata: Metadata = {
     images: ["/og-image.png"]
   },
   verification: {
-    google: process.env.NEXT_PUBLIC_GSC_VERIFICATION || "bUTkBeKu77BcTfQ0r0vohJJrCjieRCcUtRbrxJUB27g",
-    yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION || "c2fa842e21a70996"
+    google: process.env.NEXT_PUBLIC_GSC_VERIFICATION || [
+      "IHMjVIp-cs1MQwrlyIUyirqjKGUChnxqN_KPa5r39Aw",
+      "bUTkBeKu77BcTfQ0r0vohJJrCjieRCcUtRbrxJUB27g"
+    ],
+    yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION || [
+      "a4d26434045c5f8a",
+      "c2fa842e21a70996"
+    ]
   },
   manifest: "/manifest.webmanifest",
   appleWebApp: {
