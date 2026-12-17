@@ -4,6 +4,8 @@ import { ArrowUpRight, CheckCircle2, MinusCircle, Trash2 } from "lucide-react"
 import type { HistoryItem, OrderStatus } from "@/types/calculator"
 import type { AppStrings } from "@/lib/i18n"
 import { formatCompactNumber, formatDuration, formatMoney } from "@/lib/calculations"
+import { CustomSelect } from "@/components/CustomSelect"
+import type { SelectOption } from "@/components/CustomSelect"
 
 interface HistoryViewProps {
   str: AppStrings
@@ -17,11 +19,11 @@ interface HistoryViewProps {
 
 const STATUS_LIST: OrderStatus[] = ["quote", "printing", "ready", "paid"]
 
-const STATUS_BADGE: Record<OrderStatus, string> = {
-  quote: "bg-slate-500/15 text-slate-700 dark:text-slate-300",
-  printing: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
-  ready: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  paid: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+const STATUS_DOT: Record<OrderStatus, string> = {
+  quote: "bg-slate-400",
+  printing: "bg-sky-500",
+  ready: "bg-amber-500",
+  paid: "bg-emerald-500"
 }
 
 export const HistoryView = ({
@@ -36,6 +38,12 @@ export const HistoryView = ({
   const paidOrders = history.filter((item) => item.status === "paid")
   const paidRevenue = paidOrders.reduce((acc, item) => acc + item.sellPrice, 0)
   const paidProfit = paidOrders.reduce((acc, item) => acc + item.profit, 0)
+
+  const statusOptions: SelectOption[] = STATUS_LIST.map((st) => ({
+    value: st,
+    label: str.statuses[st],
+    icon: <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${STATUS_DOT[st]}`} />
+  }))
 
   return (
     <div className="space-y-4">
@@ -104,18 +112,14 @@ export const HistoryView = ({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <select
-                    value={item.status}
-                    onChange={(e) => onStatusChange(item.id, e.target.value as OrderStatus)}
-                    aria-label="Order status"
-                    className={`rounded-xl px-2.5 py-1.5 text-xs font-semibold outline-none ${STATUS_BADGE[item.status]}`}
-                  >
-                    {STATUS_LIST.map((st) => (
-                      <option key={st} value={st} className="bg-white text-[#101B18] dark:bg-[#151B20] dark:text-[#F2F6F5]">
-                        {str.statuses[st]}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="w-[144px]">
+                    <CustomSelect
+                      value={item.status}
+                      options={statusOptions}
+                      onChange={(val) => onStatusChange(item.id, val as OrderStatus)}
+                      ariaLabel="Order status"
+                    />
+                  </div>
 
                   {hasLinkedSpools && (
                     item.spoolDeducted ? (

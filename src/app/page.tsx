@@ -1262,7 +1262,7 @@ const HomePage = () => {
         )}
       </main>
 
-      <SeoFaqSection language={settings.language} />
+      {activeTab === "calculator" && <SeoFaqSection language={settings.language} />}
 
       {/* Ecosystem & Developer Footer */}
       <footer className="mx-auto mt-12 max-w-6xl border-t border-[#DFE8E5] px-4 pt-6 dark:border-[#242E36]">
