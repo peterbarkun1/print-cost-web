@@ -52,6 +52,8 @@ import { SummarySidebar } from "@/components/SummarySidebar"
 import { MaterialSwatchIcon } from "@/components/MaterialSwatchIcon"
 import { CustomSelect } from "@/components/CustomSelect"
 import type { SelectOption } from "@/components/CustomSelect"
+import { SeoFaqSection } from "@/components/SeoFaqSection"
+import { trackEvent } from "@/lib/analytics"
 import { FilamentsView } from "@/components/FilamentsView"
 import { PrintersView } from "@/components/PrintersView"
 import { HistoryView } from "@/components/HistoryView"
@@ -422,6 +424,7 @@ const HomePage = () => {
 
   const handleParsedFile = (result: SlicerParseResult) => {
     setParsedFile(result)
+    trackEvent("slicer_file_uploaded", { format: result.format })
     if (!projectName.trim()) {
       setProjectName(result.fileName.replace(/\.(stl|3mf|gcode|gco|g)$/i, ""))
     }
@@ -509,6 +512,7 @@ const HomePage = () => {
       previewDataUrl: parsedFile?.previewDataUrl
     }
     setHistory((prev) => [item, ...prev])
+    trackEvent("order_saved", { type: printType, quantity })
     triggerToast(str.savedToast)
   }
 
@@ -526,6 +530,7 @@ const HomePage = () => {
       markupPercent
     })
     await navigator.clipboard.writeText(text)
+    trackEvent("quote_copied_text", { mode: "short" })
     triggerToast(str.copiedToast)
   }
 
@@ -543,6 +548,7 @@ const HomePage = () => {
       markupPercent
     })
     await navigator.clipboard.writeText(text)
+    trackEvent("quote_copied_text", { mode: "short" })
     triggerToast(str.copiedToast)
   }
 
@@ -560,6 +566,7 @@ const HomePage = () => {
       markupPercent,
       previewDataUrl: parsedFile?.previewDataUrl
     })
+    trackEvent("quote_copied_png")
     triggerToast(str.copiedToast)
   }
 
@@ -580,6 +587,7 @@ const HomePage = () => {
   }
 
   const handleExportPdf = () => {
+    trackEvent("quote_exported_pdf")
     exportQuotePdf({
       str,
       settings,
@@ -1253,6 +1261,8 @@ const HomePage = () => {
           />
         )}
       </main>
+
+      <SeoFaqSection language={settings.language} />
 
       {/* Ecosystem & Developer Footer */}
       <footer className="mx-auto mt-12 max-w-6xl border-t border-[#DFE8E5] px-4 pt-6 dark:border-[#242E36]">
