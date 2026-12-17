@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next"
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://print-cost-web-ashen.vercel.app"
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://3dcostprofit.com"
 
 const sitemap = (): MetadataRoute.Sitemap => {
   const now = new Date()

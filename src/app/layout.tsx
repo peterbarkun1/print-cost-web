@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 import { AnalyticsScripts } from "@/components/Analytics"
 import "./globals.css"
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://print-cost-web-ashen.vercel.app"
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://3dcostprofit.com"
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
