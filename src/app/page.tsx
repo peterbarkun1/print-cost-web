@@ -724,7 +724,12 @@ const HomePage = () => {
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 border-b border-[#DFE8E5] bg-white/90 backdrop-blur-md dark:border-[#242E36] dark:bg-[#0D1114]/90">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:px-4 sm:py-3 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-3">
-          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => setActiveTab("calculator")}
+            aria-label={str.tabCalc}
+            className="flex min-w-0 cursor-pointer items-center gap-2.5 text-left transition hover:opacity-90 sm:gap-3"
+          >
             <img
               src="/logo.jpg"
               alt="3D Cost & Profit"
@@ -738,7 +743,7 @@ const HomePage = () => {
                 {str.appSubtitle}
               </p>
             </div>
-          </div>
+          </button>
 
           {/* Desktop Center Navigation */}
           <nav
@@ -761,11 +766,6 @@ const HomePage = () => {
                 >
                   <Icon className="h-3.5 w-3.5" />
                   <span>{tab.label}</span>
-                  {tab.id === "history" && history.length > 0 && (
-                    <span className="rounded-full bg-[#0E8A63]/15 px-1.5 py-0.2 text-[10px] font-bold text-[#0E8A63] dark:bg-[#22C58B]/20 dark:text-[#22C58B]">
-                      {history.length}
-                    </span>
-                  )}
                 </button>
               )
             })}
@@ -1352,11 +1352,6 @@ const HomePage = () => {
                   }`}
                 >
                   <Icon className="h-4 w-4" />
-                  {tab.id === "history" && history.length > 0 && (
-                    <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#0E8A63] px-1 text-[9px] font-bold text-white dark:bg-[#22C58B] dark:text-[#0D1114]">
-                      {history.length}
-                    </span>
-                  )}
                 </span>
                 <span
                   className={`max-w-full truncate text-[11px] font-semibold ${
