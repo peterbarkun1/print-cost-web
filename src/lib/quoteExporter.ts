@@ -1,6 +1,7 @@
 import type { CalculationResult, MaterialEntry, PrintType, WorkshopSettings } from "../types/calculator"
 import type { AppStrings } from "./i18n"
 import { formatCompactNumber, formatDuration, formatMoney } from "./calculations"
+import { escapeHtml, sanitizeCssColor, sanitizeImageDataUrl } from "./security"
 
 interface QuoteExportParams {
   str: AppStrings
@@ -183,9 +184,10 @@ const renderQuoteCanvas = async (params: QuoteExportParams): Promise<HTMLCanvasE
 
   // Workshop logo if uploaded
   let titleOffsetX = innerLeft
-  if (settings.workshopLogoDataUrl) {
+  const safeCanvasLogo = sanitizeImageDataUrl(settings.workshopLogoDataUrl)
+  if (safeCanvasLogo) {
     try {
-      const logoImg = await loadImage(settings.workshopLogoDataUrl)
+      const logoImg = await loadImage(safeCanvasLogo)
       ctx.save()
       drawRoundedRect(ctx, innerLeft, cardMargin + 86, 84, 84, 18)
       ctx.clip()
@@ -222,9 +224,10 @@ const renderQuoteCanvas = async (params: QuoteExportParams): Promise<HTMLCanvasE
   let currentY = cardMargin + 272
 
   // Optional 3MF model preview banner
-  if (previewDataUrl) {
+  const safeCanvasPreview = sanitizeImageDataUrl(previewDataUrl)
+  if (safeCanvasPreview) {
     try {
-      const previewImg = await loadImage(previewDataUrl)
+      const previewImg = await loadImage(safeCanvasPreview)
       drawRoundedRect(ctx, innerLeft, currentY, innerRight - innerLeft, 190, 28)
       ctx.fillStyle = innerBoxColor
       ctx.fill()
@@ -399,36 +402,46 @@ export const exportQuotePdf = (params: QuoteExportParams): void => {
     year: "numeric"
   })
 
+  const safeProjectTitle = escapeHtml(projectName || str.receiptHeader)
+  const safeWorkshopName = escapeHtml(settings.workshopName || str.shareCardTitle)
+  const safeClientName = escapeHtml(clientName)
+  const safeContacts = escapeHtml(settings.workshopContacts || "")
+  const safeType = escapeHtml(type)
+  const safeLang = escapeHtml(settings.language)
+  const safeDateStr = escapeHtml(dateStr)
+
   const rowsHtml = cart
     .map(
       (item) => `
       <tr>
         <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;">
-          <span style="display:inline-block;width:10px;height:10px;border-radius:999px;background:${item.color};border:1px solid #cbd5e1;margin-right:8px;"></span>
-          ${item.info}
+          <span style="display:inline-block;width:10px;height:10px;border-radius:999px;background:${sanitizeCssColor(item.color)};border:1px solid #cbd5e1;margin-right:8px;"></span>
+          ${escapeHtml(item.info)}
         </td>
         <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:600;">
-          ${formatCompactNumber(item.weight * quantity)} ${str.gramsShort}
+          ${escapeHtml(formatCompactNumber(item.weight * quantity))} ${escapeHtml(str.gramsShort)}
         </td>
       </tr>`
     )
     .join("")
 
-  const logoHtml = settings.workshopLogoDataUrl
-    ? `<img src="${settings.workshopLogoDataUrl}" alt="Logo" style="width:56px;height:56px;object-fit:cover;border-radius:12px;" />`
+  const safeLogoUrl = sanitizeImageDataUrl(settings.workshopLogoDataUrl)
+  const logoHtml = safeLogoUrl
+    ? `<img src="${safeLogoUrl}" alt="Logo" style="width:56px;height:56px;object-fit:cover;border-radius:12px;" />`
     : ""
 
-  const previewHtml = previewDataUrl
+  const safePreviewUrl = sanitizeImageDataUrl(previewDataUrl)
+  const previewHtml = safePreviewUrl
     ? `<div style="margin:20px 0;text-align:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:16px;">
-         <img src="${previewDataUrl}" alt="3D preview" style="max-height:180px;object-fit:contain;" />
+         <img src="${safePreviewUrl}" alt="3D preview" style="max-height:180px;object-fit:contain;" />
        </div>`
     : ""
 
   const html = `<!DOCTYPE html>
-<html lang="${settings.language}">
+<html lang="${safeLang}">
 <head>
   <meta charset="utf-8" />
-  <title>${projectName || str.receiptHeader}</title>
+  <title>${safeProjectTitle}</title>
 </head>
 <body style="font-family:system-ui,-apple-system,sans-serif;color:#0f172a;margin:0;padding:40px;background:#ffffff;">
   <div style="max-width:760px;margin:0 auto;">
@@ -437,15 +450,15 @@ export const exportQuotePdf = (params: QuoteExportParams): void => {
         ${logoHtml}
         <div>
           <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#0e8a63;text-transform:uppercase;">
-            ${settings.workshopName || str.shareCardTitle}
+            ${safeWorkshopName}
           </div>
-          <h1 style="margin:4px 0 0;font-size:26px;">${projectName || str.receiptHeader}</h1>
-          ${clientName ? `<div style="margin-top:4px;color:#475569;font-size:14px;">${str.receiptClient}: ${clientName}</div>` : ""}
+          <h1 style="margin:4px 0 0;font-size:26px;">${safeProjectTitle}</h1>
+          ${clientName ? `<div style="margin-top:4px;color:#475569;font-size:14px;">${escapeHtml(str.receiptClient)}: ${safeClientName}</div>` : ""}
         </div>
       </div>
       <div style="text-align:right;font-size:13px;color:#475569;">
-        <div style="font-weight:700;color:#0f172a;">${type} 3D${quantity > 1 ? ` × ${quantity}` : ""}</div>
-        <div style="margin-top:4px;">${dateStr}</div>
+        <div style="font-weight:700;color:#0f172a;">${safeType} 3D${quantity > 1 ? ` × ${quantity}` : ""}</div>
+        <div style="margin-top:4px;">${safeDateStr}</div>
       </div>
     </div>
 
@@ -453,32 +466,32 @@ export const exportQuotePdf = (params: QuoteExportParams): void => {
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0;">
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px;">
-        <div style="font-size:12px;color:#64748b;">${str.totalWeightLabel}</div>
-        <div style="font-size:22px;font-weight:800;margin-top:4px;">${formatCompactNumber(calc.totalWeightGrams)} ${str.gramsShort}</div>
+        <div style="font-size:12px;color:#64748b;">${escapeHtml(str.totalWeightLabel)}</div>
+        <div style="font-size:22px;font-weight:800;margin-top:4px;">${escapeHtml(formatCompactNumber(calc.totalWeightGrams))} ${escapeHtml(str.gramsShort)}</div>
       </div>
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px;">
-        <div style="font-size:12px;color:#64748b;">${str.printTime}</div>
-        <div style="font-size:22px;font-weight:800;margin-top:4px;">${formatDuration(calc.totalHours * quantity, str.hoursShort, str.minutesShort)}</div>
+        <div style="font-size:12px;color:#64748b;">${escapeHtml(str.printTime)}</div>
+        <div style="font-size:22px;font-weight:800;margin-top:4px;">${escapeHtml(formatDuration(calc.totalHours * quantity, str.hoursShort, str.minutesShort))}</div>
       </div>
     </div>
 
     ${cart.length > 0 ? `
-    <h2 style="font-size:13px;text-transform:uppercase;letter-spacing:0.06em;color:#64748b;margin:24px 0 8px;">${str.addedMaterialsLabel}</h2>
+    <h2 style="font-size:13px;text-transform:uppercase;letter-spacing:0.06em;color:#64748b;margin:24px 0 8px;">${escapeHtml(str.addedMaterialsLabel)}</h2>
     <table style="width:100%;border-collapse:collapse;font-size:14px;">
       <tbody>${rowsHtml}</tbody>
     </table>` : ""}
 
     <div style="margin-top:28px;background:#0e8a63;color:#ffffff;border-radius:16px;padding:24px 28px;display:flex;justify-content:space-between;align-items:center;">
       <div>
-        <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;opacity:0.85;">${str.receiptToPay}</div>
-        <div style="font-size:34px;font-weight:800;margin-top:4px;">${formatMoney(calc.totalSellPrice, settings.currencySymbol)}</div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;opacity:0.85;">${escapeHtml(str.receiptToPay)}</div>
+        <div style="font-size:34px;font-weight:800;margin-top:4px;">${escapeHtml(formatMoney(calc.totalSellPrice, settings.currencySymbol))}</div>
       </div>
-      ${quantity > 1 ? `<div style="font-size:15px;opacity:0.9;">${formatMoney(calc.unitSellPrice, settings.currencySymbol)} ${str.perUnitLabel}</div>` : ""}
+      ${quantity > 1 ? `<div style="font-size:15px;opacity:0.9;">${escapeHtml(formatMoney(calc.unitSellPrice, settings.currencySymbol))} ${escapeHtml(str.perUnitLabel)}</div>` : ""}
     </div>
 
     <div style="margin-top:32px;padding-top:16px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;font-size:12px;color:#64748b;">
-      <div>${settings.workshopContacts || ""}</div>
-      <div>${settings.showWatermark ? str.quoteGeneratedFooter : ""}</div>
+      <div>${safeContacts}</div>
+      <div>${settings.showWatermark ? escapeHtml(str.quoteGeneratedFooter) : ""}</div>
     </div>
   </div>
   <script>window.onload = () => { window.print(); }</script>

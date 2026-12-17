@@ -1,13 +1,19 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { ChangeEvent } from "react"
-import { Download, ExternalLink, Mail, Smartphone, Upload, X } from "lucide-react"
+import { AlertCircle, Download, ExternalLink, Mail, Smartphone, Upload, X } from "lucide-react"
 import type { LanguageCode, WorkshopSettings } from "@/types/calculator"
 import { LANGUAGE_OPTIONS } from "@/lib/i18n"
 import type { AppStrings } from "@/lib/i18n"
 import { CURRENCY_OPTIONS } from "@/lib/presets"
 import { parseNumberInput } from "@/lib/calculations"
+import {
+  ALLOWED_LOGO_MIME_TYPES,
+  MAX_BACKUP_FILE_BYTES,
+  MAX_LOGO_FILE_BYTES,
+  sanitizeImageDataUrl
+} from "@/lib/security"
 import { CustomSelect } from "@/components/CustomSelect"
 
 interface SettingsModalProps {
@@ -29,6 +35,7 @@ export const SettingsModal = ({
 }: SettingsModalProps) => {
   const backupInputRef = useRef<HTMLInputElement | null>(null)
   const logoInputRef = useRef<HTMLInputElement | null>(null)
+  const [fileError, setFileError] = useState<string | null>(null)
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -40,22 +47,43 @@ export const SettingsModal = ({
 
   const handleLogoUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
+    e.target.value = ""
     if (!file) return
+    setFileError(null)
+
+    if (!ALLOWED_LOGO_MIME_TYPES.has(file.type)) {
+      setFileError("PNG, JPEG, WebP only")
+      return
+    }
+    if (file.size > MAX_LOGO_FILE_BYTES) {
+      setFileError("Logo max size: 2 MB")
+      return
+    }
+
     const reader = new FileReader()
     reader.onload = () => {
-      if (typeof reader.result === "string") {
-        onChange({ ...settings, workshopLogoDataUrl: reader.result })
+      if (typeof reader.result !== "string") return
+      const safeDataUrl = sanitizeImageDataUrl(reader.result)
+      if (!safeDataUrl) {
+        setFileError("Invalid image format")
+        return
       }
+      onChange({ ...settings, workshopLogoDataUrl: safeDataUrl })
     }
     reader.readAsDataURL(file)
-    e.target.value = ""
   }
 
   const handleBackupUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (!file) return
-    onImportBackup(file)
     e.target.value = ""
+    if (!file) return
+    setFileError(null)
+
+    if (file.size > MAX_BACKUP_FILE_BYTES) {
+      setFileError("Backup max size: 5 MB")
+      return
+    }
+    onImportBackup(file)
   }
 
   return (
@@ -196,7 +224,7 @@ export const SettingsModal = ({
               <input
                 ref={logoInputRef}
                 type="file"
-                accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                accept="image/png,image/jpeg,image/webp"
                 onChange={handleLogoUpload}
                 className="hidden"
               />
@@ -266,6 +294,12 @@ export const SettingsModal = ({
                 {str.importJsonBtn}
               </button>
             </div>
+            {fileError && (
+              <div className="mt-3 flex items-center gap-2 rounded-xl bg-red-500/10 px-3 py-2 text-xs text-[#DC2626] dark:text-[#F87171]">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{fileError}</span>
+              </div>
+            )}
           </section>
 
           {/* Developer & Ecosystem */}

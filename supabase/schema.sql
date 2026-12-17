@@ -38,6 +38,19 @@ create policy "Users can delete their own workspace"
   for delete
   using (auth.uid() = user_id);
 
+-- Prevent storage abuse by capping each user's workspace snapshot at 1 MB
+alter table public.user_workspaces
+  drop constraint if exists user_workspaces_max_size_chk;
+
+alter table public.user_workspaces
+  add constraint user_workspaces_max_size_chk
+  check (
+    pg_column_size(settings) +
+    pg_column_size(filaments) +
+    pg_column_size(printers) +
+    pg_column_size(history) <= 1048576
+  );
+
 -- 2. Self-service account & data deletion RPC (required by Google Play Data Safety)
 create or replace function public.delete_own_account()
 returns void

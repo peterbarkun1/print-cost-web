@@ -6,6 +6,7 @@ import { FileUp, CheckCircle2, AlertCircle, X, Layers, Box } from "lucide-react"
 import type { SlicerParseResult } from "@/types/calculator"
 import type { AppStrings } from "@/lib/i18n"
 import { estimateFromStlVolume, parseSlicerFile } from "@/lib/slicerParser"
+import { MAX_SLICER_FILE_BYTES } from "@/lib/security"
 
 interface SlicerDropzoneProps {
   str: AppStrings
@@ -25,6 +26,10 @@ export const SlicerDropzone = ({ str, parsedFile, onParsed, onClear }: SlicerDro
 
   const handleFile = async (file: File) => {
     setErrorMsg(null)
+    if (file.size > MAX_SLICER_FILE_BYTES) {
+      setErrorMsg(`${str.dropzoneError} (max 50 MB)`)
+      return
+    }
     setIsParsing(true)
     try {
       const result = await parseSlicerFile(file)
