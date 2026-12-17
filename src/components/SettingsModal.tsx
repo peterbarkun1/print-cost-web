@@ -7,7 +7,7 @@ import type { LanguageCode, WorkshopSettings } from "@/types/calculator"
 import { LANGUAGE_OPTIONS } from "@/lib/i18n"
 import type { AppStrings } from "@/lib/i18n"
 import { CURRENCY_OPTIONS } from "@/lib/presets"
-import { parseNumberInput } from "@/lib/calculations"
+import { CALC_LIMITS, clampNumber, parseNumberInput } from "@/lib/calculations"
 import {
   ALLOWED_LOGO_MIME_TYPES,
   MAX_BACKUP_FILE_BYTES,
@@ -168,8 +168,14 @@ export const SettingsModal = ({
                 <input
                   type="text"
                   inputMode="decimal"
+                  maxLength={8}
                   value={String(settings.electricityRate)}
-                  onChange={(e) => onChange({ ...settings, electricityRate: parseNumberInput(e.target.value) })}
+                  onChange={(e) =>
+                    onChange({
+                      ...settings,
+                      electricityRate: clampNumber(parseNumberInput(e.target.value), 0, CALC_LIMITS.maxKwhRate)
+                    })
+                  }
                   className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
                 />
               </div>
@@ -180,8 +186,14 @@ export const SettingsModal = ({
                 <input
                   type="text"
                   inputMode="decimal"
+                  maxLength={9}
                   value={String(settings.laborRate)}
-                  onChange={(e) => onChange({ ...settings, laborRate: parseNumberInput(e.target.value) })}
+                  onChange={(e) =>
+                    onChange({
+                      ...settings,
+                      laborRate: clampNumber(parseNumberInput(e.target.value), 0, CALC_LIMITS.maxLaborRate)
+                    })
+                  }
                   className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
                 />
               </div>
@@ -200,6 +212,7 @@ export const SettingsModal = ({
                 </label>
                 <input
                   type="text"
+                  maxLength={60}
                   value={settings.workshopName}
                   onChange={(e) => onChange({ ...settings, workshopName: e.target.value })}
                   placeholder="Barkun 3D Studio"
@@ -212,6 +225,7 @@ export const SettingsModal = ({
                 </label>
                 <input
                   type="text"
+                  maxLength={100}
                   value={settings.workshopContacts}
                   onChange={(e) => onChange({ ...settings, workshopContacts: e.target.value })}
                   placeholder="@my3dworkshop · +375..."

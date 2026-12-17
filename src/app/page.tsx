@@ -33,10 +33,13 @@ import {
   DEFAULT_SETTINGS
 } from "@/lib/presets"
 import {
+  CALC_LIMITS,
   calculatePrintCost,
+  clampNumber,
   formatCompactNumber,
   formatMoney,
-  parseNumberInput
+  parseNumberInput,
+  sanitizeNumericInput
 } from "@/lib/calculations"
 import { getStrings } from "@/lib/i18n"
 import {
@@ -417,8 +420,13 @@ const HomePage = () => {
   const effectivePrinterCost = activePrinter ? activePrinter.cost : parseNumberInput(customPrinterCost)
   const effectiveLifespan = activePrinter ? activePrinter.lifespan : parseNumberInput(customLifespan)
 
-  const quantity = Math.max(1, Math.floor(parseNumberInput(quantityInput) || 1))
-  const parallelPrinters = Math.min(quantity, Math.max(1, Math.floor(parseNumberInput(parallelPrintersInput) || 1)))
+  const quantity = Math.floor(
+    clampNumber(parseNumberInput(quantityInput) || 1, 1, CALC_LIMITS.maxQuantity)
+  )
+  const parallelPrinters = Math.min(
+    quantity,
+    Math.floor(clampNumber(parseNumberInput(parallelPrintersInput) || 1, 1, CALC_LIMITS.maxParallelPrinters))
+  )
   const wastePercent = showWaste ? parseNumberInput(wastePercentInput) : 0
   const markupPercent = parseNumberInput(markupInput)
 
@@ -912,6 +920,7 @@ const HomePage = () => {
                     </label>
                     <input
                       type="text"
+                      maxLength={80}
                       value={projectName}
                       onChange={(e) => setProjectName(e.target.value)}
                       placeholder={str.projectNamePlaceholder}
@@ -924,6 +933,7 @@ const HomePage = () => {
                     </label>
                     <input
                       type="text"
+                      maxLength={60}
                       value={clientName}
                       onChange={(e) => setClientName(e.target.value)}
                       placeholder={str.clientNamePlaceholder}
@@ -937,8 +947,9 @@ const HomePage = () => {
                     <input
                       type="text"
                       inputMode="numeric"
+                      maxLength={6}
                       value={quantityInput}
-                      onChange={(e) => setQuantityInput(e.target.value)}
+                      onChange={(e) => setQuantityInput(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxQuantity, false))}
                       className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
                     />
                   </div>
@@ -950,8 +961,13 @@ const HomePage = () => {
                       <input
                         type="text"
                         inputMode="numeric"
+                        maxLength={3}
                         value={parallelPrintersInput}
-                        onChange={(e) => setParallelPrintersInput(e.target.value)}
+                        onChange={(e) =>
+                          setParallelPrintersInput(
+                            sanitizeNumericInput(e.target.value, CALC_LIMITS.maxParallelPrinters, false)
+                          )
+                        }
                         className="w-full rounded-xl border border-[#0E8A63]/50 bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#22C58B]/50 dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
                       />
                     </div>
@@ -993,9 +1009,10 @@ const HomePage = () => {
                     <input
                       type="text"
                       inputMode="decimal"
+                      maxLength={10}
                       disabled={Boolean(activeFilament)}
                       value={activeFilament ? String(activeFilament.cost) : customCostPerKg}
-                      onChange={(e) => setCustomCostPerKg(e.target.value)}
+                      onChange={(e) => setCustomCostPerKg(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxCostPerKg))}
                       className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none disabled:opacity-60 focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
                     />
                   </div>
@@ -1007,8 +1024,9 @@ const HomePage = () => {
                     <input
                       type="text"
                       inputMode="decimal"
+                      maxLength={9}
                       value={weightInput}
-                      onChange={(e) => setWeightInput(e.target.value)}
+                      onChange={(e) => setWeightInput(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxWeightGrams))}
                       placeholder="0"
                       className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
                     />
@@ -1056,8 +1074,9 @@ const HomePage = () => {
                     <input
                       type="text"
                       inputMode="numeric"
+                      maxLength={5}
                       value={hoursInput}
-                      onChange={(e) => setHoursInput(e.target.value)}
+                      onChange={(e) => setHoursInput(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxHours, false))}
                       placeholder="0"
                       className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
                     />
@@ -1069,8 +1088,9 @@ const HomePage = () => {
                     <input
                       type="text"
                       inputMode="numeric"
+                      maxLength={4}
                       value={minutesInput}
-                      onChange={(e) => setMinutesInput(e.target.value)}
+                      onChange={(e) => setMinutesInput(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxMinutes, false))}
                       placeholder="0"
                       className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
                     />
@@ -1097,8 +1117,9 @@ const HomePage = () => {
                       <input
                         type="text"
                         inputMode="decimal"
+                        maxLength={7}
                         value={customWatts}
-                        onChange={(e) => setCustomWatts(e.target.value)}
+                        onChange={(e) => setCustomWatts(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxWatts))}
                         className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
                       />
                     </div>
@@ -1109,8 +1130,11 @@ const HomePage = () => {
                       <input
                         type="text"
                         inputMode="decimal"
+                        maxLength={10}
                         value={customPrinterCost}
-                        onChange={(e) => setCustomPrinterCost(e.target.value)}
+                        onChange={(e) =>
+                          setCustomPrinterCost(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxPrinterCost))
+                        }
                         className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
                       />
                     </div>
@@ -1121,8 +1145,11 @@ const HomePage = () => {
                       <input
                         type="text"
                         inputMode="decimal"
+                        maxLength={7}
                         value={customLifespan}
-                        onChange={(e) => setCustomLifespan(e.target.value)}
+                        onChange={(e) =>
+                          setCustomLifespan(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxLifespanHours))
+                        }
                         className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
                       />
                     </div>
@@ -1165,8 +1192,11 @@ const HomePage = () => {
                         <input
                           type="text"
                           inputMode="decimal"
+                          maxLength={9}
                           value={purgeWeightInput}
-                          onChange={(e) => setPurgeWeightInput(e.target.value)}
+                          onChange={(e) =>
+                            setPurgeWeightInput(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxWeightGrams))
+                          }
                           placeholder="0"
                           className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
                         />
@@ -1180,8 +1210,11 @@ const HomePage = () => {
                         <input
                           type="text"
                           inputMode="decimal"
+                          maxLength={6}
                           value={laborMinutesInput}
-                          onChange={(e) => setLaborMinutesInput(e.target.value)}
+                          onChange={(e) =>
+                            setLaborMinutesInput(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxLaborMinutes))
+                          }
                           placeholder="15"
                           className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
                         />
@@ -1195,8 +1228,11 @@ const HomePage = () => {
                         <input
                           type="text"
                           inputMode="decimal"
+                          maxLength={10}
                           value={hardwareCostInput}
-                          onChange={(e) => setHardwareCostInput(e.target.value)}
+                          onChange={(e) =>
+                            setHardwareCostInput(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxHardwareCost))
+                          }
                           placeholder="0"
                           className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
                         />
@@ -1210,8 +1246,11 @@ const HomePage = () => {
                         <input
                           type="text"
                           inputMode="decimal"
+                          maxLength={5}
                           value={wastePercentInput}
-                          onChange={(e) => setWastePercentInput(e.target.value)}
+                          onChange={(e) =>
+                            setWastePercentInput(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxWastePercent))
+                          }
                           placeholder="5"
                           className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
                         />
@@ -1229,8 +1268,9 @@ const HomePage = () => {
                     <input
                       type="text"
                       inputMode="decimal"
+                      maxLength={6}
                       value={markupInput}
-                      onChange={(e) => setMarkupInput(e.target.value)}
+                      onChange={(e) => setMarkupInput(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxMarkupPercent))}
                       aria-label={str.markupTitle}
                       className="w-20 rounded-lg border border-[#C8D6D1] bg-[#F3F6F5] px-2.5 py-1 text-right text-sm font-bold text-[#0E8A63] outline-none dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#22C58B]"
                     />

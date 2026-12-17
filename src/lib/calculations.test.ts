@@ -1,6 +1,13 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import { calculatePrintCost, formatCompactNumber, parseNumberInput } from "./calculations.ts"
+import {
+  CALC_LIMITS,
+  calculatePrintCost,
+  formatCompactNumber,
+  formatMoney,
+  parseNumberInput,
+  sanitizeNumericInput
+} from "./calculations.ts"
 
 describe("calculatePrintCost (parity with Android CalculationUnitTest)", () => {
   it("parses dot and comma decimals safely", () => {
@@ -74,5 +81,35 @@ describe("calculatePrintCost (parity with Android CalculationUnitTest)", () => {
 
     assert.equal(res.totalWeightGrams, 200)
     assert.ok(Math.abs(res.totalSellPrice - res.unitSellPrice * 4) < 0.001)
+  })
+
+  it("clamps extreme fuzz values and prevents scientific notation overflow", () => {
+    assert.equal(parseNumberInput("5e29"), 0)
+    assert.equal(sanitizeNumericInput("500000000000000000000000000000", CALC_LIMITS.maxQuantity, false), "100000")
+    assert.equal(sanitizeNumericInput("12e30", CALC_LIMITS.maxWeightGrams, true), "1230")
+
+    const res = calculatePrintCost({
+      cart: [],
+      pendingWeightGrams: 5e43,
+      pendingCostPerKg: 1e30,
+      purgeWeightGrams: Infinity,
+      purgeCostPerKg: NaN,
+      hours: 1e34,
+      minutes: 999999999,
+      watts: 1e20,
+      kwhRate: 1e10,
+      printerCost: 1e25,
+      printerLifespan: 1,
+      laborRate: 1e20,
+      laborMinutes: 1e20,
+      hardwareCost: 1e20,
+      wastePercent: 999999,
+      markupPercent: 999999,
+      quantity: 5e29
+    })
+
+    assert.ok(Number.isFinite(res.totalSellPrice))
+    assert.ok(!formatMoney(res.totalSellPrice, "Br").includes("e+"))
+    assert.ok(!formatCompactNumber(res.totalWeightGrams).includes("e+"))
   })
 })

@@ -1,29 +1,75 @@
 import type { CalculationInput, CalculationResult } from "../types/calculator"
 
+export const CALC_LIMITS = {
+  maxQuantity: 100_000,
+  maxParallelPrinters: 500,
+  maxWeightGrams: 100_000,
+  maxCostPerKg: 1_000_000,
+  maxHours: 10_000,
+  maxMinutes: 9_999,
+  maxWatts: 50_000,
+  maxPrinterCost: 10_000_000,
+  maxLifespanHours: 100_000,
+  maxKwhRate: 10_000,
+  maxLaborRate: 1_000_000,
+  maxLaborMinutes: 10_000,
+  maxHardwareCost: 10_000_000,
+  maxWastePercent: 500,
+  maxMarkupPercent: 10_000
+} as const
+
+export const clampNumber = (value: number, min: number, max: number): number => {
+  if (!Number.isFinite(value)) return min
+  return Math.min(max, Math.max(min, value))
+}
+
 export const parseNumberInput = (input: string): number => {
   if (!input) return 0
   const normalized = input.replace(",", ".").trim()
+  if (/[eE]/.test(normalized)) return 0
   const parsed = Number.parseFloat(normalized)
   if (Number.isNaN(parsed) || !Number.isFinite(parsed)) return 0
   return Math.max(0, parsed)
 }
 
+export const sanitizeNumericInput = (raw: string, max: number, allowDecimal = true): string => {
+  if (!raw) return ""
+  const replaced = raw.replace(/,/g, ".")
+  const allowed = allowDecimal ? replaced.replace(/[^0-9.]/g, "") : replaced.replace(/[^0-9]/g, "")
+  if (!allowed) return ""
+
+  let cleaned = allowed
+  if (allowDecimal) {
+    const firstDot = cleaned.indexOf(".")
+    if (firstDot !== -1) {
+      cleaned = `${cleaned.slice(0, firstDot + 1)}${cleaned.slice(firstDot + 1).replace(/\./g, "")}`
+    }
+  }
+
+  const parsed = Number.parseFloat(cleaned)
+  if (!Number.isFinite(parsed)) return ""
+  if (parsed > max) return String(max)
+  return cleaned
+}
+
 export const formatCompactNumber = (value: number): string => {
   if (!Number.isFinite(value)) return "0"
-  if (Math.abs(value - Math.round(value)) < 0.0001) {
-    return String(Math.round(value))
+  const safeValue = clampNumber(value, -1e12, 1e12)
+  if (Math.abs(safeValue - Math.round(safeValue)) < 0.0001) {
+    return String(Math.round(safeValue))
   }
-  return value.toFixed(2).replace(/0+$/, "").replace(/\.$/, "")
+  return safeValue.toFixed(2).replace(/0+$/, "").replace(/\.$/, "")
 }
 
 export const formatMoney = (value: number, currencySymbol: string): string => {
-  const safeValue = Number.isFinite(value) ? value : 0
+  const safeValue = Number.isFinite(value) ? clampNumber(value, -1e12, 1e12) : 0
   return `${safeValue.toFixed(2)} ${currencySymbol}`
 }
 
 export const formatDuration = (hours: number, hoursShort: string, minutesShort: string): string => {
   if (hours <= 0 || !Number.isFinite(hours)) return `0 ${minutesShort}`
-  const totalMinutes = Math.round(hours * 60)
+  const safeHours = clampNumber(hours, 0, 1e8)
+  const totalMinutes = Math.round(safeHours * 60)
   const h = Math.floor(totalMinutes / 60)
   const m = totalMinutes % 60
   if (h > 0 && m > 0) return `${h}${hoursShort} ${m}${minutesShort}`
@@ -32,31 +78,46 @@ export const formatDuration = (hours: number, hoursShort: string, minutesShort: 
 }
 
 export const calculatePrintCost = (input: CalculationInput): CalculationResult => {
-  const qty = Math.max(1, Math.floor(input.quantity || 1))
-  const totalHours = Math.max(0, input.hours) + Math.max(0, input.minutes) / 60
+  const qty = Math.floor(clampNumber(input.quantity || 1, 1, CALC_LIMITS.maxQuantity))
+  const hours = clampNumber(input.hours, 0, CALC_LIMITS.maxHours)
+  const minutes = clampNumber(input.minutes, 0, CALC_LIMITS.maxMinutes)
+  const totalHours = hours + minutes / 60
 
-  const cartWeight = input.cart.reduce((acc, item) => acc + Math.max(0, item.weight), 0)
-  const cartCost = input.cart.reduce((acc, item) => acc + Math.max(0, item.cost), 0)
+  const cartWeight = input.cart.reduce(
+    (acc, item) => acc + clampNumber(item.weight, 0, CALC_LIMITS.maxWeightGrams),
+    0
+  )
+  const cartCost = input.cart.reduce(
+    (acc, item) => acc + clampNumber(item.cost, 0, CALC_LIMITS.maxCostPerKg * 100),
+    0
+  )
 
-  const pendingWeight = Math.max(0, input.pendingWeightGrams)
-  const purgeWeight = Math.max(0, input.purgeWeightGrams)
+  const pendingWeight = clampNumber(input.pendingWeightGrams, 0, CALC_LIMITS.maxWeightGrams)
+  const purgeWeight = clampNumber(input.purgeWeightGrams, 0, CALC_LIMITS.maxWeightGrams)
 
-  const pendingMaterialCost = (pendingWeight / 1000) * Math.max(0, input.pendingCostPerKg)
-  const purgeCost = (purgeWeight / 1000) * Math.max(0, input.purgeCostPerKg)
+  const pendingMaterialCost = (pendingWeight / 1000) * clampNumber(input.pendingCostPerKg, 0, CALC_LIMITS.maxCostPerKg)
+  const purgeCost = (purgeWeight / 1000) * clampNumber(input.purgeCostPerKg, 0, CALC_LIMITS.maxCostPerKg)
 
   const totalWeightGrams = cartWeight + pendingWeight + purgeWeight
   const totalMaterialCost = cartCost + pendingMaterialCost + purgeCost
 
-  const energyCost = (Math.max(0, input.watts) / 1000) * totalHours * Math.max(0, input.kwhRate)
-  const depreciationPerHour = input.printerLifespan > 0 ? Math.max(0, input.printerCost) / input.printerLifespan : 0
+  const energyCost =
+    (clampNumber(input.watts, 0, CALC_LIMITS.maxWatts) / 1000) *
+    totalHours *
+    clampNumber(input.kwhRate, 0, CALC_LIMITS.maxKwhRate)
+  const safeLifespan = clampNumber(input.printerLifespan, 0, CALC_LIMITS.maxLifespanHours)
+  const depreciationPerHour =
+    safeLifespan > 0 ? clampNumber(input.printerCost, 0, CALC_LIMITS.maxPrinterCost) / safeLifespan : 0
   const depreciationCost = depreciationPerHour * totalHours
-  const laborCost = Math.max(0, input.laborRate) * (Math.max(0, input.laborMinutes) / 60)
-  const hardwareCost = Math.max(0, input.hardwareCost)
+  const laborCost =
+    clampNumber(input.laborRate, 0, CALC_LIMITS.maxLaborRate) *
+    (clampNumber(input.laborMinutes, 0, CALC_LIMITS.maxLaborMinutes) / 60)
+  const hardwareCost = clampNumber(input.hardwareCost, 0, CALC_LIMITS.maxHardwareCost)
 
   const subtotalCost = totalMaterialCost + energyCost + depreciationCost + laborCost + hardwareCost
-  const wasteCost = subtotalCost * (Math.max(0, input.wastePercent) / 100)
+  const wasteCost = subtotalCost * (clampNumber(input.wastePercent, 0, CALC_LIMITS.maxWastePercent) / 100)
   const unitCost = subtotalCost + wasteCost
-  const unitProfit = unitCost * (Math.max(0, input.markupPercent) / 100)
+  const unitProfit = unitCost * (clampNumber(input.markupPercent, 0, CALC_LIMITS.maxMarkupPercent) / 100)
   const unitSellPrice = unitCost + unitProfit
 
   const totalCost = unitCost * qty

@@ -72,7 +72,9 @@ export const SummarySidebar = ({
     { label: `${str.wasteCostLabel} (${formatCompactNumber(wastePercent)}%)`, value: calc.wasteCost, color: "bg-[#D97706] dark:bg-[#FBBF24]" }
   ]
 
-  const dateStr = new Date().toLocaleDateString(settings.language === "en" ? "en-US" : "ru-RU", {
+  const dateLocale =
+    settings.language === "zh" ? "zh-CN" : settings.language === "en" ? "en-US" : "ru-RU"
+  const dateStr = new Date().toLocaleDateString(dateLocale, {
     day: "2-digit",
     month: "short",
     year: "numeric"
@@ -83,40 +85,44 @@ export const SummarySidebar = ({
       <div className="overflow-hidden rounded-2xl border border-[#DFE8E5] bg-white shadow-sm dark:border-[#242E36] dark:bg-[#151B20]">
         {/* Hero Selling Price */}
         <div className="bg-gradient-to-br from-[#0E8A63] to-[#065F46] p-5 text-white dark:from-[#10B981] dark:to-[#047857]">
-          <div className="flex items-center justify-between text-xs font-semibold tracking-wider uppercase text-white/80">
-            <span>{str.sellPrice}</span>
-            <span>
+          <div className="flex items-center justify-between gap-2 text-xs font-semibold tracking-wider uppercase text-white/80">
+            <span className="truncate">{str.sellPrice}</span>
+            <span className="shrink-0">
               {str.marginLabel}: {formatCompactNumber(calc.marginPercent)}%
             </span>
           </div>
-          <div className="mt-2 text-3xl font-extrabold tracking-tight">
+          <div className="mt-2 break-words text-2xl font-extrabold tracking-tight tabular-nums sm:text-3xl">
             {formatMoney(calc.totalSellPrice, currencySymbol)}
           </div>
           {quantity > 1 && (
-            <div className="mt-1 text-xs text-white/85">
+            <div className="mt-1 break-words text-xs tabular-nums text-white/85">
               {formatMoney(calc.unitSellPrice, currencySymbol)} {str.perUnitLabel} × {quantity}
             </div>
           )}
 
           <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-black/15 p-3 text-xs">
-            <div>
-              <div className="text-white/75">{str.costPrice}</div>
-              <div className="mt-0.5 text-sm font-bold">{formatMoney(calc.totalCost, currencySymbol)}</div>
+            <div className="min-w-0">
+              <div className="truncate text-white/75">{str.costPrice}</div>
+              <div className="mt-0.5 break-words text-sm font-bold tabular-nums">
+                {formatMoney(calc.totalCost, currencySymbol)}
+              </div>
             </div>
-            <div>
-              <div className="text-white/75">
+            <div className="min-w-0">
+              <div className="truncate text-white/75">
                 {str.profit} (+{formatCompactNumber(markupPercent)}%)
               </div>
-              <div className="mt-0.5 text-sm font-bold">+{formatMoney(calc.totalProfit, currencySymbol)}</div>
+              <div className="mt-0.5 break-words text-sm font-bold tabular-nums">
+                +{formatMoney(calc.totalProfit, currencySymbol)}
+              </div>
             </div>
           </div>
         </div>
 
         {/* Breakdown */}
         <div className="p-5">
-          <div className="mb-3 flex items-center justify-between text-xs text-[#5D6F6A] dark:text-[#93A3AE]">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-1 text-xs text-[#5D6F6A] dark:text-[#93A3AE]">
             <span className="font-semibold uppercase tracking-wider">{str.resultGroup}</span>
-            <span>
+            <span className="tabular-nums">
               {formatCompactNumber(calc.totalWeightGrams)} {str.gramsShort} ·{" "}
               {formatDuration(wallClockHours, str.hoursShort, str.minutesShort)}
               {parallelPrinters > 1 ? ` (×${parallelPrinters})` : ""}
@@ -136,12 +142,12 @@ export const SummarySidebar = ({
             {segments.map((seg) => {
               if (seg.value <= 0 && seg.label !== str.materialCostLabel && seg.label !== str.electricity) return null
               return (
-                <div key={seg.label} className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-[#5D6F6A] dark:text-[#93A3AE]">
-                    <span className={`h-2.5 w-2.5 rounded-full ${seg.color}`} />
-                    <span>{seg.label}</span>
+                <div key={seg.label} className="flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-2 text-[#5D6F6A] dark:text-[#93A3AE]">
+                    <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${seg.color}`} />
+                    <span className="truncate">{seg.label}</span>
                   </div>
-                  <span className="font-semibold text-[#101B18] dark:text-[#F2F6F5]">
+                  <span className="shrink-0 font-semibold tabular-nums text-[#101B18] dark:text-[#F2F6F5]">
                     {formatMoney(seg.value, currencySymbol)}
                   </span>
                 </div>
@@ -277,15 +283,15 @@ export const SummarySidebar = ({
                   )}
 
                   <div className="mt-3 grid grid-cols-2 gap-2">
-                    <div className="rounded-xl bg-[#F3F6F5] px-3 py-2 dark:bg-[#212A32]">
-                      <div className="text-[10px] text-[#5D6F6A] dark:text-[#93A3AE]">{str.totalWeightLabel}</div>
-                      <div className="text-sm font-extrabold text-[#101B18] dark:text-[#F2F6F5]">
+                    <div className="min-w-0 rounded-xl bg-[#F3F6F5] px-3 py-2 dark:bg-[#212A32]">
+                      <div className="truncate text-[10px] text-[#5D6F6A] dark:text-[#93A3AE]">{str.totalWeightLabel}</div>
+                      <div className="truncate text-sm font-extrabold tabular-nums text-[#101B18] dark:text-[#F2F6F5]">
                         {formatCompactNumber(calc.totalWeightGrams)} {str.gramsShort}
                       </div>
                     </div>
-                    <div className="rounded-xl bg-[#F3F6F5] px-3 py-2 dark:bg-[#212A32]">
-                      <div className="text-[10px] text-[#5D6F6A] dark:text-[#93A3AE]">{str.printTime}</div>
-                      <div className="text-sm font-extrabold text-[#101B18] dark:text-[#F2F6F5]">
+                    <div className="min-w-0 rounded-xl bg-[#F3F6F5] px-3 py-2 dark:bg-[#212A32]">
+                      <div className="truncate text-[10px] text-[#5D6F6A] dark:text-[#93A3AE]">{str.printTime}</div>
+                      <div className="truncate text-sm font-extrabold tabular-nums text-[#101B18] dark:text-[#F2F6F5]">
                         {formatDuration(wallClockHours, str.hoursShort, str.minutesShort)}
                       </div>
                     </div>
@@ -307,17 +313,17 @@ export const SummarySidebar = ({
                     </div>
                   )}
 
-                  <div className="mt-3 flex items-end justify-between rounded-xl bg-gradient-to-r from-[#0E8A63] to-[#065F46] px-3.5 py-3 text-white dark:from-[#10B981] dark:to-[#047857]">
-                    <div>
+                  <div className="mt-3 flex flex-wrap items-end justify-between gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#0E8A63] to-[#065F46] px-3.5 py-3 text-white dark:from-[#10B981] dark:to-[#047857]">
+                    <div className="min-w-0">
                       <div className="text-[10px] font-bold uppercase tracking-wider text-white/80">
                         {str.receiptToPay}
                       </div>
-                      <div className="text-xl font-extrabold leading-tight">
+                      <div className="break-words text-xl font-extrabold leading-tight tabular-nums">
                         {formatMoney(calc.totalSellPrice, currencySymbol)}
                       </div>
                     </div>
                     {quantity > 1 && (
-                      <div className="text-[11px] font-semibold text-white/90">
+                      <div className="break-words text-[11px] font-semibold tabular-nums text-white/90">
                         {formatMoney(calc.unitSellPrice, currencySymbol)} {str.perUnitLabel}
                       </div>
                     )}
