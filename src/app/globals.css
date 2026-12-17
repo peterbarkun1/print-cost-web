@@ -13,3 +13,17 @@
     @apply overflow-x-hidden bg-[#F3F6F5] text-[#101B18] antialiased transition-colors duration-200 dark:bg-[#0D1114] dark:text-[#F2F6F5];
   }
 }
+
+@keyframes toastProgress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.animate-toast-progress {
+  transform-origin: left center;
+  animation: toastProgress 5s linear forwards;
+}

@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { ArrowUpRight, CheckCircle2, MinusCircle, Trash2 } from "lucide-react"
 import type { HistoryItem, OrderStatus } from "@/types/calculator"
 import type { AppStrings } from "@/lib/i18n"
@@ -14,7 +15,7 @@ interface HistoryViewProps {
   onStatusChange: (id: string, status: OrderStatus) => void
   onDeductSpool: (item: HistoryItem) => void
   onLoad: (item: HistoryItem) => void
-  onDelete: (id: string) => void
+  onDelete: (item: HistoryItem) => void
 }
 
 const STATUS_LIST: OrderStatus[] = ["quote", "printing", "ready", "paid"]
@@ -35,9 +36,22 @@ export const HistoryView = ({
   onLoad,
   onDelete
 }: HistoryViewProps) => {
+  const [deletingIds, setDeletingIds] = useState<Set<string>>(() => new Set())
   const paidOrders = history.filter((item) => item.status === "paid")
   const paidRevenue = paidOrders.reduce((acc, item) => acc + item.sellPrice, 0)
   const paidProfit = paidOrders.reduce((acc, item) => acc + item.profit, 0)
+
+  const handleDeleteOrder = (item: HistoryItem) => {
+    setDeletingIds((prev) => new Set(prev).add(item.id))
+    window.setTimeout(() => {
+      onDelete(item)
+      setDeletingIds((prev) => {
+        const next = new Set(prev)
+        next.delete(item.id)
+        return next
+      })
+    }, 220)
+  }
 
   const statusOptions: SelectOption[] = STATUS_LIST.map((st) => ({
     value: st,
@@ -74,10 +88,13 @@ export const HistoryView = ({
         <div className="space-y-3">
           {history.map((item) => {
             const hasLinkedSpools = item.cart.some((m) => Boolean(m.filamentId))
+            const isDeleting = deletingIds.has(item.id)
             return (
               <div
                 key={item.id}
-                className="flex flex-col justify-between gap-4 rounded-2xl border border-[#DFE8E5] bg-white p-4 sm:flex-row sm:items-center dark:border-[#242E36] dark:bg-[#151B20]"
+                className={`flex flex-col justify-between gap-4 rounded-2xl border border-[#DFE8E5] bg-white p-4 transition-all duration-200 ease-in sm:flex-row sm:items-center dark:border-[#242E36] dark:bg-[#151B20] ${
+                  isDeleting ? "pointer-events-none scale-95 opacity-0 -translate-x-3" : "scale-100 opacity-100"
+                }`}
               >
                 <div className="flex items-start gap-3">
                   {item.previewDataUrl && (
@@ -150,7 +167,7 @@ export const HistoryView = ({
 
                   <button
                     type="button"
-                    onClick={() => onDelete(item.id)}
+                    onClick={() => handleDeleteOrder(item)}
                     aria-label="Delete"
                     className="rounded-xl p-1.5 text-[#5D6F6A] hover:bg-red-500/10 hover:text-[#DC2626] dark:text-[#93A3AE] dark:hover:text-[#F87171]"
                   >

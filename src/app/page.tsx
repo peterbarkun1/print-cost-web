@@ -53,6 +53,8 @@ import { MaterialSwatchIcon } from "@/components/MaterialSwatchIcon"
 import { CustomSelect } from "@/components/CustomSelect"
 import type { SelectOption } from "@/components/CustomSelect"
 import { SeoFaqSection } from "@/components/SeoFaqSection"
+import { UndoToast } from "@/components/UndoToast"
+import type { ToastPayload } from "@/components/UndoToast"
 import { trackEvent } from "@/lib/analytics"
 import { FilamentsView } from "@/components/FilamentsView"
 import { PrintersView } from "@/components/PrintersView"
@@ -71,7 +73,7 @@ const HomePage = () => {
   const [activeTab, setActiveTab] = useState<ActiveTab>("calculator")
   const [showSettings, setShowSettings] = useState(false)
   const [showAuth, setShowAuth] = useState(false)
-  const [toast, setToast] = useState<string | null>(null)
+  const [toast, setToast] = useState<ToastPayload | null>(null)
 
   const [settings, setSettings, isSettingsHydrated] = useLocalStorage<WorkshopSettings>("pcc_settings_v1", DEFAULT_SETTINGS)
   const [filaments, setFilaments, isFilamentsHydrated] = useLocalStorage<Filament[]>("pcc_filaments_v1", createStarterFilaments())
@@ -138,11 +140,66 @@ const HomePage = () => {
   }, [settings.isDarkTheme, settings.language])
 
   const triggerToast = useCallback((msg: string) => {
-    setToast(msg)
-    window.setTimeout(() => {
-      setToast((prev) => (prev === msg ? null : prev))
-    }, 2600)
+    setToast({ id: Date.now(), message: msg, durationMs: 2600 })
   }, [])
+
+  const triggerUndoToast = useCallback(
+    (itemName: string, onUndo: () => void) => {
+      setToast({
+        id: Date.now(),
+        message: `${str.deletedToastPrefix}: ${itemName}`,
+        undoLabel: str.undoBtn,
+        onUndo,
+        durationMs: 5000
+      })
+    },
+    [str.deletedToastPrefix, str.undoBtn]
+  )
+
+  const handleDismissToast = useCallback((id: number) => {
+    setToast((prev) => (prev?.id === id ? null : prev))
+  }, [])
+
+  const handleDeleteFilament = (item: Filament) => {
+    const idx = filaments.findIndex((f) => f.id === item.id)
+    setFilaments((prev) => prev.filter((f) => f.id !== item.id))
+    if (selectedFilamentId === item.id) setSelectedFilamentId("custom")
+    triggerUndoToast(item.name, () => {
+      setFilaments((prev) => {
+        if (prev.some((f) => f.id === item.id)) return prev
+        const next = [...prev]
+        next.splice(Math.max(0, Math.min(idx, next.length)), 0, item)
+        return next
+      })
+    })
+  }
+
+  const handleDeletePrinter = (item: Printer) => {
+    const idx = printers.findIndex((p) => p.id === item.id)
+    setPrinters((prev) => prev.filter((p) => p.id !== item.id))
+    if (selectedPrinterId === item.id) setSelectedPrinterId("custom")
+    triggerUndoToast(item.name, () => {
+      setPrinters((prev) => {
+        if (prev.some((p) => p.id === item.id)) return prev
+        const next = [...prev]
+        next.splice(Math.max(0, Math.min(idx, next.length)), 0, item)
+        return next
+      })
+    })
+  }
+
+  const handleDeleteOrder = (item: HistoryItem) => {
+    const idx = history.findIndex((h) => h.id === item.id)
+    setHistory((prev) => prev.filter((h) => h.id !== item.id))
+    triggerUndoToast(item.name, () => {
+      setHistory((prev) => {
+        if (prev.some((h) => h.id === item.id)) return prev
+        const next = [...prev]
+        next.splice(Math.max(0, Math.min(idx, next.length)), 0, item)
+        return next
+      })
+    })
+  }
 
   const isLocalHydrated =
     isSettingsHydrated && isFilamentsHydrated && isPrintersHydrated && isHistoryHydrated
@@ -1244,6 +1301,7 @@ const HomePage = () => {
             currencySymbol={settings.currencySymbol}
             filaments={filaments}
             onChange={setFilaments}
+            onDeleteItem={handleDeleteFilament}
           />
         )}
 
@@ -1253,6 +1311,7 @@ const HomePage = () => {
             currencySymbol={settings.currencySymbol}
             printers={printers}
             onChange={setPrinters}
+            onDeleteItem={handleDeletePrinter}
           />
         )}
 
@@ -1264,7 +1323,7 @@ const HomePage = () => {
             onStatusChange={handleOrderStatusChange}
             onDeductSpool={handleDeductSpool}
             onLoad={handleLoadHistoryItem}
-            onDelete={(id) => setHistory((prev) => prev.filter((item) => item.id !== id))}
+            onDelete={handleDeleteOrder}
           />
         )}
       </main>
@@ -1396,14 +1455,7 @@ const HomePage = () => {
         />
       )}
 
-      {toast && (
-        <div
-          role="status"
-          className="fixed bottom-20 right-4 z-50 rounded-xl bg-[#101B18] px-4 py-2.5 text-sm font-semibold text-white shadow-lg md:bottom-5 md:right-5 dark:bg-[#22C58B] dark:text-[#0D1114]"
-        >
-          {toast}
-        </div>
-      )}
+      <UndoToast toast={toast} onDismiss={handleDismissToast} />
     </div>
   )
 }

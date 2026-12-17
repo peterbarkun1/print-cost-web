@@ -21,15 +21,17 @@ interface FilamentsViewProps {
   currencySymbol: string
   filaments: Filament[]
   onChange: (next: Filament[]) => void
+  onDeleteItem: (item: Filament) => void
 }
 
 const CUSTOM_TYPE_VALUE = "__custom_type__"
 const ADD_BRAND_VALUE = "__add_brand__"
 
-export const FilamentsView = ({ str, currencySymbol, filaments, onChange }: FilamentsViewProps) => {
+export const FilamentsView = ({ str, currencySymbol, filaments, onChange, onDeleteItem }: FilamentsViewProps) => {
   const [filter, setFilter] = useState<"ALL" | PrintType>("ALL")
   const [editingId, setEditingId] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
+  const [deletingIds, setDeletingIds] = useState<Set<string>>(() => new Set())
 
   const [customBrands, setCustomBrands] = useLocalStorage<string[]>("pcc_custom_brands_v1", [])
 
@@ -188,8 +190,16 @@ export const FilamentsView = ({ str, currencySymbol, filaments, onChange }: Fila
     setShowForm(false)
   }
 
-  const handleDelete = (id: string) => {
-    onChange(filaments.filter((f) => f.id !== id))
+  const handleDelete = (item: Filament) => {
+    setDeletingIds((prev) => new Set(prev).add(item.id))
+    window.setTimeout(() => {
+      onDeleteItem(item)
+      setDeletingIds((prev) => {
+        const next = new Set(prev)
+        next.delete(item.id)
+        return next
+      })
+    }, 220)
   }
 
   return (
@@ -413,11 +423,14 @@ export const FilamentsView = ({ str, currencySymbol, filaments, onChange }: Fila
             const rem = Math.max(0, item.remainingGrams ?? spoolTotal)
             const pct = Math.min(100, Math.round((rem / spoolTotal) * 100))
             const isLow = rem <= 150
+            const isDeleting = deletingIds.has(item.id)
 
             return (
               <div
                 key={item.id}
-                className="flex flex-col justify-between rounded-2xl border border-[#DFE8E5] bg-white p-4 dark:border-[#242E36] dark:bg-[#151B20]"
+                className={`flex flex-col justify-between rounded-2xl border border-[#DFE8E5] bg-white p-4 transition-all duration-200 ease-in dark:border-[#242E36] dark:bg-[#151B20] ${
+                  isDeleting ? "pointer-events-none scale-95 opacity-0 -translate-y-1" : "scale-100 opacity-100"
+                }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3">
@@ -444,7 +457,7 @@ export const FilamentsView = ({ str, currencySymbol, filaments, onChange }: Fila
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDelete(item.id)}
+                      onClick={() => handleDelete(item)}
                       aria-label="Delete"
                       className="rounded-lg p-1.5 text-[#5D6F6A] hover:bg-red-500/10 hover:text-[#DC2626] dark:text-[#93A3AE] dark:hover:text-[#F87171]"
                     >

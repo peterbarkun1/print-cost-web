@@ -12,11 +12,13 @@ interface PrintersViewProps {
   currencySymbol: string
   printers: Printer[]
   onChange: (next: Printer[]) => void
+  onDeleteItem: (item: Printer) => void
 }
 
-export const PrintersView = ({ str, currencySymbol, printers, onChange }: PrintersViewProps) => {
+export const PrintersView = ({ str, currencySymbol, printers, onChange, onDeleteItem }: PrintersViewProps) => {
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [deletingIds, setDeletingIds] = useState<Set<string>>(() => new Set())
 
   const [name, setName] = useState("")
   const [power, setPower] = useState("150")
@@ -71,8 +73,16 @@ export const PrintersView = ({ str, currencySymbol, printers, onChange }: Printe
     setShowForm(false)
   }
 
-  const handleDelete = (id: string) => {
-    onChange(printers.filter((p) => p.id !== id))
+  const handleDelete = (item: Printer) => {
+    setDeletingIds((prev) => new Set(prev).add(item.id))
+    window.setTimeout(() => {
+      onDeleteItem(item)
+      setDeletingIds((prev) => {
+        const next = new Set(prev)
+        next.delete(item.id)
+        return next
+      })
+    }, 220)
   }
 
   return (
@@ -210,10 +220,13 @@ export const PrintersView = ({ str, currencySymbol, printers, onChange }: Printe
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {printers.map((item) => {
             const depPerHour = item.lifespan > 0 ? item.cost / item.lifespan : 0
+            const isDeleting = deletingIds.has(item.id)
             return (
               <div
                 key={item.id}
-                className="rounded-2xl border border-[#DFE8E5] bg-white p-4 dark:border-[#242E36] dark:bg-[#151B20]"
+                className={`rounded-2xl border border-[#DFE8E5] bg-white p-4 transition-all duration-200 ease-in dark:border-[#242E36] dark:bg-[#151B20] ${
+                  isDeleting ? "pointer-events-none scale-95 opacity-0 -translate-y-1" : "scale-100 opacity-100"
+                }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -247,7 +260,7 @@ export const PrintersView = ({ str, currencySymbol, printers, onChange }: Printe
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDelete(item.id)}
+                      onClick={() => handleDelete(item)}
                       aria-label="Delete"
                       className="rounded-lg p-1.5 text-[#5D6F6A] hover:bg-red-500/10 hover:text-[#DC2626] dark:text-[#93A3AE] dark:hover:text-[#F87171]"
                     >

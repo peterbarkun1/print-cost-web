@@ -75,6 +75,8 @@ export interface AppStrings {
   resetBtn: string
   copiedToast: string
   savedToast: string
+  deletedToastPrefix: string
+  undoBtn: string
   shortReceiptBtn: string
   fullReceiptBtn: string
   shareCardPngBtn: string
@@ -240,6 +242,8 @@ const ruStrings: AppStrings = {
   resetBtn: "Сброс",
   copiedToast: "Скопировано в буфер обмена",
   savedToast: "Заказ сохранён в историю",
+  deletedToastPrefix: "Удалено",
+  undoBtn: "Отменить",
   shortReceiptBtn: "Текст клиенту",
   fullReceiptBtn: "Полный отчёт",
   shareCardPngBtn: "Карточка PNG",
@@ -401,6 +405,8 @@ const enStrings: AppStrings = {
   resetBtn: "Reset",
   copiedToast: "Copied to clipboard",
   savedToast: "Order saved to history",
+  deletedToastPrefix: "Deleted",
+  undoBtn: "Undo",
   shortReceiptBtn: "Client Text",
   fullReceiptBtn: "Full Report",
   shareCardPngBtn: "Quote PNG",
@@ -562,6 +568,8 @@ const beStrings: AppStrings = {
   resetBtn: "Скід",
   copiedToast: "Скапіявана ў буфер абмену",
   savedToast: "Замова захавана ў гісторыю",
+  deletedToastPrefix: "Выдалена",
+  undoBtn: "Адмяніць",
   shortReceiptBtn: "Тэкст кліенту",
   fullReceiptBtn: "Поўная справаздача",
   shareCardPngBtn: "Картка PNG",
@@ -723,6 +731,8 @@ const plStrings: AppStrings = {
   resetBtn: "Reset",
   copiedToast: "Skopiowano do schowka",
   savedToast: "Zlecenie zapisane w historii",
+  deletedToastPrefix: "Usunięto",
+  undoBtn: "Cofnij",
   shortReceiptBtn: "Tekst klientowi",
   fullReceiptBtn: "Pełny raport",
   shareCardPngBtn: "Karta PNG",
@@ -884,6 +894,8 @@ const deStrings: AppStrings = {
   resetBtn: "Zurücksetzen",
   copiedToast: "In Zwischenablage kopiert",
   savedToast: "Auftrag gespeichert",
+  deletedToastPrefix: "Gelöscht",
+  undoBtn: "Rückgängig",
   shortReceiptBtn: "Kundentext",
   fullReceiptBtn: "Vollbericht",
   shareCardPngBtn: "Karte PNG",
@@ -1045,6 +1057,8 @@ const esStrings: AppStrings = {
   resetBtn: "Reiniciar",
   copiedToast: "Copiado al portapapeles",
   savedToast: "Pedido guardado en historial",
+  deletedToastPrefix: "Eliminado",
+  undoBtn: "Deshacer",
   shortReceiptBtn: "Texto cliente",
   fullReceiptBtn: "Informe completo",
   shareCardPngBtn: "Tarjeta PNG",
