@@ -78,6 +78,7 @@ export const CURRENCY_OPTIONS: { symbol: string; label: string }[] = [
   { symbol: "$", label: "USD ($)" },
   { symbol: "€", label: "EUR (€)" },
   { symbol: "zł", label: "PLN (zł)" },
+  { symbol: "¥", label: "CNY (¥)" },
   { symbol: "₸", label: "KZT (₸)" },
   { symbol: "₴", label: "UAH (₴)" }
 ]

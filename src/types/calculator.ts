@@ -1,6 +1,6 @@
 export type PrintType = "FDM" | "SLA"
 
-export type LanguageCode = "ru" | "be" | "en" | "pl" | "de" | "es"
+export type LanguageCode = "ru" | "be" | "en" | "pl" | "de" | "es" | "zh"
 
 export type OrderStatus = "quote" | "printing" | "ready" | "paid"
 

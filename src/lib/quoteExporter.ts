@@ -211,7 +211,9 @@ const renderQuoteCanvas = async (params: QuoteExportParams): Promise<HTMLCanvasE
   ctx.font = "800 46px system-ui, -apple-system, sans-serif"
   ctx.fillText(clippedTitle, titleOffsetX, cardMargin + 178)
 
-  const dateStr = new Date().toLocaleDateString(settings.language === "en" ? "en-US" : "ru-RU", {
+  const dateLocale =
+    settings.language === "zh" ? "zh-CN" : settings.language === "en" ? "en-US" : "ru-RU"
+  const dateStr = new Date().toLocaleDateString(dateLocale, {
     day: "2-digit",
     month: "short",
     year: "numeric"
@@ -396,7 +398,9 @@ export const exportQuotePdf = (params: QuoteExportParams): void => {
   const printWindow = window.open("", "_blank", "width=900,height=1100")
   if (!printWindow) return
 
-  const dateStr = new Date().toLocaleDateString(settings.language === "en" ? "en-US" : "ru-RU", {
+  const dateLocale =
+    settings.language === "zh" ? "zh-CN" : settings.language === "en" ? "en-US" : "ru-RU"
+  const dateStr = new Date().toLocaleDateString(dateLocale, {
     day: "2-digit",
     month: "long",
     year: "numeric"
