@@ -964,7 +964,11 @@ const HomePage = () => {
               <SlicerDropzone
                 str={str}
                 parsedFile={parsedFile}
+                modelColor={activeFilament?.color ?? "#22C58B"}
                 onParsed={handleParsedFile}
+                onPreviewSnapshot={(dataUrl) =>
+                  setParsedFile((prev) => (prev ? { ...prev, previewDataUrl: dataUrl } : prev))
+                }
                 onClear={() => setParsedFile(null)}
               />
 

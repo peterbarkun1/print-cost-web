@@ -234,6 +234,84 @@ const signedTriangleVolume = (
   return (1 / 6) * (-v321 + v231 + v312 - v132 - v213 + v123)
 }
 
+const MAX_PREVIEW_TRIANGLES = 350_000
+
+const buildNormalizedMesh = (
+  rawPositions: number[],
+  minX: number,
+  maxX: number,
+  minY: number,
+  maxY: number,
+  minZ: number,
+  maxZ: number
+) => {
+  const count = rawPositions.length
+  const positions = new Float32Array(count)
+  const normals = new Float32Array(count)
+
+  const cx = (minX + maxX) * 0.5
+  const cy = (minY + maxY) * 0.5
+  const cz = (minZ + maxZ) * 0.5
+  const maxSpan = Math.max(maxX - minX, maxY - minY, maxZ - minZ, 0.0001)
+  const scale = 1.65 / maxSpan
+
+  for (let i = 0; i < count; i += 9) {
+    // Convert STL Z-up to WebGL Y-up: (x, z, -y)
+    const x1 = (rawPositions[i] - cx) * scale
+    const y1 = (rawPositions[i + 2] - cz) * scale
+    const z1 = -(rawPositions[i + 1] - cy) * scale
+
+    const x2 = (rawPositions[i + 3] - cx) * scale
+    const y2 = (rawPositions[i + 5] - cz) * scale
+    const z2 = -(rawPositions[i + 4] - cy) * scale
+
+    const x3 = (rawPositions[i + 6] - cx) * scale
+    const y3 = (rawPositions[i + 8] - cz) * scale
+    const z3 = -(rawPositions[i + 7] - cy) * scale
+
+    positions[i] = x1
+    positions[i + 1] = y1
+    positions[i + 2] = z1
+    positions[i + 3] = x2
+    positions[i + 4] = y2
+    positions[i + 5] = z2
+    positions[i + 6] = x3
+    positions[i + 7] = y3
+    positions[i + 8] = z3
+
+    const ux = x2 - x1
+    const uy = y2 - y1
+    const uz = z2 - z1
+    const vx = x3 - x1
+    const vy = y3 - y1
+    const vz = z3 - z1
+
+    let nx = uy * vz - uz * vy
+    let ny = uz * vx - ux * vz
+    let nz = ux * vy - uy * vx
+    const len = Math.hypot(nx, ny, nz) || 1
+    nx /= len
+    ny /= len
+    nz /= len
+
+    normals[i] = nx
+    normals[i + 1] = ny
+    normals[i + 2] = nz
+    normals[i + 3] = nx
+    normals[i + 4] = ny
+    normals[i + 5] = nz
+    normals[i + 6] = nx
+    normals[i + 7] = ny
+    normals[i + 8] = nz
+  }
+
+  return {
+    positions,
+    normals,
+    triangleCount: Math.floor(count / 9)
+  }
+}
+
 export const parseStlBuffer = (buffer: ArrayBuffer, fileName: string, infillPercent = 20): SlicerParseResult => {
   const view = new DataView(buffer)
   let totalVolumeMm3 = 0
@@ -244,6 +322,7 @@ export const parseStlBuffer = (buffer: ArrayBuffer, fileName: string, infillPerc
   let maxY = -Infinity
   let maxZ = -Infinity
   let triangleCount = 0
+  const rawPositions: number[] = []
 
   const isBinary =
     buffer.byteLength >= 84 &&
@@ -251,6 +330,7 @@ export const parseStlBuffer = (buffer: ArrayBuffer, fileName: string, infillPerc
 
   if (isBinary) {
     triangleCount = view.getUint32(80, true)
+    const stride = Math.max(1, Math.ceil(triangleCount / MAX_PREVIEW_TRIANGLES))
     let offset = 84
     for (let i = 0; i < triangleCount; i++) {
       // Skip 12-byte normal vector
@@ -273,6 +353,10 @@ export const parseStlBuffer = (buffer: ArrayBuffer, fileName: string, infillPerc
       maxY = Math.max(maxY, y1, y2, y3)
       minZ = Math.min(minZ, z1, z2, z3)
       maxZ = Math.max(maxZ, z1, z2, z3)
+
+      if (i % stride === 0) {
+        rawPositions.push(x1, y1, z1, x2, y2, z2, x3, y3, z3)
+      }
     }
   } else {
     const text = new TextDecoder().decode(buffer)
@@ -294,6 +378,9 @@ export const parseStlBuffer = (buffer: ArrayBuffer, fileName: string, infillPerc
         maxY = Math.max(maxY, y1, y2, y3)
         minZ = Math.min(minZ, z1, z2, z3)
         maxZ = Math.max(maxZ, z1, z2, z3)
+        if (triangleCount < MAX_PREVIEW_TRIANGLES) {
+          rawPositions.push(x1, y1, z1, x2, y2, z2, x3, y3, z3)
+        }
         triangleCount += 1
         coords.length = 0
       }
@@ -306,11 +393,13 @@ export const parseStlBuffer = (buffer: ArrayBuffer, fileName: string, infillPerc
   }
 
   const est = estimateFromStlVolume(volumeCm3, infillPercent)
+  const stlMesh = buildNormalizedMesh(rawPositions, minX, maxX, minY, maxY, minZ, maxZ)
 
   return {
     fileName,
     format: "stl",
     slicerName: "STL Mesh",
+    stlMesh,
     volumeCm3,
     dimensionsMm: {
       x: Number((maxX - minX).toFixed(1)),

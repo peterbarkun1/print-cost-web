@@ -7,17 +7,27 @@ import type { SlicerParseResult } from "@/types/calculator"
 import type { AppStrings } from "@/lib/i18n"
 import { estimateFromStlVolume, parseSlicerFile } from "@/lib/slicerParser"
 import { MAX_SLICER_FILE_BYTES } from "@/lib/security"
+import { StlViewer } from "@/components/StlViewer"
 
 interface SlicerDropzoneProps {
   str: AppStrings
   parsedFile: SlicerParseResult | null
+  modelColor?: string
   onParsed: (result: SlicerParseResult) => void
+  onPreviewSnapshot?: (dataUrl: string) => void
   onClear: () => void
 }
 
 const STL_INFILL_OPTIONS = [15, 20, 40, 100]
 
-export const SlicerDropzone = ({ str, parsedFile, onParsed, onClear }: SlicerDropzoneProps) => {
+export const SlicerDropzone = ({
+  str,
+  parsedFile,
+  modelColor,
+  onParsed,
+  onPreviewSnapshot,
+  onClear
+}: SlicerDropzoneProps) => {
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [isParsing, setIsParsing] = useState(false)
@@ -218,6 +228,14 @@ export const SlicerDropzone = ({ str, parsedFile, onParsed, onClear }: SlicerDro
               {str.dropzoneClear}
             </button>
           </div>
+
+          {parsedFile.format === "stl" && parsedFile.stlMesh && (
+            <StlViewer
+              mesh={parsedFile.stlMesh}
+              colorHex={modelColor}
+              onSnapshot={onPreviewSnapshot}
+            />
+          )}
 
           {parsedFile.format === "stl" && parsedFile.volumeCm3 !== undefined && (
             <div className="flex flex-wrap items-center gap-2 border-t border-[#C8D6D1]/60 pt-2.5 dark:border-[#323E48]">

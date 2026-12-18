@@ -125,6 +125,12 @@ export interface HistoryItem {
   spoolDeducted?: boolean
 }
 
+export interface StlMeshData {
+  positions: Float32Array
+  normals: Float32Array
+  triangleCount: number
+}
+
 export interface SlicerParseResult {
   fileName: string
   format: "gcode" | "3mf" | "stl"
@@ -135,6 +141,7 @@ export interface SlicerParseResult {
   minutes?: number
   materialType?: string
   previewDataUrl?: string
+  stlMesh?: StlMeshData
   volumeCm3?: number
   dimensionsMm?: { x: number; y: number; z: number }
   isEstimated?: boolean
