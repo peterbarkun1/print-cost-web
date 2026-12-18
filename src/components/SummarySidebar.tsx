@@ -1,7 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
+  Check,
   ChevronDown,
   Copy,
   Download,
@@ -14,6 +15,7 @@ import type { CalculationResult, MaterialEntry, PrintType, WorkshopSettings } fr
 import type { AppStrings } from "@/lib/i18n"
 import { formatCompactNumber, formatDuration, formatMoney } from "@/lib/calculations"
 import { MaterialSwatchIcon } from "@/components/MaterialSwatchIcon"
+import { RollingMoney } from "@/components/RollingMoney"
 
 interface SummarySidebarProps {
   str: AppStrings
@@ -59,8 +61,26 @@ export const SummarySidebar = ({
   onExportPdf
 }: SummarySidebarProps) => {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
+  const [hoveredSegment, setHoveredSegment] = useState<string | null>(null)
+  const [copiedKey, setCopiedKey] = useState<"short" | "full" | "png" | null>(null)
+  const copyTimerRef = useRef<number | null>(null)
   const currencySymbol = settings.currencySymbol
   const wallClockHours = (calc.totalHours * quantity) / Math.max(1, parallelPrinters)
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current)
+    }
+  }, [])
+
+  const handleCopyAction = (key: "short" | "full" | "png", action: () => void) => {
+    action()
+    setCopiedKey(key)
+    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current)
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedKey((prev) => (prev === key ? null : prev))
+    }, 1600)
+  }
 
   const totalForBar = Math.max(calc.totalCost, 0.01)
   const segments = [
@@ -92,7 +112,7 @@ export const SummarySidebar = ({
             </span>
           </div>
           <div className="mt-2 break-words text-2xl font-extrabold tracking-tight tabular-nums sm:text-3xl">
-            {formatMoney(calc.totalSellPrice, currencySymbol)}
+            <RollingMoney value={calc.totalSellPrice} currencySymbol={currencySymbol} />
           </div>
           {quantity > 1 && (
             <div className="mt-1 break-words text-xs tabular-nums text-white/85">
@@ -104,7 +124,7 @@ export const SummarySidebar = ({
             <div className="min-w-0">
               <div className="truncate text-white/75">{str.costPrice}</div>
               <div className="mt-0.5 break-words text-sm font-bold tabular-nums">
-                {formatMoney(calc.totalCost, currencySymbol)}
+                <RollingMoney value={calc.totalCost} currencySymbol={currencySymbol} />
               </div>
             </div>
             <div className="min-w-0">
@@ -112,7 +132,7 @@ export const SummarySidebar = ({
                 {str.profit} (+{formatCompactNumber(markupPercent)}%)
               </div>
               <div className="mt-0.5 break-words text-sm font-bold tabular-nums">
-                +{formatMoney(calc.totalProfit, currencySymbol)}
+                <RollingMoney value={calc.totalProfit} currencySymbol={currencySymbol} prefix="+" />
               </div>
             </div>
           </div>
@@ -129,26 +149,57 @@ export const SummarySidebar = ({
             </span>
           </div>
 
-          {/* Stacked visual bar */}
-          <div className="mb-4 flex h-2.5 w-full overflow-hidden rounded-full bg-[#ECF2F0] dark:bg-[#212A32]">
+          {/* Stacked visual bar (interactive hover) */}
+          <div className="mb-4 flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full bg-[#ECF2F0] dark:bg-[#212A32]">
             {segments.map((seg) => {
               if (seg.value <= 0) return null
               const pct = Math.max(2, (seg.value / totalForBar) * 100)
-              return <div key={seg.label} style={{ width: `${pct}%` }} className={seg.color} title={seg.label} />
+              const isHighlighted = hoveredSegment === seg.label
+              const isDimmed = hoveredSegment !== null && !isHighlighted
+              return (
+                <div
+                  key={seg.label}
+                  onMouseEnter={() => setHoveredSegment(seg.label)}
+                  onMouseLeave={() => setHoveredSegment(null)}
+                  style={{ width: `${pct}%` }}
+                  className={`${seg.color} cursor-pointer transition-all duration-200 ${
+                    isDimmed ? "opacity-30" : "opacity-100"
+                  } ${isHighlighted ? "brightness-110" : ""}`}
+                  title={`${seg.label}: ${Math.round((seg.value / totalForBar) * 100)}%`}
+                />
+              )
             })}
           </div>
 
-          <div className="space-y-2 text-sm">
+          <div className="space-y-1 text-sm">
             {segments.map((seg) => {
               if (seg.value <= 0 && seg.label !== str.materialCostLabel && seg.label !== str.electricity) return null
+              const sharePct = calc.totalCost > 0 ? Math.round((seg.value / calc.totalCost) * 100) : 0
+              const isHighlighted = hoveredSegment === seg.label
               return (
-                <div key={seg.label} className="flex items-center justify-between gap-3">
+                <div
+                  key={seg.label}
+                  onMouseEnter={() => setHoveredSegment(seg.label)}
+                  onMouseLeave={() => setHoveredSegment(null)}
+                  className={`-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-1 transition-colors duration-150 ${
+                    isHighlighted ? "bg-[#F3F6F5] dark:bg-[#1C242B]" : ""
+                  }`}
+                >
                   <div className="flex min-w-0 items-center gap-2 text-[#5D6F6A] dark:text-[#93A3AE]">
-                    <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${seg.color}`} />
+                    <span
+                      className={`h-2.5 w-2.5 shrink-0 rounded-full transition-transform duration-150 ${seg.color} ${
+                        isHighlighted ? "scale-125" : ""
+                      }`}
+                    />
                     <span className="truncate">{seg.label}</span>
                   </div>
-                  <span className="shrink-0 font-semibold tabular-nums text-[#101B18] dark:text-[#F2F6F5]">
-                    {formatMoney(seg.value, currencySymbol)}
+                  <span className="flex shrink-0 items-center gap-1.5 font-semibold tabular-nums text-[#101B18] dark:text-[#F2F6F5]">
+                    {isHighlighted && sharePct > 0 && (
+                      <span className="rounded bg-[#D9F3E8] px-1.5 py-0.5 text-[10px] font-bold text-[#0E8A63] dark:bg-[#103327] dark:text-[#22C58B]">
+                        {sharePct}%
+                      </span>
+                    )}
+                    <span>{formatMoney(seg.value, currencySymbol)}</span>
                   </span>
                 </div>
               )
@@ -181,18 +232,48 @@ export const SummarySidebar = ({
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={onCopyShort}
-                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#DFE8E5] bg-white px-3 text-xs font-semibold text-[#101B18] transition hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5] dark:hover:border-[#22C58B]"
+                onClick={() => handleCopyAction("short", onCopyShort)}
+                className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
+                  copiedKey === "short"
+                    ? "border-[#0E8A63] bg-[#D9F3E8]/50 text-[#0E8A63] dark:border-[#22C58B] dark:bg-[#103327] dark:text-[#22C58B]"
+                    : "border-[#DFE8E5] bg-white text-[#101B18] hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5] dark:hover:border-[#22C58B]"
+                }`}
               >
-                <Copy className="h-3.5 w-3.5 shrink-0 text-[#0E8A63] dark:text-[#22C58B]" />
+                <span className="relative h-3.5 w-3.5 shrink-0">
+                  <Copy
+                    className={`absolute inset-0 h-3.5 w-3.5 text-[#0E8A63] transition-all duration-200 dark:text-[#22C58B] ${
+                      copiedKey === "short" ? "scale-50 opacity-0" : "scale-100 opacity-100"
+                    }`}
+                  />
+                  <Check
+                    className={`absolute inset-0 h-3.5 w-3.5 text-[#0E8A63] transition-all duration-200 ease-[cubic-bezier(0.34,1.45,0.64,1)] dark:text-[#22C58B] ${
+                      copiedKey === "short" ? "scale-100 opacity-100" : "scale-50 opacity-0"
+                    }`}
+                  />
+                </span>
                 <span className="truncate">{str.shortReceiptBtn}</span>
               </button>
               <button
                 type="button"
-                onClick={onCopyFull}
-                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#DFE8E5] bg-white px-3 text-xs font-semibold text-[#101B18] transition hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5] dark:hover:border-[#22C58B]"
+                onClick={() => handleCopyAction("full", onCopyFull)}
+                className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
+                  copiedKey === "full"
+                    ? "border-[#0E8A63] bg-[#D9F3E8]/50 text-[#0E8A63] dark:border-[#22C58B] dark:bg-[#103327] dark:text-[#22C58B]"
+                    : "border-[#DFE8E5] bg-white text-[#101B18] hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5] dark:hover:border-[#22C58B]"
+                }`}
               >
-                <FileText className="h-3.5 w-3.5 shrink-0 text-[#0E8A63] dark:text-[#22C58B]" />
+                <span className="relative h-3.5 w-3.5 shrink-0">
+                  <FileText
+                    className={`absolute inset-0 h-3.5 w-3.5 text-[#0E8A63] transition-all duration-200 dark:text-[#22C58B] ${
+                      copiedKey === "full" ? "scale-50 opacity-0" : "scale-100 opacity-100"
+                    }`}
+                  />
+                  <Check
+                    className={`absolute inset-0 h-3.5 w-3.5 text-[#0E8A63] transition-all duration-200 ease-[cubic-bezier(0.34,1.45,0.64,1)] dark:text-[#22C58B] ${
+                      copiedKey === "full" ? "scale-100 opacity-100" : "scale-50 opacity-0"
+                    }`}
+                  />
+                </span>
                 <span className="truncate">{str.fullReceiptBtn}</span>
               </button>
             </div>
@@ -226,12 +307,27 @@ export const SummarySidebar = ({
               <div className="flex items-center gap-1">
                 <button
                   type="button"
-                  onClick={onCopyPng}
+                  onClick={() => handleCopyAction("png", onCopyPng)}
                   title={str.copiedToast}
                   aria-label="Copy quote card image"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFE8E5] bg-[#F3F6F5] text-[#0E8A63] transition hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#22C58B] dark:hover:border-[#22C58B]"
+                  className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition ${
+                    copiedKey === "png"
+                      ? "border-[#0E8A63] bg-[#D9F3E8] text-[#0E8A63] dark:border-[#22C58B] dark:bg-[#103327] dark:text-[#22C58B]"
+                      : "border-[#DFE8E5] bg-[#F3F6F5] text-[#0E8A63] hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#22C58B] dark:hover:border-[#22C58B]"
+                  }`}
                 >
-                  <Copy className="h-3.5 w-3.5" />
+                  <span className="relative h-3.5 w-3.5">
+                    <Copy
+                      className={`absolute inset-0 h-3.5 w-3.5 transition-all duration-200 ${
+                        copiedKey === "png" ? "scale-50 opacity-0" : "scale-100 opacity-100"
+                      }`}
+                    />
+                    <Check
+                      className={`absolute inset-0 h-3.5 w-3.5 transition-all duration-200 ease-[cubic-bezier(0.34,1.45,0.64,1)] ${
+                        copiedKey === "png" ? "scale-100 opacity-100" : "scale-50 opacity-0"
+                      }`}
+                    />
+                  </span>
                 </button>
                 <button
                   type="button"

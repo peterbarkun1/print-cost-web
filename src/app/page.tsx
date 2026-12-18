@@ -784,6 +784,20 @@ const HomePage = () => {
     { id: "history", label: str.tabHistory, icon: History }
   ]
 
+  const navTabRefs = useRef<Partial<Record<ActiveTab, HTMLButtonElement | null>>>({})
+  const [navIndicator, setNavIndicator] = useState<{ left: number; width: number } | null>(null)
+
+  useEffect(() => {
+    const updateNavIndicator = () => {
+      const btn = navTabRefs.current[activeTab]
+      if (!btn) return
+      setNavIndicator({ left: btn.offsetLeft, width: btn.offsetWidth })
+    }
+    updateNavIndicator()
+    window.addEventListener("resize", updateNavIndicator)
+    return () => window.removeEventListener("resize", updateNavIndicator)
+  }, [activeTab, settings.language])
+
   return (
     <div className="min-h-screen overflow-x-hidden pb-24 md:pb-16">
       {/* Top Navigation */}
@@ -810,22 +824,35 @@ const HomePage = () => {
             </div>
           </button>
 
-          {/* Desktop Center Navigation */}
+          {/* Desktop Center Navigation (spring-sliding pill) */}
           <nav
-            className="hidden shrink-0 items-center gap-1 rounded-xl bg-[#ECF2F0] p-1 md:flex dark:bg-[#151B20]"
+            className="relative hidden shrink-0 items-center gap-1 rounded-xl bg-[#ECF2F0] p-1 md:flex dark:bg-[#151B20]"
             aria-label="Main"
           >
+            {navIndicator && (
+              <span
+                aria-hidden="true"
+                style={{
+                  width: navIndicator.width,
+                  transform: `translateX(${navIndicator.left - 4}px)`
+                }}
+                className="pointer-events-none absolute bottom-1 top-1 left-1 rounded-lg bg-white shadow-xs transition-all duration-300 ease-[cubic-bezier(0.34,1.45,0.64,1)] dark:bg-[#212A32]"
+              />
+            )}
             {tabs.map((tab) => {
               const Icon = tab.icon
               const isActive = activeTab === tab.id
               return (
                 <button
                   key={tab.id}
+                  ref={(el) => {
+                    navTabRefs.current[tab.id] = el
+                  }}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`relative z-10 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors duration-200 ${
                     isActive
-                      ? "bg-white text-[#0E8A63] shadow-xs dark:bg-[#212A32] dark:text-[#22C58B]"
+                      ? "text-[#0E8A63] dark:text-[#22C58B]"
                       : "text-[#5D6F6A] hover:text-[#101B18] dark:text-[#93A3AE] dark:hover:text-[#F2F6F5]"
                   }`}
                 >
@@ -839,11 +866,17 @@ const HomePage = () => {
           {/* Right Action Controls */}
           <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2">
             <div
-              className={`inline-flex rounded-xl border border-[#DFE8E5] bg-[#F3F6F5] p-0.5 transition-opacity dark:border-[#242E36] dark:bg-[#151B20] ${
-                activeTab === "calculator" ? "opacity-100" : "pointer-events-none hidden opacity-0 md:inline-flex"
+              className={`relative grid grid-cols-2 rounded-xl border border-[#DFE8E5] bg-[#F3F6F5] p-0.5 transition-opacity dark:border-[#242E36] dark:bg-[#151B20] ${
+                activeTab === "calculator" ? "opacity-100" : "pointer-events-none hidden opacity-0 md:grid"
               }`}
               aria-hidden={activeTab !== "calculator"}
             >
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute bottom-0.5 top-0.5 left-0.5 w-[calc(50%-2px)] rounded-lg bg-[#0E8A63] transition-transform duration-300 ease-[cubic-bezier(0.34,1.45,0.64,1)] dark:bg-[#22C58B] ${
+                  printType === "SLA" ? "translate-x-full" : "translate-x-0"
+                }`}
+              />
               {(["FDM", "SLA"] as const).map((t) => (
                 <button
                   key={t}
@@ -854,9 +887,9 @@ const HomePage = () => {
                     setSelectedFilamentId("custom")
                     setSelectedPrinterId("custom")
                   }}
-                  className={`rounded-lg px-2 py-1 text-[11px] font-bold transition sm:px-2.5 sm:text-xs ${
+                  className={`relative z-10 rounded-lg px-2 py-1 text-[11px] font-bold transition-colors duration-200 sm:px-2.5 sm:text-xs ${
                     printType === t
-                      ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
+                      ? "text-white dark:text-[#0D1114]"
                       : "text-[#5D6F6A] dark:text-[#93A3AE]"
                   }`}
                 >
