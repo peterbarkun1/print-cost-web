@@ -145,6 +145,7 @@ export interface AppStrings {
   importErrorToast: string
   developerTitle: string
   androidAppLabel: string
+  footerPartnersLabel: string
   cloudSyncSection: string
   cloudSyncDesc: string
   cloudEmailPlaceholder: string
@@ -325,6 +326,7 @@ const ruStrings: AppStrings = {
   importErrorToast: "Некорректный файл бэкапа",
   developerTitle: "О разработчике",
   androidAppLabel: "Android-приложение в Google Play",
+  footerPartnersLabel: "Партнёрам",
   cloudSyncSection: "Облачная синхронизация (ПК ↔ iOS ↔ Android)",
   cloudSyncDesc: "Войдите или создайте аккаунт, чтобы синхронизировать катушки, принтеры и заказы между всеми устройствами.",
   cloudEmailPlaceholder: "you@email.com",
@@ -495,6 +497,7 @@ const enStrings: AppStrings = {
   importErrorToast: "Invalid backup file",
   developerTitle: "Developer & Ecosystem",
   androidAppLabel: "Android App on Google Play",
+  footerPartnersLabel: "Partners",
   cloudSyncSection: "Cloud Sync (PC ↔ iOS ↔ Android)",
   cloudSyncDesc: "Sign in or create an account to sync your spools, printers, and orders across all devices.",
   cloudEmailPlaceholder: "you@email.com",
@@ -665,6 +668,7 @@ const beStrings: AppStrings = {
   importErrorToast: "Некарэктны файл бэкапа",
   developerTitle: "Пра распрацоўшчыка",
   androidAppLabel: "Android-дадатак у Google Play",
+  footerPartnersLabel: "Партнёрам",
   cloudSyncSection: "Воблачная сінхранізацыя (ПК ↔ iOS ↔ Android)",
   cloudSyncDesc: "Увайдзіце або стварыце акаўнт, каб сінхранізаваць катушкі, прынтары і замовы паміж усімі прыладамі.",
   cloudEmailPlaceholder: "you@email.com",
@@ -835,6 +839,7 @@ const plStrings: AppStrings = {
   importErrorToast: "Nieprawidłowy plik kopii",
   developerTitle: "O twórcy i ekosystemie",
   androidAppLabel: "Aplikacja Android w Google Play",
+  footerPartnersLabel: "Dla partnerów",
   cloudSyncSection: "Synchronizacja w chmurze (PC ↔ iOS ↔ Android)",
   cloudSyncDesc: "Zaloguj się lub utwórz konto, aby synchronizować szpule, drukarki i zlecenia między urządzeniami.",
   cloudEmailPlaceholder: "you@email.com",
@@ -1005,6 +1010,7 @@ const deStrings: AppStrings = {
   importErrorToast: "Ungültige Backup-Datei",
   developerTitle: "Entwickler & Ökosystem",
   androidAppLabel: "Android-App bei Google Play",
+  footerPartnersLabel: "Für Partner",
   cloudSyncSection: "Cloud-Sync (PC ↔ iOS ↔ Android)",
   cloudSyncDesc: "Melde dich an oder erstelle ein Konto, um Spulen, Drucker und Aufträge geräteübergreifend zu synchronisieren.",
   cloudEmailPlaceholder: "you@email.com",
@@ -1175,6 +1181,7 @@ const esStrings: AppStrings = {
   importErrorToast: "Archivo de copia inválido",
   developerTitle: "Desarrollador y ecosistema",
   androidAppLabel: "App Android en Google Play",
+  footerPartnersLabel: "Socios",
   cloudSyncSection: "Sincronización en la nube (PC ↔ iOS ↔ Android)",
   cloudSyncDesc: "Inicia sesión o crea una cuenta para sincronizar bobinas, impresoras y pedidos entre dispositivos.",
   cloudEmailPlaceholder: "you@email.com",
@@ -1345,6 +1352,7 @@ const zhStrings: AppStrings = {
   importErrorToast: "无效的备份文件",
   developerTitle: "开发者与生态",
   androidAppLabel: "Google Play Android 应用",
+  footerPartnersLabel: "商务合作",
   cloudSyncSection: "云端同步 (PC ↔ iOS ↔ Android)",
   cloudSyncDesc: "登录或注册账号，在所有设备间自动同步耗材、打印机与订单记录。",
   cloudEmailPlaceholder: "you@email.com",

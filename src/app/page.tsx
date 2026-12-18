@@ -1508,6 +1508,12 @@ const HomePage = () => {
             >
               <Mail className="h-3 w-3" /> peterbarkun1@gmail.com
             </a>
+            <Link
+              href="/partners"
+              className="font-semibold text-[#0E8A63] hover:underline dark:text-[#22C58B]"
+            >
+              {str.footerPartnersLabel}
+            </Link>
             <Link href="/privacy" className="hover:text-[#101B18] hover:underline dark:hover:text-[#F2F6F5]">
               Privacy
             </Link>
