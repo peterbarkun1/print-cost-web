@@ -973,19 +973,6 @@ const HomePage = () => {
                       className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
                     />
                   </div>
-                  <div className="sm:col-span-2">
-                    <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
-                      {str.quantityLabel}
-                    </label>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={6}
-                      value={quantityInput}
-                      onChange={(e) => setQuantityInput(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxQuantity, false))}
-                      className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
-                    />
-                  </div>
                   {quantity > 1 && (
                     <div className="sm:col-span-2">
                       <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
@@ -1005,6 +992,19 @@ const HomePage = () => {
                       />
                     </div>
                   )}
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                      {str.quantityLabel}
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={quantityInput}
+                      onChange={(e) => setQuantityInput(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxQuantity, false))}
+                      className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                    />
+                  </div>
                 </div>
               </section>
 
