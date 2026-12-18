@@ -63,15 +63,35 @@ export const SummarySidebar = ({
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
   const [hoveredSegment, setHoveredSegment] = useState<string | null>(null)
   const [copiedKey, setCopiedKey] = useState<"short" | "full" | "png" | null>(null)
+  const [isSavedAnim, setIsSavedAnim] = useState(false)
+  const [isResetSpinning, setIsResetSpinning] = useState(false)
   const copyTimerRef = useRef<number | null>(null)
+  const saveTimerRef = useRef<number | null>(null)
+  const resetTimerRef = useRef<number | null>(null)
   const currencySymbol = settings.currencySymbol
   const wallClockHours = (calc.totalHours * quantity) / Math.max(1, parallelPrinters)
 
   useEffect(() => {
     return () => {
       if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current)
+      if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current)
+      if (resetTimerRef.current) window.clearTimeout(resetTimerRef.current)
     }
   }, [])
+
+  const handleSaveClick = () => {
+    onSaveOrder()
+    setIsSavedAnim(true)
+    if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current)
+    saveTimerRef.current = window.setTimeout(() => setIsSavedAnim(false), 1400)
+  }
+
+  const handleResetClick = () => {
+    onReset()
+    setIsResetSpinning(true)
+    if (resetTimerRef.current) window.clearTimeout(resetTimerRef.current)
+    resetTimerRef.current = window.setTimeout(() => setIsResetSpinning(false), 450)
+  }
 
   const handleCopyAction = (key: "short" | "full" | "png", action: () => void) => {
     action()
@@ -210,20 +230,39 @@ export const SummarySidebar = ({
           <div className="mt-5 flex items-center gap-2">
             <button
               type="button"
-              onClick={onSaveOrder}
-              className="inline-flex h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#0E8A63] px-4 text-sm font-semibold text-white transition hover:bg-[#0B7352] dark:bg-[#22C58B] dark:text-[#0D1114] dark:hover:bg-[#1EB07B]"
+              onClick={handleSaveClick}
+              className={`inline-flex h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-sm font-semibold transition-all duration-200 active:scale-[0.98] ${
+                isSavedAnim
+                  ? "bg-[#065F46] text-white dark:bg-[#10B981] dark:text-[#0D1114]"
+                  : "bg-[#0E8A63] text-white hover:bg-[#0B7352] dark:bg-[#22C58B] dark:text-[#0D1114] dark:hover:bg-[#1EB07B]"
+              }`}
             >
-              <Save className="h-4 w-4 shrink-0" />
-              {str.saveBtn}
+              <span className="relative h-4 w-4 shrink-0">
+                <Save
+                  className={`absolute inset-0 h-4 w-4 transition-all duration-200 ${
+                    isSavedAnim ? "scale-50 opacity-0" : "scale-100 opacity-100"
+                  }`}
+                />
+                <Check
+                  className={`absolute inset-0 h-4 w-4 transition-all duration-200 ease-[cubic-bezier(0.34,1.45,0.64,1)] ${
+                    isSavedAnim ? "scale-110 opacity-100" : "scale-50 opacity-0"
+                  }`}
+                />
+              </span>
+              <span>{isSavedAnim ? str.savedToast : str.saveBtn}</span>
             </button>
             <button
               type="button"
-              onClick={onReset}
+              onClick={handleResetClick}
               title={str.resetBtn}
               aria-label={str.resetBtn}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] text-[#5D6F6A] transition hover:border-[#0E8A63] hover:text-[#101B18] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#93A3AE] dark:hover:border-[#22C58B] dark:hover:text-[#F2F6F5]"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] text-[#5D6F6A] transition hover:border-[#0E8A63] hover:text-[#101B18] active:scale-95 dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#93A3AE] dark:hover:border-[#22C58B] dark:hover:text-[#F2F6F5]"
             >
-              <RotateCcw className="h-4 w-4" />
+              <RotateCcw
+                className={`h-4 w-4 transition-transform duration-400 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${
+                  isResetSpinning ? "-rotate-[360deg]" : "rotate-0"
+                }`}
+              />
             </button>
           </div>
 
@@ -341,9 +380,14 @@ export const SummarySidebar = ({
               </div>
             </div>
 
-            {isPreviewOpen && (
-              <div className="mt-3 rounded-2xl bg-gradient-to-b from-[#F3F6F5] to-[#E7EEEC] p-3 dark:from-[#0D1114] dark:to-[#151B20]">
-                <div className="rounded-xl border border-[#DFE8E5] bg-white p-4 shadow-sm dark:border-[#242E36] dark:bg-[#181E27]">
+            <div
+              className={`grid transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${
+                isPreviewOpen ? "mt-3 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+              }`}
+            >
+              <div className="overflow-hidden">
+                <div className="rounded-2xl bg-gradient-to-b from-[#F3F6F5] to-[#E7EEEC] p-3 dark:from-[#0D1114] dark:to-[#151B20]">
+                  <div className="rounded-xl border border-[#DFE8E5] bg-white p-4 shadow-sm dark:border-[#242E36] dark:bg-[#181E27]">
                   <div className="flex items-center justify-between">
                     <div className="h-1.5 w-12 rounded-full bg-[#0E8A63] dark:bg-[#22C58B]" />
                     <span className="rounded-full bg-[#D9F3E8] px-2.5 py-0.5 text-[10px] font-bold text-[#0E8A63] dark:bg-[#103327] dark:text-[#22C58B]">
@@ -425,16 +469,17 @@ export const SummarySidebar = ({
                     )}
                   </div>
 
-                  {(settings.workshopContacts.trim() || settings.showWatermark) && (
-                    <div className="mt-2.5 text-center text-[10px] text-[#5D6F6A] dark:text-[#93A3AE]">
-                      {[settings.workshopContacts.trim(), settings.showWatermark ? str.quoteGeneratedFooter : ""]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </div>
-                  )}
+                    {(settings.workshopContacts.trim() || settings.showWatermark) && (
+                      <div className="mt-2.5 text-center text-[10px] text-[#5D6F6A] dark:text-[#93A3AE]">
+                        {[settings.workshopContacts.trim(), settings.showWatermark ? str.quoteGeneratedFooter : ""]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
-            )}
+            </div>
           </div>
         </div>
       </div>

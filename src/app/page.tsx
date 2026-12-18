@@ -786,6 +786,21 @@ const HomePage = () => {
 
   const navTabRefs = useRef<Partial<Record<ActiveTab, HTMLButtonElement | null>>>({})
   const [navIndicator, setNavIndicator] = useState<{ left: number; width: number } | null>(null)
+  const [isDraggingMarkup, setIsDraggingMarkup] = useState(false)
+  const [markupTilt, setMarkupTilt] = useState(0)
+  const prevMarkupRef = useRef(markupPercent)
+  const tiltTimerRef = useRef<number | null>(null)
+
+  const handleMarkupSliderChange = (nextVal: string) => {
+    const nextNum = parseNumberInput(nextVal)
+    const delta = nextNum - prevMarkupRef.current
+    prevMarkupRef.current = nextNum
+    setMarkupInput(nextVal)
+    const clampedTilt = Math.max(-14, Math.min(14, delta * 0.6))
+    setMarkupTilt(clampedTilt)
+    if (tiltTimerRef.current) window.clearTimeout(tiltTimerRef.current)
+    tiltTimerRef.current = window.setTimeout(() => setMarkupTilt(0), 180)
+  }
 
   useEffect(() => {
     const updateNavIndicator = () => {
@@ -915,9 +930,18 @@ const HomePage = () => {
               type="button"
               onClick={() => setSettings({ ...settings, isDarkTheme: !settings.isDarkTheme })}
               aria-label={str.darkThemeLabel}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DFE8E5] bg-white text-[#5D6F6A] transition hover:text-[#101B18] dark:border-[#242E36] dark:bg-[#151B20] dark:text-[#93A3AE] dark:hover:text-[#F2F6F5]"
+              className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DFE8E5] bg-white text-[#5D6F6A] transition hover:text-[#101B18] active:scale-95 dark:border-[#242E36] dark:bg-[#151B20] dark:text-[#93A3AE] dark:hover:text-[#F2F6F5]"
             >
-              {settings.isDarkTheme ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              <Sun
+                className={`absolute h-4 w-4 transition-all duration-300 ease-[cubic-bezier(0.34,1.45,0.64,1)] ${
+                  settings.isDarkTheme ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-50 opacity-0"
+                }`}
+              />
+              <Moon
+                className={`absolute h-4 w-4 transition-all duration-300 ease-[cubic-bezier(0.34,1.45,0.64,1)] ${
+                  settings.isDarkTheme ? "rotate-90 scale-50 opacity-0" : "rotate-0 scale-100 opacity-100"
+                }`}
+              />
             </button>
 
             <button
@@ -1311,16 +1335,43 @@ const HomePage = () => {
                   </div>
                 </div>
 
-                <input
-                  type="range"
-                  min={0}
-                  max={400}
-                  step={5}
-                  value={Math.min(400, markupPercent)}
-                  onChange={(e) => setMarkupInput(e.target.value)}
-                  aria-label={str.markupTitle}
-                  className="w-full accent-[#0E8A63] dark:accent-[#22C58B]"
-                />
+                <div className="relative pt-1">
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      left: `${(Math.min(400, markupPercent) / 400) * 100}%`,
+                      transform: `translateX(-50%) rotate(${markupTilt}deg) scale(${isDraggingMarkup ? 1 : 0.75})`
+                    }}
+                    className={`pointer-events-none absolute -top-7 rounded-lg bg-[#0E8A63] px-2 py-0.5 text-[11px] font-bold text-white shadow-md transition-all duration-150 ease-out dark:bg-[#22C58B] dark:text-[#0D1114] ${
+                      isDraggingMarkup ? "opacity-100" : "opacity-0"
+                    }`}
+                  >
+                    +{Math.round(markupPercent)}%
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={400}
+                    step={5}
+                    value={Math.min(400, markupPercent)}
+                    onPointerDown={() => setIsDraggingMarkup(true)}
+                    onPointerUp={() => {
+                      setIsDraggingMarkup(false)
+                      setMarkupTilt(0)
+                    }}
+                    onPointerCancel={() => {
+                      setIsDraggingMarkup(false)
+                      setMarkupTilt(0)
+                    }}
+                    onBlur={() => {
+                      setIsDraggingMarkup(false)
+                      setMarkupTilt(0)
+                    }}
+                    onChange={(e) => handleMarkupSliderChange(e.target.value)}
+                    aria-label={str.markupTitle}
+                    className="w-full cursor-pointer accent-[#0E8A63] dark:accent-[#22C58B]"
+                  />
+                </div>
 
                 <div className="mt-3 flex flex-wrap gap-2">
                   {MARKUP_PRESETS.map((preset) => (

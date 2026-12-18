@@ -474,7 +474,7 @@ export const FilamentsView = ({ str, currencySymbol, filaments, onChange, onDele
                     </span>
                     {isLow ? (
                       <span className="inline-flex items-center gap-1 font-semibold text-[#D97706] dark:text-[#FBBF24]">
-                        <AlertTriangle className="h-3.5 w-3.5" />
+                        <AlertTriangle className="h-3.5 w-3.5 animate-pulse" />
                         {str.lowSpoolWarning}
                       </span>
                     ) : (
@@ -484,7 +484,7 @@ export const FilamentsView = ({ str, currencySymbol, filaments, onChange, onDele
                   <div className="h-2 w-full overflow-hidden rounded-full bg-[#ECF2F0] dark:bg-[#212A32]">
                     <div
                       style={{ width: `${pct}%` }}
-                      className={`h-full rounded-full transition-all ${
+                      className={`h-full rounded-full transition-all duration-500 ease-out ${
                         isLow ? "bg-[#D97706] dark:bg-[#FBBF24]" : "bg-[#0E8A63] dark:bg-[#22C58B]"
                       }`}
                     />

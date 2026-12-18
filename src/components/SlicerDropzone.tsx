@@ -129,7 +129,11 @@ export const SlicerDropzone = ({ str, parsedFile, onParsed, onClear }: SlicerDro
               : "border-[#C8D6D1] bg-[#F3F6F5]/70 hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B]/50 dark:hover:border-[#22C58B]"
           }`}
         >
-          <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-[#D9F3E8] text-[#0E8A63] dark:bg-[#103327] dark:text-[#22C58B]">
+          <div
+            className={`mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-[#D9F3E8] text-[#0E8A63] transition-transform duration-300 ease-[cubic-bezier(0.34,1.45,0.64,1)] dark:bg-[#103327] dark:text-[#22C58B] ${
+              isDragging ? "-translate-y-1.5 scale-110" : "translate-y-0 scale-100"
+            }`}
+          >
             <FileUp className="h-5 w-5" />
           </div>
           <p className="text-sm font-semibold text-[#101B18] dark:text-[#F2F6F5]">
