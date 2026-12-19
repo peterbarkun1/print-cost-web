@@ -15,7 +15,10 @@ export const CALC_LIMITS = {
   maxLaborMinutes: 10_000,
   maxHardwareCost: 10_000_000,
   maxWastePercent: 500,
-  maxMarkupPercent: 10_000
+  maxMarkupPercent: 10_000,
+  maxTaxPercent: 60,
+  maxPlatformFeePercent: 70,
+  maxMinOrderPrice: 1_000_000
 } as const
 
 export const clampNumber = (value: number, min: number, max: number): number => {
@@ -117,12 +120,29 @@ export const calculatePrintCost = (input: CalculationInput): CalculationResult =
   const subtotalCost = totalMaterialCost + energyCost + depreciationCost + laborCost + hardwareCost
   const wasteCost = subtotalCost * (clampNumber(input.wastePercent, 0, CALC_LIMITS.maxWastePercent) / 100)
   const unitCost = subtotalCost + wasteCost
-  const unitProfit = unitCost * (clampNumber(input.markupPercent, 0, CALC_LIMITS.maxMarkupPercent) / 100)
-  const unitSellPrice = unitCost + unitProfit
+  const baseUnitProfit = unitCost * (clampNumber(input.markupPercent, 0, CALC_LIMITS.maxMarkupPercent) / 100)
+  const urgency = clampNumber(input.urgencyMultiplier ?? 1, 1, 5)
+  const baseTotalSell = (unitCost + baseUnitProfit) * qty * urgency
+
+  const taxPct = clampNumber(input.taxPercent ?? 0, 0, CALC_LIMITS.maxTaxPercent)
+  const feePct = clampNumber(input.platformFeePercent ?? 0, 0, CALC_LIMITS.maxPlatformFeePercent)
+  const combinedFeeRate = Math.min(0.85, (taxPct + feePct) / 100)
+  const priceWithFees = combinedFeeRate > 0 ? baseTotalSell / (1 - combinedFeeRate) : baseTotalSell
+
+  const minOrder = clampNumber(input.minOrderPrice ?? 0, 0, CALC_LIMITS.maxMinOrderPrice)
+  const afterMinOrder = priceWithFees > 0 && minOrder > 0 ? Math.max(priceWithFees, minOrder) : priceWithFees
+
+  const roundingStep = clampNumber(input.priceRounding ?? 0, 0, 1000)
+  const totalSellPrice =
+    roundingStep > 0 && afterMinOrder > 0
+      ? Math.ceil(afterMinOrder / roundingStep) * roundingStep
+      : afterMinOrder
 
   const totalCost = unitCost * qty
-  const totalProfit = unitProfit * qty
-  const totalSellPrice = unitSellPrice * qty
+  const taxAndFeeCost = totalSellPrice * combinedFeeRate
+  const totalProfit = totalSellPrice - totalCost - taxAndFeeCost
+  const unitSellPrice = totalSellPrice / qty
+  const unitProfit = totalProfit / qty
   const marginPercent = totalSellPrice > 0 ? (totalProfit / totalSellPrice) * 100 : 0
 
   return {
@@ -138,6 +158,7 @@ export const calculatePrintCost = (input: CalculationInput): CalculationResult =
     hardwareCost: hardwareCost * qty,
     subtotalCost: subtotalCost * qty,
     wasteCost: wasteCost * qty,
+    taxAndFeeCost,
     unitCost,
     unitProfit,
     unitSellPrice,

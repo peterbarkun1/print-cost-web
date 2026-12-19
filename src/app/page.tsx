@@ -119,11 +119,16 @@ const HomePage = () => {
   const [showLabor, setShowLabor] = useState(false)
   const [showHardware, setShowHardware] = useState(false)
   const [showWaste, setShowWaste] = useState(true)
+  const [showFees, setShowFees] = useState(false)
+  const [showUrgency, setShowUrgency] = useState(false)
 
   const [purgeWeightInput, setPurgeWeightInput] = useState("")
   const [laborMinutesInput, setLaborMinutesInput] = useState("")
   const [hardwareCostInput, setHardwareCostInput] = useState("")
   const [wastePercentInput, setWastePercentInput] = useState(String(DEFAULT_SETTINGS.defaultWastePercent))
+  const [taxPercentInput, setTaxPercentInput] = useState("")
+  const [platformFeeInput, setPlatformFeeInput] = useState("")
+  const [urgencyMultiplier, setUrgencyMultiplier] = useState(1)
   const [markupInput, setMarkupInput] = useState(String(DEFAULT_SETTINGS.defaultMarkupPercent))
 
   const str = useMemo(() => getStrings(settings.language), [settings.language])
@@ -521,6 +526,13 @@ const HomePage = () => {
   )
   const wastePercent = showWaste ? parseNumberInput(wastePercentInput) : 0
   const markupPercent = parseNumberInput(markupInput)
+  const effectiveTaxPercent = showFees
+    ? parseNumberInput(taxPercentInput)
+    : (settings.defaultTaxPercent ?? 0)
+  const effectivePlatformFeePercent = showFees
+    ? parseNumberInput(platformFeeInput)
+    : (settings.defaultPlatformFeePercent ?? 0)
+  const effectiveUrgency = showUrgency ? urgencyMultiplier : 1
 
   const calc = useMemo(
     () =>
@@ -541,7 +553,12 @@ const HomePage = () => {
         hardwareCost: showHardware ? parseNumberInput(hardwareCostInput) : 0,
         wastePercent,
         markupPercent,
-        quantity
+        quantity,
+        taxPercent: effectiveTaxPercent,
+        platformFeePercent: effectivePlatformFeePercent,
+        urgencyMultiplier: effectiveUrgency,
+        minOrderPrice: settings.minOrderPrice ?? 0,
+        priceRounding: settings.priceRounding ?? 0
       }),
     [
       cart,
@@ -562,7 +579,12 @@ const HomePage = () => {
       hardwareCostInput,
       wastePercent,
       markupPercent,
-      quantity
+      quantity,
+      effectiveTaxPercent,
+      effectivePlatformFeePercent,
+      effectiveUrgency,
+      settings.minOrderPrice,
+      settings.priceRounding
     ]
   )
 
@@ -1315,13 +1337,42 @@ const HomePage = () => {
                     { key: "ams", label: str.chipAms, active: showAms, toggle: () => setShowAms((v) => !v) },
                     { key: "labor", label: str.chipLabor, active: showLabor, toggle: () => setShowLabor((v) => !v) },
                     { key: "hw", label: str.chipHardware, active: showHardware, toggle: () => setShowHardware((v) => !v) },
-                    { key: "waste", label: str.chipWaste, active: showWaste, toggle: () => setShowWaste((v) => !v) }
+                    { key: "waste", label: str.chipWaste, active: showWaste, toggle: () => setShowWaste((v) => !v) },
+                    {
+                      key: "fees",
+                      label: str.chipFees,
+                      active: showFees,
+                      toggle: () => {
+                        setShowFees((v) => {
+                          if (!v) {
+                            if (!taxPercentInput && (settings.defaultTaxPercent ?? 0) > 0) {
+                              setTaxPercentInput(String(settings.defaultTaxPercent))
+                            }
+                            if (!platformFeeInput && (settings.defaultPlatformFeePercent ?? 0) > 0) {
+                              setPlatformFeeInput(String(settings.defaultPlatformFeePercent))
+                            }
+                          }
+                          return !v
+                        })
+                      }
+                    },
+                    {
+                      key: "urgency",
+                      label: str.chipUrgency,
+                      active: showUrgency,
+                      toggle: () => {
+                        setShowUrgency((v) => {
+                          if (!v && urgencyMultiplier === 1) setUrgencyMultiplier(1.25)
+                          return !v
+                        })
+                      }
+                    }
                   ].map((chip) => (
                     <button
                       key={chip.key}
                       type="button"
                       onClick={chip.toggle}
-                      className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                      className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition active:scale-95 ${
                         chip.active
                           ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
                           : "border border-[#C8D6D1] bg-[#F3F6F5] text-[#5D6F6A] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#93A3AE]"
@@ -1332,7 +1383,7 @@ const HomePage = () => {
                   ))}
                 </div>
 
-                {(showAms || showLabor || showHardware || showWaste) && (
+                {(showAms || showLabor || showHardware || showWaste || showFees || showUrgency) && (
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     {showAms && (
                       <div>
@@ -1404,6 +1455,67 @@ const HomePage = () => {
                           placeholder="5"
                           className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
                         />
+                      </div>
+                    )}
+                    {showFees && (
+                      <>
+                        <div>
+                          <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                            {str.taxPercentLabel}
+                          </label>
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            maxLength={5}
+                            value={taxPercentInput}
+                            onChange={(e) =>
+                              setTaxPercentInput(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxTaxPercent))
+                            }
+                            placeholder="6"
+                            className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                            {str.platformFeePercentLabel}
+                          </label>
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            maxLength={5}
+                            value={platformFeeInput}
+                            onChange={(e) =>
+                              setPlatformFeeInput(
+                                sanitizeNumericInput(e.target.value, CALC_LIMITS.maxPlatformFeePercent)
+                              )
+                            }
+                            placeholder="0"
+                            className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
+                          />
+                        </div>
+                      </>
+                    )}
+                    {showUrgency && (
+                      <div className="sm:col-span-2">
+                        <label className="mb-1.5 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                          {str.urgencyLabel}
+                        </label>
+                        <div className="flex flex-wrap gap-2">
+                          {[1, 1.25, 1.5, 2].map((mult) => (
+                            <button
+                              key={mult}
+                              type="button"
+                              onClick={() => setUrgencyMultiplier(mult)}
+                              className={`rounded-xl px-3 py-1.5 text-xs font-bold transition active:scale-95 ${
+                                urgencyMultiplier === mult
+                                  ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
+                                  : "border border-[#C8D6D1] bg-[#F3F6F5] text-[#5D6F6A] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#93A3AE]"
+                              }`}
+                            >
+                              ×{mult}
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>

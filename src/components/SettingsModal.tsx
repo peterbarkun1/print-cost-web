@@ -197,6 +197,85 @@ export const SettingsModal = ({
                   className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
                 />
               </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                  {str.minOrderLabel} ({settings.currencySymbol})
+                </label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  maxLength={9}
+                  value={String(settings.minOrderPrice ?? 0)}
+                  onChange={(e) =>
+                    onChange({
+                      ...settings,
+                      minOrderPrice: clampNumber(parseNumberInput(e.target.value), 0, CALC_LIMITS.maxMinOrderPrice)
+                    })
+                  }
+                  placeholder="0"
+                  className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                  {str.roundingLabel}
+                </label>
+                <CustomSelect
+                  value={String(settings.priceRounding ?? 0)}
+                  options={[
+                    { value: "0", label: str.roundingNone },
+                    { value: "1", label: `1 ${settings.currencySymbol}` },
+                    { value: "5", label: `5 ${settings.currencySymbol}` },
+                    { value: "10", label: `10 ${settings.currencySymbol}` },
+                    { value: "50", label: `50 ${settings.currencySymbol}` },
+                    { value: "100", label: `100 ${settings.currencySymbol}` }
+                  ]}
+                  onChange={(val) => onChange({ ...settings, priceRounding: Number(val) || 0 })}
+                  ariaLabel={str.roundingLabel}
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                  {str.taxPercentLabel}
+                </label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  maxLength={5}
+                  value={String(settings.defaultTaxPercent ?? 0)}
+                  onChange={(e) =>
+                    onChange({
+                      ...settings,
+                      defaultTaxPercent: clampNumber(parseNumberInput(e.target.value), 0, CALC_LIMITS.maxTaxPercent)
+                    })
+                  }
+                  placeholder="0"
+                  className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                  {str.platformFeePercentLabel}
+                </label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  maxLength={5}
+                  value={String(settings.defaultPlatformFeePercent ?? 0)}
+                  onChange={(e) =>
+                    onChange({
+                      ...settings,
+                      defaultPlatformFeePercent: clampNumber(
+                        parseNumberInput(e.target.value),
+                        0,
+                        CALC_LIMITS.maxPlatformFeePercent
+                      )
+                    })
+                  }
+                  placeholder="0"
+                  className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
+                />
+              </div>
             </div>
           </section>
 

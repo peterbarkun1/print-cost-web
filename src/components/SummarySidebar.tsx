@@ -102,14 +102,15 @@ export const SummarySidebar = ({
     }, 1600)
   }
 
-  const totalForBar = Math.max(calc.totalCost, 0.01)
+  const totalForBar = Math.max(calc.totalCost + calc.taxAndFeeCost, 0.01)
   const segments = [
     { label: str.materialCostLabel, value: calc.totalMaterialCost, color: "bg-[#4F46E5] dark:bg-[#818CF8]" },
     { label: str.electricity, value: calc.energyCost, color: "bg-[#0284C7] dark:bg-[#38BDF8]" },
     { label: str.depreciation, value: calc.depreciationCost, color: "bg-slate-500 dark:bg-slate-400" },
     { label: str.laborCostLabel, value: calc.laborCost, color: "bg-[#7C3AED] dark:bg-[#A78BFA]" },
     { label: str.hardwareCostLabel, value: calc.hardwareCost, color: "bg-teal-500" },
-    { label: `${str.wasteCostLabel} (${formatCompactNumber(wastePercent)}%)`, value: calc.wasteCost, color: "bg-[#D97706] dark:bg-[#FBBF24]" }
+    { label: `${str.wasteCostLabel} (${formatCompactNumber(wastePercent)}%)`, value: calc.wasteCost, color: "bg-[#D97706] dark:bg-[#FBBF24]" },
+    { label: str.taxAndFeeCostLabel, value: calc.taxAndFeeCost, color: "bg-rose-500 dark:bg-rose-400" }
   ]
 
   const dateLocale =

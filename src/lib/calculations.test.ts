@@ -112,4 +112,36 @@ describe("calculatePrintCost (parity with Android CalculationUnitTest)", () => {
     assert.ok(!formatMoney(res.totalSellPrice, "Br").includes("e+"))
     assert.ok(!formatCompactNumber(res.totalWeightGrams).includes("e+"))
   })
+
+  it("applies urgency, tax/platform fee gross-up, min order, and ceiling rounding", () => {
+    const res = calculatePrintCost({
+      cart: [],
+      pendingWeightGrams: 100,
+      pendingCostPerKg: 1000,
+      purgeWeightGrams: 0,
+      purgeCostPerKg: 0,
+      hours: 1,
+      minutes: 0,
+      watts: 0,
+      kwhRate: 0,
+      printerCost: 0,
+      printerLifespan: 1000,
+      laborRate: 0,
+      laborMinutes: 0,
+      hardwareCost: 0,
+      wastePercent: 0,
+      markupPercent: 100,
+      quantity: 1,
+      urgencyMultiplier: 1.5,
+      taxPercent: 6,
+      platformFeePercent: 14,
+      minOrderPrice: 500,
+      priceRounding: 50
+    })
+
+    // unitCost = 100, markup 100% -> 200, urgency x1.5 -> 300, gross-up 20% fee -> 375, minOrder 500 -> 500
+    assert.equal(res.totalSellPrice, 500)
+    assert.equal(res.taxAndFeeCost, 100)
+    assert.equal(res.totalProfit, 300)
+  })
 })

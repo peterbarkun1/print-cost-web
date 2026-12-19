@@ -51,6 +51,10 @@ export interface WorkshopSettings {
   laborRate: number
   defaultWastePercent: number
   defaultMarkupPercent: number
+  defaultTaxPercent?: number
+  defaultPlatformFeePercent?: number
+  minOrderPrice?: number
+  priceRounding?: number
   workshopName: string
   workshopContacts: string
   workshopLogoDataUrl: string
@@ -75,6 +79,11 @@ export interface CalculationInput {
   wastePercent: number
   markupPercent: number
   quantity: number
+  taxPercent?: number
+  platformFeePercent?: number
+  urgencyMultiplier?: number
+  minOrderPrice?: number
+  priceRounding?: number
 }
 
 export interface CalculationResult {
@@ -90,6 +99,7 @@ export interface CalculationResult {
   hardwareCost: number
   subtotalCost: number
   wasteCost: number
+  taxAndFeeCost: number
   unitCost: number
   unitProfit: number
   unitSellPrice: number
