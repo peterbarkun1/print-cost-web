@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import {
+  ArrowDown,
   Calculator,
   ExternalLink,
   History,
@@ -55,6 +56,7 @@ import {
 import { useLocalStorage } from "@/hooks/useLocalStorage"
 import { SlicerDropzone } from "@/components/SlicerDropzone"
 import { SummarySidebar } from "@/components/SummarySidebar"
+import { RollingMoney } from "@/components/RollingMoney"
 import { MaterialSwatchIcon } from "@/components/MaterialSwatchIcon"
 import { CustomSelect } from "@/components/CustomSelect"
 import type { SelectOption } from "@/components/CustomSelect"
@@ -901,6 +903,22 @@ const HomePage = () => {
 
   const navTabRefs = useRef<Partial<Record<ActiveTab, HTMLButtonElement | null>>>({})
   const [navIndicator, setNavIndicator] = useState<{ left: number; width: number } | null>(null)
+  const summaryRef = useRef<HTMLDivElement | null>(null)
+  const [isSummaryVisible, setIsSummaryVisible] = useState(false)
+
+  useEffect(() => {
+    if (activeTab !== "calculator") return
+    const node = summaryRef.current
+    if (!node || typeof IntersectionObserver === "undefined") return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsSummaryVisible(entries[0]?.isIntersecting ?? false)
+      },
+      { threshold: 0.12 }
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [activeTab])
   const [isDraggingMarkup, setIsDraggingMarkup] = useState(false)
   const [markupTilt, setMarkupTilt] = useState(0)
   const prevMarkupRef = useRef(markupPercent)
@@ -1085,9 +1103,9 @@ const HomePage = () => {
               />
 
               {/* Project & Client info */}
-              <section className="rounded-2xl border border-[#DFE8E5] bg-white p-5 dark:border-[#242E36] dark:bg-[#151B20]">
-                <div className="grid gap-3 sm:grid-cols-12">
-                  <div className={quantity > 1 ? "sm:col-span-5" : "sm:col-span-6"}>
+              <section className="rounded-2xl border border-[#DFE8E5] bg-white p-4 sm:p-5 dark:border-[#242E36] dark:bg-[#151B20]">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-12">
+                  <div className={quantity > 1 ? "col-span-2 sm:col-span-5" : "col-span-2 sm:col-span-6"}>
                     <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
                       {str.projectNameLabel}
                     </label>
@@ -1100,7 +1118,7 @@ const HomePage = () => {
                       className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
                     />
                   </div>
-                  <div className={quantity > 1 ? "sm:col-span-3" : "sm:col-span-4"}>
+                  <div className={quantity > 1 ? "col-span-2 sm:col-span-3" : "col-span-1 sm:col-span-4"}>
                     <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
                       {str.clientNameLabel}
                     </label>
@@ -1114,7 +1132,7 @@ const HomePage = () => {
                     />
                   </div>
                   {quantity > 1 && (
-                    <div className="sm:col-span-2">
+                    <div className="col-span-1 sm:col-span-2">
                       <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
                         {str.parallelPrintersLabel}
                       </label>
@@ -1132,7 +1150,7 @@ const HomePage = () => {
                       />
                     </div>
                   )}
-                  <div className="sm:col-span-2">
+                  <div className="col-span-1 sm:col-span-2">
                     <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
                       {str.quantityLabel}
                     </label>
@@ -1149,7 +1167,7 @@ const HomePage = () => {
               </section>
 
               {/* Material Card */}
-              <section className="rounded-2xl border border-[#DFE8E5] bg-white p-5 dark:border-[#242E36] dark:bg-[#151B20]">
+              <section className="rounded-2xl border border-[#DFE8E5] bg-white p-4 sm:p-5 dark:border-[#242E36] dark:bg-[#151B20]">
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="text-sm font-bold text-[#101B18] dark:text-[#F2F6F5]">{str.materialGroup}</h2>
                   <button
@@ -1162,8 +1180,8 @@ const HomePage = () => {
                   </button>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <div>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  <div className="col-span-2 sm:col-span-1">
                     <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
                       {str.selectMat}
                     </label>
@@ -1237,10 +1255,10 @@ const HomePage = () => {
               </section>
 
               {/* Print Time & Printer */}
-              <section className="rounded-2xl border border-[#DFE8E5] bg-white p-5 dark:border-[#242E36] dark:bg-[#151B20]">
+              <section className="rounded-2xl border border-[#DFE8E5] bg-white p-4 sm:p-5 dark:border-[#242E36] dark:bg-[#151B20]">
                 <h2 className="mb-3 text-sm font-bold text-[#101B18] dark:text-[#F2F6F5]">{str.orderParamsTitle}</h2>
-                <div className="grid gap-3 sm:grid-cols-12">
-                  <div className="sm:col-span-3">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-12">
+                  <div className="col-span-1 sm:col-span-3">
                     <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
                       {str.printTime} ({str.hoursShort})
                     </label>
@@ -1254,7 +1272,7 @@ const HomePage = () => {
                       className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
                     />
                   </div>
-                  <div className="sm:col-span-3">
+                  <div className="col-span-1 sm:col-span-3">
                     <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
                       {str.printTime} ({str.minutesShort})
                     </label>
@@ -1268,7 +1286,7 @@ const HomePage = () => {
                       className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
                     />
                   </div>
-                  <div className="sm:col-span-6">
+                  <div className="col-span-2 sm:col-span-6">
                     <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
                       {str.selectPrinter}
                     </label>
@@ -1282,7 +1300,7 @@ const HomePage = () => {
                 </div>
 
                 {!activePrinter && (
-                  <div className="mt-3 grid gap-3 border-t border-[#DFE8E5] pt-3 sm:grid-cols-3 dark:border-[#242E36]">
+                  <div className="mt-3 grid grid-cols-3 gap-2.5 border-t border-[#DFE8E5] pt-3 sm:gap-3 dark:border-[#242E36]">
                     <div>
                       <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
                         {str.power}
@@ -1609,7 +1627,7 @@ const HomePage = () => {
             </div>
 
             {/* Right Sticky Summary */}
-            <div className="space-y-4 lg:sticky lg:top-20 lg:col-span-5 lg:self-start xl:col-span-4">
+            <div ref={summaryRef} className="scroll-mt-20 space-y-4 lg:sticky lg:top-20 lg:col-span-5 lg:self-start xl:col-span-4">
               <SummarySidebar
                 str={str}
                 settings={settings}
@@ -1741,6 +1759,36 @@ const HomePage = () => {
           </div>
         </div>
       </footer>
+
+      {/* Floating Mobile Price Bar (visible on mobile until main summary card is in view) */}
+      {activeTab === "calculator" && (
+        <div
+          className={`fixed inset-x-3 bottom-[calc(4.65rem+env(safe-area-inset-bottom))] z-30 transition-all duration-250 ease-out md:bottom-4 lg:hidden ${
+            isSummaryVisible
+              ? "pointer-events-none translate-y-4 opacity-0"
+              : "translate-y-0 opacity-100"
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => summaryRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+            aria-label={str.sellPrice}
+            className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#0E8A63]/30 bg-[#0E8A63]/95 px-4 py-2.5 text-left text-white shadow-lg backdrop-blur-md transition active:scale-[0.98] dark:border-[#22C58B]/40 dark:bg-[#10B981]/95 dark:text-[#0D1114]"
+          >
+            <div className="min-w-0">
+              <div className="text-[10px] font-bold uppercase tracking-wider opacity-80">
+                {str.sellPrice} · {str.profit} +{formatMoney(calc.totalProfit, settings.currencySymbol)}
+              </div>
+              <div className="text-lg font-extrabold leading-tight">
+                <RollingMoney value={calc.totalSellPrice} currencySymbol={settings.currencySymbol} />
+              </div>
+            </div>
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-black/15">
+              <ArrowDown className="h-4 w-4" />
+            </span>
+          </button>
+        </div>
+      )}
 
       {/* Mobile Bottom Navigation Bar (Android Material 3 style) */}
       <nav
