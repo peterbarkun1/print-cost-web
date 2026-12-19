@@ -59,6 +59,7 @@ import { MaterialSwatchIcon } from "@/components/MaterialSwatchIcon"
 import { CustomSelect } from "@/components/CustomSelect"
 import type { SelectOption } from "@/components/CustomSelect"
 import { SeoFaqSection } from "@/components/SeoFaqSection"
+import { ChangelogSection } from "@/components/ChangelogSection"
 import { UndoToast } from "@/components/UndoToast"
 import type { ToastPayload } from "@/components/UndoToast"
 import { trackEvent } from "@/lib/analytics"
@@ -928,7 +929,7 @@ const HomePage = () => {
   }, [activeTab, settings.language])
 
   return (
-    <div className="min-h-screen overflow-x-hidden pb-24 md:pb-16">
+    <div className="min-h-screen overflow-x-clip pb-24 md:pb-16">
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 border-b border-[#DFE8E5] bg-white/90 backdrop-blur-md dark:border-[#242E36] dark:bg-[#0D1114]/90">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:px-4 sm:py-3 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-3">
@@ -1667,7 +1668,16 @@ const HomePage = () => {
         )}
       </main>
 
-      {activeTab === "calculator" && <SeoFaqSection language={settings.language} />}
+      {activeTab === "calculator" && (
+        <div className="mx-auto mt-10 grid max-w-6xl gap-6 px-4 lg:grid-cols-12">
+          <div className="lg:col-span-7 xl:col-span-8">
+            <SeoFaqSection language={settings.language} />
+          </div>
+          <div className="lg:col-span-5 xl:col-span-4">
+            <ChangelogSection language={settings.language} />
+          </div>
+        </div>
+      )}
 
       {/* Ecosystem & Developer Footer */}
       <footer className="mx-auto mt-12 max-w-6xl border-t border-[#DFE8E5] px-4 pt-6 dark:border-[#242E36]">

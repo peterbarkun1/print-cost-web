@@ -80,15 +80,12 @@ export const SeoFaqSection = ({ language }: SeoFaqSectionProps) => {
   }
 
   return (
-    <section
-      aria-label="FAQ"
-      className="mx-auto mt-10 max-w-6xl px-4"
-    >
+    <section aria-label="FAQ" className="h-full">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
-      <div className="rounded-2xl border border-[#DFE8E5] bg-white/70 p-6 dark:border-[#242E36] dark:bg-[#151B20]/70">
+      <div className="h-full rounded-2xl border border-[#DFE8E5] bg-white/70 p-6 dark:border-[#242E36] dark:bg-[#151B20]/70">
         <h2 className="text-base font-extrabold text-[#101B18] dark:text-[#F2F6F5]">
           {content.title}
         </h2>
