@@ -1384,7 +1384,7 @@ const HomePage = () => {
                 </div>
 
                 {(showAms || showLabor || showHardware || showWaste || showFees || showUrgency) && (
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <div className="mt-4 grid items-end gap-3 sm:grid-cols-2">
                     {showAms && (
                       <div>
                         <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
@@ -1413,7 +1413,7 @@ const HomePage = () => {
                             type="button"
                             onClick={() => setShowSettings(true)}
                             title={str.settingsTitle}
-                            className="cursor-pointer rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-[#0E8A63] underline decoration-dotted underline-offset-2 transition hover:bg-[#D9F3E8]/60 dark:text-[#22C58B] dark:hover:bg-[#103327]"
+                            className="cursor-pointer rounded-md px-1 text-[11px] font-semibold leading-none text-[#0E8A63] underline decoration-dotted underline-offset-2 transition hover:bg-[#D9F3E8]/60 dark:text-[#22C58B] dark:hover:bg-[#103327]"
                           >
                             {formatMoney(settings.laborRate, settings.currencySymbol)}{str.perHourShort}
                           </button>
