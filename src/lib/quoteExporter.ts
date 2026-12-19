@@ -39,6 +39,9 @@ export const buildShortReceipt = (params: QuoteExportParams): string => {
   }
 
   lines.push("━━━━━━━━━━━━━━━")
+  if (calc.discountAmount > 0) {
+    lines.push(`🏷️ ${str.discountLabel}: −${formatMoney(calc.discountAmount, settings.currencySymbol)}`)
+  }
   lines.push(`💰 ${str.receiptToPay}: ${formatMoney(calc.totalSellPrice, settings.currencySymbol)}`)
   if (quantity > 1) {
     lines.push(`   (${formatMoney(calc.unitSellPrice, settings.currencySymbol)} ${str.perUnitLabel})`)
@@ -87,7 +90,12 @@ export const buildFullReceipt = (params: QuoteExportParams): string => {
   lines.push("")
   lines.push(`${str.costPrice}: ${formatMoney(calc.totalCost, currency)}`)
   lines.push("━━━━━━━━━━━━━━━")
-  lines.push(`${str.profit} (+${formatCompactNumber(markupPercent)}%): +${formatMoney(calc.totalProfit, currency)}`)
+  if (calc.discountAmount > 0) {
+    lines.push(`🏷️ ${str.discountLabel}: −${formatMoney(calc.discountAmount, currency)}`)
+  }
+  const profitSign = calc.totalProfit >= 0 ? "+" : ""
+  const markupSign = markupPercent >= 0 ? "+" : ""
+  lines.push(`${str.profit} (${markupSign}${formatCompactNumber(markupPercent)}%): ${profitSign}${formatMoney(calc.totalProfit, currency)}`)
   lines.push("")
   lines.push(`💰 ${str.sellPrice}: ${formatMoney(calc.totalSellPrice, currency)}`)
 
@@ -328,6 +336,17 @@ const renderQuoteCanvas = async (params: QuoteExportParams): Promise<HTMLCanvasE
   ctx.font = "800 58px system-ui, -apple-system, sans-serif"
   ctx.fillText(formatMoney(calc.totalSellPrice, settings.currencySymbol), innerLeft + 38, heroTop + 122)
 
+  if (calc.discountAmount > 0) {
+    ctx.textAlign = "right"
+    ctx.fillStyle = "#FDE68A"
+    ctx.font = "700 24px system-ui, -apple-system, sans-serif"
+    ctx.fillText(
+      `${str.discountLabel}: −${formatMoney(calc.discountAmount, settings.currencySymbol)}`,
+      innerRight - 36,
+      heroTop + 52
+    )
+  }
+
   if (quantity > 1) {
     ctx.textAlign = "right"
     ctx.fillStyle = "rgba(255,255,255,0.9)"
@@ -489,6 +508,7 @@ export const exportQuotePdf = (params: QuoteExportParams): void => {
       <div>
         <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;opacity:0.85;">${escapeHtml(str.receiptToPay)}</div>
         <div style="font-size:34px;font-weight:800;margin-top:4px;">${escapeHtml(formatMoney(calc.totalSellPrice, settings.currencySymbol))}</div>
+        ${calc.discountAmount > 0 ? `<div style="font-size:13px;font-weight:600;color:#fde68a;margin-top:4px;">${escapeHtml(str.discountLabel)}: −${escapeHtml(formatMoney(calc.discountAmount, settings.currencySymbol))}</div>` : ""}
       </div>
       ${quantity > 1 ? `<div style="font-size:15px;opacity:0.9;">${escapeHtml(formatMoney(calc.unitSellPrice, settings.currencySymbol))} ${escapeHtml(str.perUnitLabel)}</div>` : ""}
     </div>

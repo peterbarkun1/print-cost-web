@@ -28,9 +28,18 @@ const RELEASES_RU: {
   modalTitle: "История обновлений",
   entries: [
     {
-      version: "v1.4",
+      version: "v1.5",
       date: "19 дек",
       isNew: true,
+      items: [
+        "3 режима расчёта цены: «Наценка %», «Цена вручную» и «Целевая прибыль»",
+        "Скидка клиенту (% или фиксированная сумма) с отображением в PNG, PDF и текстовом КП",
+        "Быстрые пресеты налога (0% / 6% / 10% / 20%) в один клик"
+      ]
+    },
+    {
+      version: "v1.4",
+      date: "19 дек",
       items: [
         "Автоопределение валюты (₽ / Br / € / $ / zł) и стартовых цен по региону",
         "Налог (%), комиссия площадки/эквайринга, срочность (×1.25–×2), минимальный заказ и округление цены",
@@ -77,9 +86,18 @@ const RELEASES_EN: {
   modalTitle: "Release History",
   entries: [
     {
-      version: "v1.4",
+      version: "v1.5",
       date: "Dec 19",
       isNew: true,
+      items: [
+        "3 pricing modes: Markup %, Manual Client Price & Target Net Profit",
+        "Client discount (% or fixed amount) included in PNG, PDF & text quotes",
+        "1-click quick tax rate presets (0% / 6% / 10% / 20%)"
+      ]
+    },
+    {
+      version: "v1.4",
+      date: "Dec 19",
       items: [
         "Auto-detected regional currency (€ / $ / ₽ / Br / zł) with realistic starter prices",
         "Tax & marketplace fee gross-up, urgency multiplier (×1.25–×2), minimum order & price rounding",

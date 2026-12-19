@@ -19,10 +19,12 @@ import {
   X
 } from "lucide-react"
 import type {
+  DiscountMode,
   Filament,
   HistoryItem,
   MaterialEntry,
   OrderStatus,
+  PricingMode,
   Printer,
   PrintType,
   SlicerParseResult,
@@ -77,6 +79,8 @@ import { deleteCloudAccount, mergeById, pullCloudWorkspace, pushCloudWorkspace }
 type ActiveTab = "calculator" | "materials" | "printers" | "history"
 
 const MARKUP_PRESETS = [50, 100, 150, 200, 300]
+const TAX_PRESETS = [0, 6, 10, 20]
+const DISCOUNT_PERCENT_PRESETS = [5, 10, 15, 20]
 
 const HomePage = () => {
   const [activeTab, setActiveTab] = useState<ActiveTab>("calculator")
@@ -133,6 +137,11 @@ const HomePage = () => {
   const [platformFeeInput, setPlatformFeeInput] = useState("")
   const [urgencyMultiplier, setUrgencyMultiplier] = useState(1)
   const [markupInput, setMarkupInput] = useState(String(DEFAULT_SETTINGS.defaultMarkupPercent))
+  const [pricingMode, setPricingMode] = useState<PricingMode>("markup")
+  const [manualPriceInput, setManualPriceInput] = useState("")
+  const [targetProfitInput, setTargetProfitInput] = useState("")
+  const [discountMode, setDiscountMode] = useState<DiscountMode>("none")
+  const [discountInput, setDiscountInput] = useState("")
 
   const str = useMemo(() => getStrings(settings.language), [settings.language])
 
@@ -556,6 +565,11 @@ const HomePage = () => {
         hardwareCost: showHardware ? parseNumberInput(hardwareCostInput) : 0,
         wastePercent,
         markupPercent,
+        pricingMode,
+        manualSellPrice: parseNumberInput(manualPriceInput),
+        targetProfit: parseNumberInput(targetProfitInput),
+        discountMode,
+        discountValue: parseNumberInput(discountInput),
         quantity,
         taxPercent: effectiveTaxPercent,
         platformFeePercent: effectivePlatformFeePercent,
@@ -582,6 +596,11 @@ const HomePage = () => {
       hardwareCostInput,
       wastePercent,
       markupPercent,
+      pricingMode,
+      manualPriceInput,
+      targetProfitInput,
+      discountMode,
+      discountInput,
       quantity,
       effectiveTaxPercent,
       effectivePlatformFeePercent,
@@ -672,6 +691,11 @@ const HomePage = () => {
     setPurgeWeightInput("")
     setLaborMinutesInput("")
     setHardwareCostInput("")
+    setPricingMode("markup")
+    setManualPriceInput("")
+    setTargetProfitInput("")
+    setDiscountMode("none")
+    setDiscountInput("")
   }
 
   const handleSaveOrder = () => {
@@ -693,7 +717,7 @@ const HomePage = () => {
       wasteCost: calc.wasteCost,
       wastePercent,
       totalCost: calc.totalCost,
-      markup: markupPercent,
+      markup: Number(calc.effectiveMarkupPercent.toFixed(1)),
       profit: calc.totalProfit,
       sellPrice: calc.totalSellPrice,
       date: Date.now(),
@@ -752,7 +776,7 @@ const HomePage = () => {
       cart: getEffectiveCart(),
       calc,
       wastePercent,
-      markupPercent,
+      markupPercent: calc.effectiveMarkupPercent,
       previewDataUrl: parsedFile?.previewDataUrl
     })
     trackEvent("quote_copied_png")
@@ -770,7 +794,7 @@ const HomePage = () => {
       cart: getEffectiveCart(),
       calc,
       wastePercent,
-      markupPercent,
+      markupPercent: calc.effectiveMarkupPercent,
       previewDataUrl: parsedFile?.previewDataUrl
     })
   }
@@ -787,7 +811,7 @@ const HomePage = () => {
       cart: getEffectiveCart(),
       calc,
       wastePercent,
-      markupPercent,
+      markupPercent: calc.effectiveMarkupPercent,
       previewDataUrl: parsedFile?.previewDataUrl
     })
   }
@@ -826,6 +850,9 @@ const HomePage = () => {
     setHoursInput(String(Math.floor(totalMins / 60)))
     setMinutesInput(String(totalMins % 60))
     setMarkupInput(String(item.markup))
+    setPricingMode("markup")
+    setDiscountMode("none")
+    setDiscountInput("")
     setWastePercentInput(String(item.wastePercent))
     setActiveTab("calculator")
   }
@@ -1503,6 +1530,22 @@ const HomePage = () => {
                             placeholder="6"
                             className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
                           />
+                          <div className="mt-1.5 flex flex-wrap gap-1.5">
+                            {TAX_PRESETS.map((preset) => (
+                              <button
+                                key={preset}
+                                type="button"
+                                onClick={() => setTaxPercentInput(String(preset))}
+                                className={`rounded-lg px-2 py-0.5 text-[11px] font-semibold transition active:scale-95 ${
+                                  parseNumberInput(taxPercentInput) === preset && taxPercentInput !== ""
+                                    ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
+                                    : "border border-[#C8D6D1] bg-[#F3F6F5] text-[#5D6F6A] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#93A3AE]"
+                                }`}
+                              >
+                                {preset}%
+                              </button>
+                            ))}
+                          </div>
                         </div>
                         <div>
                           <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
@@ -1551,77 +1594,235 @@ const HomePage = () => {
                 )}
               </section>
 
-              {/* Markup Card */}
+              {/* Pricing & Discount Card */}
               <section className="rounded-2xl border border-[#DFE8E5] bg-white p-5 dark:border-[#242E36] dark:bg-[#151B20]">
-                <div className="mb-3 flex items-center justify-between">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-sm font-bold text-[#101B18] dark:text-[#F2F6F5]">{str.markupTitle}</h2>
-                  <div className="flex items-center gap-1.5">
+                  <div
+                    role="tablist"
+                    aria-label={str.markupTitle}
+                    className="grid w-full grid-cols-3 rounded-xl border border-[#DFE8E5] bg-[#F3F6F5] p-0.5 sm:w-auto dark:border-[#242E36] dark:bg-[#1C242B]"
+                  >
+                    {(
+                      [
+                        { id: "markup", label: str.pricingModeMarkup },
+                        { id: "manual_price", label: str.pricingModeManual },
+                        { id: "target_profit", label: str.pricingModeTargetProfit }
+                      ] as const
+                    ).map((mode) => (
+                      <button
+                        key={mode.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={pricingMode === mode.id}
+                        onClick={() => {
+                          if (mode.id === "manual_price" && !manualPriceInput && calc.priceBeforeDiscount > 0) {
+                            setManualPriceInput(String(Number(calc.priceBeforeDiscount.toFixed(2))))
+                          }
+                          if (mode.id === "target_profit" && !targetProfitInput && calc.totalProfit > 0) {
+                            setTargetProfitInput(String(Number(calc.totalProfit.toFixed(2))))
+                          }
+                          setPricingMode(mode.id)
+                        }}
+                        className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition sm:text-xs ${
+                          pricingMode === mode.id
+                            ? "bg-[#0E8A63] text-white shadow-xs dark:bg-[#22C58B] dark:text-[#0D1114]"
+                            : "text-[#5D6F6A] hover:text-[#101B18] dark:text-[#93A3AE] dark:hover:text-[#F2F6F5]"
+                        }`}
+                      >
+                        {mode.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {pricingMode === "markup" && (
+                  <>
+                    <div className="mb-2 flex items-center justify-end gap-1.5">
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        maxLength={6}
+                        value={markupInput}
+                        onChange={(e) => setMarkupInput(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxMarkupPercent))}
+                        aria-label={str.markupTitle}
+                        className="w-20 rounded-lg border border-[#C8D6D1] bg-[#F3F6F5] px-2.5 py-1 text-right text-sm font-bold text-[#0E8A63] outline-none dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#22C58B]"
+                      />
+                      <span className="text-sm font-bold text-[#5D6F6A] dark:text-[#93A3AE]">%</span>
+                    </div>
+
+                    <div className="relative pt-1">
+                      <div
+                        aria-hidden="true"
+                        style={{
+                          left: `${(Math.min(400, markupPercent) / 400) * 100}%`,
+                          transform: `translateX(-50%) rotate(${markupTilt}deg) scale(${isDraggingMarkup ? 1 : 0.75})`
+                        }}
+                        className={`pointer-events-none absolute -top-7 rounded-lg bg-[#0E8A63] px-2 py-0.5 text-[11px] font-bold text-white shadow-md transition-all duration-150 ease-out dark:bg-[#22C58B] dark:text-[#0D1114] ${
+                          isDraggingMarkup ? "opacity-100" : "opacity-0"
+                        }`}
+                      >
+                        +{Math.round(markupPercent)}%
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={400}
+                        step={5}
+                        value={Math.min(400, markupPercent)}
+                        onPointerDown={() => setIsDraggingMarkup(true)}
+                        onPointerUp={() => {
+                          setIsDraggingMarkup(false)
+                          setMarkupTilt(0)
+                        }}
+                        onPointerCancel={() => {
+                          setIsDraggingMarkup(false)
+                          setMarkupTilt(0)
+                        }}
+                        onBlur={() => {
+                          setIsDraggingMarkup(false)
+                          setMarkupTilt(0)
+                        }}
+                        onChange={(e) => handleMarkupSliderChange(e.target.value)}
+                        aria-label={str.markupTitle}
+                        className="w-full cursor-pointer accent-[#0E8A63] dark:accent-[#22C58B]"
+                      />
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {MARKUP_PRESETS.map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => setMarkupInput(String(preset))}
+                          className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                            markupPercent === preset
+                              ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
+                              : "border border-[#C8D6D1] bg-[#F3F6F5] text-[#5D6F6A] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#93A3AE]"
+                          }`}
+                        >
+                          +{preset}%
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                {pricingMode === "manual_price" && (
+                  <div className="mt-1">
+                    <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                      {str.manualPriceLabel} ({settings.currencySymbol})
+                    </label>
                     <input
                       type="text"
                       inputMode="decimal"
-                      maxLength={6}
-                      value={markupInput}
-                      onChange={(e) => setMarkupInput(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxMarkupPercent))}
-                      aria-label={str.markupTitle}
-                      className="w-20 rounded-lg border border-[#C8D6D1] bg-[#F3F6F5] px-2.5 py-1 text-right text-sm font-bold text-[#0E8A63] outline-none dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#22C58B]"
+                      maxLength={12}
+                      value={manualPriceInput}
+                      onChange={(e) =>
+                        setManualPriceInput(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxManualPrice))
+                      }
+                      placeholder="0"
+                      className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2.5 text-base font-bold text-[#0E8A63] outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#22C58B] dark:focus:border-[#22C58B]"
                     />
-                    <span className="text-sm font-bold text-[#5D6F6A] dark:text-[#93A3AE]">%</span>
                   </div>
-                </div>
+                )}
 
-                <div className="relative pt-1">
-                  <div
-                    aria-hidden="true"
-                    style={{
-                      left: `${(Math.min(400, markupPercent) / 400) * 100}%`,
-                      transform: `translateX(-50%) rotate(${markupTilt}deg) scale(${isDraggingMarkup ? 1 : 0.75})`
-                    }}
-                    className={`pointer-events-none absolute -top-7 rounded-lg bg-[#0E8A63] px-2 py-0.5 text-[11px] font-bold text-white shadow-md transition-all duration-150 ease-out dark:bg-[#22C58B] dark:text-[#0D1114] ${
-                      isDraggingMarkup ? "opacity-100" : "opacity-0"
-                    }`}
-                  >
-                    +{Math.round(markupPercent)}%
+                {pricingMode === "target_profit" && (
+                  <div className="mt-1">
+                    <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                      {str.targetProfitLabel} ({settings.currencySymbol})
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      maxLength={12}
+                      value={targetProfitInput}
+                      onChange={(e) =>
+                        setTargetProfitInput(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxTargetProfit))
+                      }
+                      placeholder="0"
+                      className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2.5 text-base font-bold text-[#0E8A63] outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#22C58B] dark:focus:border-[#22C58B]"
+                    />
                   </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={400}
-                    step={5}
-                    value={Math.min(400, markupPercent)}
-                    onPointerDown={() => setIsDraggingMarkup(true)}
-                    onPointerUp={() => {
-                      setIsDraggingMarkup(false)
-                      setMarkupTilt(0)
-                    }}
-                    onPointerCancel={() => {
-                      setIsDraggingMarkup(false)
-                      setMarkupTilt(0)
-                    }}
-                    onBlur={() => {
-                      setIsDraggingMarkup(false)
-                      setMarkupTilt(0)
-                    }}
-                    onChange={(e) => handleMarkupSliderChange(e.target.value)}
-                    aria-label={str.markupTitle}
-                    className="w-full cursor-pointer accent-[#0E8A63] dark:accent-[#22C58B]"
-                  />
-                </div>
+                )}
 
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {MARKUP_PRESETS.map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setMarkupInput(String(preset))}
-                      className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                        markupPercent === preset
-                          ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
-                          : "border border-[#C8D6D1] bg-[#F3F6F5] text-[#5D6F6A] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#93A3AE]"
-                      }`}
-                    >
-                      +{preset}%
-                    </button>
-                  ))}
+                {/* Discount row */}
+                <div className="mt-4 border-t border-[#DFE8E5] pt-3.5 dark:border-[#242E36]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#5D6F6A] dark:text-[#93A3AE]">
+                      {str.discountLabel}
+                    </span>
+                    <div className="grid grid-cols-3 rounded-xl border border-[#DFE8E5] bg-[#F3F6F5] p-0.5 dark:border-[#242E36] dark:bg-[#1C242B]">
+                      {(
+                        [
+                          { id: "none", label: str.discountNone },
+                          { id: "percent", label: str.discountPercent },
+                          { id: "fixed", label: `${str.discountFixed} (${settings.currencySymbol})` }
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            setDiscountMode(opt.id)
+                            if (opt.id === "none") setDiscountInput("")
+                          }}
+                          className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                            discountMode === opt.id
+                              ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
+                              : "text-[#5D6F6A] hover:text-[#101B18] dark:text-[#93A3AE] dark:hover:text-[#F2F6F5]"
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {discountMode !== "none" && (
+                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                      <div className="relative flex-1 min-w-[140px]">
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          maxLength={10}
+                          value={discountInput}
+                          onChange={(e) =>
+                            setDiscountInput(
+                              sanitizeNumericInput(
+                                e.target.value,
+                                discountMode === "percent" ? 100 : CALC_LIMITS.maxManualPrice
+                              )
+                            )
+                          }
+                          placeholder={discountMode === "percent" ? "10" : "0"}
+                          aria-label={str.discountLabel}
+                          className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-1.5 pr-9 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                        />
+                        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#5D6F6A] dark:text-[#93A3AE]">
+                          {discountMode === "percent" ? "%" : settings.currencySymbol}
+                        </span>
+                      </div>
+                      {discountMode === "percent" && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {DISCOUNT_PERCENT_PRESETS.map((pct) => (
+                            <button
+                              key={pct}
+                              type="button"
+                              onClick={() => setDiscountInput(String(pct))}
+                              className={`rounded-lg px-2 py-1 text-xs font-semibold transition active:scale-95 ${
+                                parseNumberInput(discountInput) === pct
+                                  ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
+                                  : "border border-[#C8D6D1] bg-[#F3F6F5] text-[#5D6F6A] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#93A3AE]"
+                              }`}
+                            >
+                              -{pct}%
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </section>
             </div>
@@ -1639,7 +1840,7 @@ const HomePage = () => {
                 cart={getEffectiveCart()}
                 calc={calc}
                 wastePercent={wastePercent}
-                markupPercent={markupPercent}
+                markupPercent={calc.effectiveMarkupPercent}
                 previewDataUrl={parsedFile?.previewDataUrl}
                 onSaveOrder={handleSaveOrder}
                 onReset={handleReset}

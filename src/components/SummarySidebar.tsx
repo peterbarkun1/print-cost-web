@@ -132,9 +132,19 @@ export const SummarySidebar = ({
               {str.marginLabel}: {formatCompactNumber(calc.marginPercent)}%
             </span>
           </div>
-          <div className="mt-2 break-words text-2xl font-extrabold tracking-tight tabular-nums sm:text-3xl">
+          <div className="mt-2 flex flex-wrap items-baseline gap-2 break-words text-2xl font-extrabold tracking-tight tabular-nums sm:text-3xl">
             <RollingMoney value={calc.totalSellPrice} currencySymbol={currencySymbol} />
+            {calc.discountAmount > 0 && (
+              <span className="text-sm font-semibold line-through text-white/65">
+                {formatMoney(calc.priceBeforeDiscount, currencySymbol)}
+              </span>
+            )}
           </div>
+          {calc.discountAmount > 0 && (
+            <div className="mt-1 text-xs font-semibold text-amber-200">
+              {str.discountLabel}: −{formatMoney(calc.discountAmount, currencySymbol)}
+            </div>
+          )}
           {quantity > 1 && (
             <div className="mt-1 break-words text-xs tabular-nums text-white/85">
               {formatMoney(calc.unitSellPrice, currencySymbol)} {str.perUnitLabel} × {quantity}
@@ -150,10 +160,18 @@ export const SummarySidebar = ({
             </div>
             <div className="min-w-0">
               <div className="truncate text-white/75">
-                {str.profit} (+{formatCompactNumber(markupPercent)}%)
+                {str.profit} ({markupPercent >= 0 ? "+" : ""}{formatCompactNumber(markupPercent)}%)
               </div>
-              <div className="mt-0.5 break-words text-sm font-bold tabular-nums">
-                <RollingMoney value={calc.totalProfit} currencySymbol={currencySymbol} prefix="+" />
+              <div
+                className={`mt-0.5 break-words text-sm font-bold tabular-nums ${
+                  calc.totalProfit < 0 ? "text-rose-200" : ""
+                }`}
+              >
+                <RollingMoney
+                  value={calc.totalProfit}
+                  currencySymbol={currencySymbol}
+                  prefix={calc.totalProfit >= 0 ? "+" : ""}
+                />
               </div>
             </div>
           </div>
@@ -462,6 +480,11 @@ export const SummarySidebar = ({
                       <div className="break-words text-xl font-extrabold leading-tight tabular-nums">
                         {formatMoney(calc.totalSellPrice, currencySymbol)}
                       </div>
+                      {calc.discountAmount > 0 && (
+                        <div className="mt-0.5 text-[10px] font-semibold text-amber-200">
+                          {str.discountLabel}: −{formatMoney(calc.discountAmount, currencySymbol)}
+                        </div>
+                      )}
                     </div>
                     {quantity > 1 && (
                       <div className="break-words text-[11px] font-semibold tabular-nums text-white/90">

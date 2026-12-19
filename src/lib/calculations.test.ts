@@ -144,4 +144,65 @@ describe("calculatePrintCost (parity with Android CalculationUnitTest)", () => {
     assert.equal(res.taxAndFeeCost, 100)
     assert.equal(res.totalProfit, 300)
   })
+
+  it("supports manual_price, target_profit, and percent/fixed discounts", () => {
+    const manualRes = calculatePrintCost({
+      cart: [],
+      pendingWeightGrams: 100,
+      pendingCostPerKg: 1000,
+      purgeWeightGrams: 0,
+      purgeCostPerKg: 0,
+      hours: 1,
+      minutes: 0,
+      watts: 0,
+      kwhRate: 0,
+      printerCost: 0,
+      printerLifespan: 1000,
+      laborRate: 0,
+      laborMinutes: 0,
+      hardwareCost: 0,
+      wastePercent: 0,
+      markupPercent: 100,
+      pricingMode: "manual_price",
+      manualSellPrice: 250,
+      discountMode: "percent",
+      discountValue: 10,
+      quantity: 1
+    })
+
+    // manualSellPrice 250 - 10% (25) = 225, cost = 100, profit = 125
+    assert.equal(manualRes.priceBeforeDiscount, 250)
+    assert.equal(manualRes.discountAmount, 25)
+    assert.equal(manualRes.totalSellPrice, 225)
+    assert.equal(manualRes.totalProfit, 125)
+    assert.equal(manualRes.effectiveMarkupPercent, 125)
+
+    const targetRes = calculatePrintCost({
+      cart: [],
+      pendingWeightGrams: 100,
+      pendingCostPerKg: 1000,
+      purgeWeightGrams: 0,
+      purgeCostPerKg: 0,
+      hours: 1,
+      minutes: 0,
+      watts: 0,
+      kwhRate: 0,
+      printerCost: 0,
+      printerLifespan: 1000,
+      laborRate: 0,
+      laborMinutes: 0,
+      hardwareCost: 0,
+      wastePercent: 0,
+      markupPercent: 0,
+      pricingMode: "target_profit",
+      targetProfit: 100,
+      taxPercent: 20,
+      quantity: 1
+    })
+
+    // cost 100 + targetProfit 100 = 200; gross-up 20% tax -> 250 sell price, 50 tax, 100 exact net profit
+    assert.equal(targetRes.totalSellPrice, 250)
+    assert.equal(targetRes.taxAndFeeCost, 50)
+    assert.equal(targetRes.totalProfit, 100)
+  })
 })

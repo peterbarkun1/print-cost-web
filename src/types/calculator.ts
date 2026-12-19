@@ -4,6 +4,10 @@ export type LanguageCode = "ru" | "be" | "en" | "pl" | "de" | "es" | "zh"
 
 export type OrderStatus = "quote" | "printing" | "ready" | "paid"
 
+export type PricingMode = "markup" | "manual_price" | "target_profit"
+
+export type DiscountMode = "none" | "percent" | "fixed"
+
 export interface Filament {
   id: string
   name: string
@@ -78,6 +82,11 @@ export interface CalculationInput {
   hardwareCost: number
   wastePercent: number
   markupPercent: number
+  pricingMode?: PricingMode
+  manualSellPrice?: number
+  targetProfit?: number
+  discountMode?: DiscountMode
+  discountValue?: number
   quantity: number
   taxPercent?: number
   platformFeePercent?: number
@@ -100,6 +109,9 @@ export interface CalculationResult {
   subtotalCost: number
   wasteCost: number
   taxAndFeeCost: number
+  discountAmount: number
+  priceBeforeDiscount: number
+  effectiveMarkupPercent: number
   unitCost: number
   unitProfit: number
   unitSellPrice: number

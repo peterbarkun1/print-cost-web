@@ -18,7 +18,9 @@ export const CALC_LIMITS = {
   maxMarkupPercent: 10_000,
   maxTaxPercent: 60,
   maxPlatformFeePercent: 70,
-  maxMinOrderPrice: 1_000_000
+  maxMinOrderPrice: 1_000_000,
+  maxManualPrice: 100_000_000,
+  maxTargetProfit: 100_000_000
 } as const
 
 export const clampNumber = (value: number, min: number, max: number): number => {
@@ -120,30 +122,51 @@ export const calculatePrintCost = (input: CalculationInput): CalculationResult =
   const subtotalCost = totalMaterialCost + energyCost + depreciationCost + laborCost + hardwareCost
   const wasteCost = subtotalCost * (clampNumber(input.wastePercent, 0, CALC_LIMITS.maxWastePercent) / 100)
   const unitCost = subtotalCost + wasteCost
-  const baseUnitProfit = unitCost * (clampNumber(input.markupPercent, 0, CALC_LIMITS.maxMarkupPercent) / 100)
+  const totalCost = unitCost * qty
   const urgency = clampNumber(input.urgencyMultiplier ?? 1, 1, 5)
-  const baseTotalSell = (unitCost + baseUnitProfit) * qty * urgency
-
   const taxPct = clampNumber(input.taxPercent ?? 0, 0, CALC_LIMITS.maxTaxPercent)
   const feePct = clampNumber(input.platformFeePercent ?? 0, 0, CALC_LIMITS.maxPlatformFeePercent)
   const combinedFeeRate = Math.min(0.85, (taxPct + feePct) / 100)
-  const priceWithFees = combinedFeeRate > 0 ? baseTotalSell / (1 - combinedFeeRate) : baseTotalSell
-
   const minOrder = clampNumber(input.minOrderPrice ?? 0, 0, CALC_LIMITS.maxMinOrderPrice)
-  const afterMinOrder = priceWithFees > 0 && minOrder > 0 ? Math.max(priceWithFees, minOrder) : priceWithFees
-
   const roundingStep = clampNumber(input.priceRounding ?? 0, 0, 1000)
-  const totalSellPrice =
-    roundingStep > 0 && afterMinOrder > 0
-      ? Math.ceil(afterMinOrder / roundingStep) * roundingStep
-      : afterMinOrder
 
-  const totalCost = unitCost * qty
+  const pricingMode = input.pricingMode ?? "markup"
+  let priceBeforeDiscount = 0
+
+  if (pricingMode === "manual_price") {
+    priceBeforeDiscount = clampNumber(input.manualSellPrice ?? 0, 0, CALC_LIMITS.maxManualPrice)
+  } else {
+    const baseTotalSell =
+      pricingMode === "target_profit"
+        ? totalCost + clampNumber(input.targetProfit ?? 0, 0, CALC_LIMITS.maxTargetProfit)
+        : (unitCost + unitCost * (clampNumber(input.markupPercent, 0, CALC_LIMITS.maxMarkupPercent) / 100)) *
+          qty *
+          urgency
+
+    const priceWithFees = combinedFeeRate > 0 ? baseTotalSell / (1 - combinedFeeRate) : baseTotalSell
+    const afterMinOrder = priceWithFees > 0 && minOrder > 0 ? Math.max(priceWithFees, minOrder) : priceWithFees
+    priceBeforeDiscount =
+      roundingStep > 0 && afterMinOrder > 0
+        ? Math.ceil(afterMinOrder / roundingStep) * roundingStep
+        : afterMinOrder
+  }
+
+  const discountMode = input.discountMode ?? "none"
+  const rawDiscountVal = clampNumber(input.discountValue ?? 0, 0, CALC_LIMITS.maxManualPrice)
+  let discountAmount = 0
+  if (discountMode === "percent") {
+    discountAmount = priceBeforeDiscount * (clampNumber(rawDiscountVal, 0, 100) / 100)
+  } else if (discountMode === "fixed") {
+    discountAmount = Math.min(priceBeforeDiscount, rawDiscountVal)
+  }
+
+  const totalSellPrice = Math.max(0, priceBeforeDiscount - discountAmount)
   const taxAndFeeCost = totalSellPrice * combinedFeeRate
   const totalProfit = totalSellPrice - totalCost - taxAndFeeCost
   const unitSellPrice = totalSellPrice / qty
   const unitProfit = totalProfit / qty
   const marginPercent = totalSellPrice > 0 ? (totalProfit / totalSellPrice) * 100 : 0
+  const effectiveMarkupPercent = totalCost > 0 ? (totalProfit / totalCost) * 100 : 0
 
   return {
     totalHours,
@@ -159,6 +182,9 @@ export const calculatePrintCost = (input: CalculationInput): CalculationResult =
     subtotalCost: subtotalCost * qty,
     wasteCost: wasteCost * qty,
     taxAndFeeCost,
+    discountAmount,
+    priceBeforeDiscount,
+    effectiveMarkupPercent,
     unitCost,
     unitProfit,
     unitSellPrice,
