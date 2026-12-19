@@ -1405,9 +1405,19 @@ const HomePage = () => {
                     )}
                     {showLabor && (
                       <div>
-                        <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
-                          {str.laborMinutesLabel} ({formatMoney(settings.laborRate, settings.currencySymbol)}{str.perHourShort})
-                        </label>
+                        <div className="mb-1 flex items-center justify-between gap-2">
+                          <label className="block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                            {str.laborMinutesLabel}
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => setShowSettings(true)}
+                            title={str.settingsTitle}
+                            className="cursor-pointer rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-[#0E8A63] underline decoration-dotted underline-offset-2 transition hover:bg-[#D9F3E8]/60 dark:text-[#22C58B] dark:hover:bg-[#103327]"
+                          >
+                            {formatMoney(settings.laborRate, settings.currencySymbol)}{str.perHourShort}
+                          </button>
+                        </div>
                         <input
                           type="text"
                           inputMode="decimal"
