@@ -1,5 +1,5 @@
 import JSZip from "jszip"
-import type { SlicerParseResult } from "../types/calculator"
+import type { PrintType, SlicerParseResult } from "../types/calculator"
 
 const parseDurationString = (raw: string): { hours: number; minutes: number } | null => {
   const cleaned = raw.trim()
@@ -200,13 +200,32 @@ export const parse3mfFile = async (file: File): Promise<SlicerParseResult> => {
 export const estimateFromStlVolume = (
   volumeCm3: number,
   infillPercent: number,
-  densityGPerCm3 = 1.24
+  printType: PrintType = "FDM",
+  heightMm?: number
 ): { weightGrams: number; hours: number; minutes: number } => {
   const safeVol = Math.max(0, volumeCm3)
   const clampedInfill = Math.min(100, Math.max(0, infillPercent))
+
+  if (printType === "SLA") {
+    // SLA resin: solid (+15% supports) or hollowed (~48% incl. walls & supports), density ~1.15 g/cm3
+    const effectiveFill = clampedInfill >= 100 ? 1.15 : 0.48
+    const weightGrams = Number((safeVol * 1.15 * effectiveFill).toFixed(1))
+    // SLA print time depends primarily on Z height (0.05 mm layers * ~2.8 s/layer + 10 min base layers)
+    const totalMinutes =
+      heightMm && heightMm > 0
+        ? Math.max(15, Math.round(((heightMm / 0.05) * 2.8) / 60) + 10)
+        : Math.max(15, Math.round((weightGrams / 18) * 60))
+    return {
+      weightGrams,
+      hours: Math.floor(totalMinutes / 60),
+      minutes: totalMinutes % 60
+    }
+  }
+
   const effectiveFill = Math.min(1, 0.25 + 0.75 * (clampedInfill / 100))
-  const weightGrams = Number((safeVol * densityGPerCm3 * effectiveFill).toFixed(1))
-  const totalMinutes = Math.max(10, Math.round((weightGrams / 14) * 60))
+  const weightGrams = Number((safeVol * 1.24 * effectiveFill).toFixed(1))
+  // Modern FDM speed average (~22 g/hour)
+  const totalMinutes = Math.max(10, Math.round((weightGrams / 22) * 60))
   return {
     weightGrams,
     hours: Math.floor(totalMinutes / 60),
@@ -312,7 +331,12 @@ const buildNormalizedMesh = (
   }
 }
 
-export const parseStlBuffer = (buffer: ArrayBuffer, fileName: string, infillPercent = 20): SlicerParseResult => {
+export const parseStlBuffer = (
+  buffer: ArrayBuffer,
+  fileName: string,
+  infillPercent = 20,
+  printType: PrintType = "FDM"
+): SlicerParseResult => {
   const view = new DataView(buffer)
   let totalVolumeMm3 = 0
   let minX = Infinity
@@ -392,7 +416,8 @@ export const parseStlBuffer = (buffer: ArrayBuffer, fileName: string, infillPerc
     return { fileName, format: "stl" }
   }
 
-  const est = estimateFromStlVolume(volumeCm3, infillPercent)
+  const heightMm = Number((maxZ - minZ).toFixed(1))
+  const est = estimateFromStlVolume(volumeCm3, infillPercent, printType, heightMm)
   const stlMesh = buildNormalizedMesh(rawPositions, minX, maxX, minY, maxY, minZ, maxZ)
 
   return {
@@ -404,7 +429,7 @@ export const parseStlBuffer = (buffer: ArrayBuffer, fileName: string, infillPerc
     dimensionsMm: {
       x: Number((maxX - minX).toFixed(1)),
       y: Number((maxY - minY).toFixed(1)),
-      z: Number((maxZ - minZ).toFixed(1))
+      z: heightMm
     },
     weightGrams: est.weightGrams,
     hours: est.hours,
@@ -413,14 +438,14 @@ export const parseStlBuffer = (buffer: ArrayBuffer, fileName: string, infillPerc
   }
 }
 
-export const parseSlicerFile = async (file: File): Promise<SlicerParseResult> => {
+export const parseSlicerFile = async (file: File, printType: PrintType = "FDM"): Promise<SlicerParseResult> => {
   const lowerName = file.name.toLowerCase()
   if (lowerName.endsWith(".3mf")) {
     return parse3mfFile(file)
   }
   if (lowerName.endsWith(".stl")) {
     const buffer = await file.arrayBuffer()
-    return parseStlBuffer(buffer, file.name)
+    return parseStlBuffer(buffer, file.name, printType === "SLA" ? 100 : 20, printType)
   }
   const text = await file.text()
   return parseGcodeText(text, file.name)

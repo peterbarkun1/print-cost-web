@@ -83,67 +83,128 @@ export const CURRENCY_OPTIONS: { symbol: string; label: string }[] = [
   { symbol: "₴", label: "UAH (₴)" }
 ]
 
-export const createStarterFilaments = (): Filament[] => [
-  {
-    id: "starter-pla-black",
-    name: "Matte Black",
-    materialType: "PLA",
-    cost: 55,
-    type: "FDM",
-    color: "#1F2937",
-    spoolWeightGrams: 1000,
-    remainingGrams: 850
-  },
-  {
-    id: "starter-pla-white",
-    name: "Pure White",
-    materialType: "PLA",
-    cost: 55,
-    type: "FDM",
-    color: "#FFFFFF",
-    spoolWeightGrams: 1000,
-    remainingGrams: 1000
-  },
-  {
-    id: "starter-petg-emerald",
-    name: "Emerald Green",
-    materialType: "PETG",
-    cost: 65,
-    type: "FDM",
-    color: "#10B981",
-    spoolWeightGrams: 1000,
-    remainingGrams: 620
-  },
-  {
-    id: "starter-sla-grey",
-    name: "Standard Grey",
-    materialType: "Resin",
-    cost: 95,
-    type: "SLA",
-    color: "#94A3B8",
-    spoolWeightGrams: 1000,
-    remainingGrams: 750
-  }
-]
+export interface CurrencyPreset {
+  fdmPrice: number
+  petgPrice: number
+  slaPrice: number
+  kwhRate: number
+  laborRate: number
+  fdmPrinterCost: number
+  slaPrinterCost: number
+}
 
-export const createStarterPrinters = (): Printer[] => [
-  {
-    id: "starter-bambu-a1",
-    name: "Bambu Lab A1",
-    power: 150,
-    cost: 1400,
-    lifespan: 3000,
-    type: "FDM"
-  },
-  {
-    id: "starter-elegoo-mars-5",
-    name: "Elegoo Mars 5",
-    power: 72,
-    cost: 950,
-    lifespan: 2000,
-    type: "SLA"
+export const CURRENCY_PRESETS: Record<string, CurrencyPreset> = {
+  Br: { fdmPrice: 55, petgPrice: 65, slaPrice: 95, kwhRate: 0.25, laborRate: 20, fdmPrinterCost: 1400, slaPrinterCost: 950 },
+  "₽": { fdmPrice: 1600, petgPrice: 1900, slaPrice: 2800, kwhRate: 6, laborRate: 600, fdmPrinterCost: 45000, slaPrinterCost: 30000 },
+  $: { fdmPrice: 20, petgPrice: 24, slaPrice: 32, kwhRate: 0.16, laborRate: 20, fdmPrinterCost: 400, slaPrinterCost: 270 },
+  "€": { fdmPrice: 20, petgPrice: 24, slaPrice: 30, kwhRate: 0.3, laborRate: 22, fdmPrinterCost: 399, slaPrinterCost: 270 },
+  zł: { fdmPrice: 75, petgPrice: 90, slaPrice: 120, kwhRate: 1.1, laborRate: 60, fdmPrinterCost: 1600, slaPrinterCost: 1100 },
+  "¥": { fdmPrice: 79, petgPrice: 89, slaPrice: 145, kwhRate: 0.6, laborRate: 50, fdmPrinterCost: 2200, slaPrinterCost: 1500 },
+  "₸": { fdmPrice: 9500, petgPrice: 11500, slaPrice: 16000, kwhRate: 30, laborRate: 3000, fdmPrinterCost: 220000, slaPrinterCost: 150000 },
+  "₴": { fdmPrice: 750, petgPrice: 900, slaPrice: 1300, kwhRate: 4.3, laborRate: 250, fdmPrinterCost: 18000, slaPrinterCost: 12000 }
+}
+
+export const getCurrencyPreset = (symbol: string): CurrencyPreset =>
+  CURRENCY_PRESETS[symbol] ?? CURRENCY_PRESETS.Br
+
+export const detectDefaultCurrency = (): string => {
+  if (typeof Intl === "undefined") return "Br"
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""
+    if (tz === "Europe/Minsk") return "Br"
+    if (
+      tz === "Europe/Moscow" ||
+      tz === "Europe/Kaliningrad" ||
+      tz === "Europe/Samara" ||
+      tz === "Europe/Volgograd" ||
+      tz === "Asia/Yekaterinburg" ||
+      tz === "Asia/Omsk" ||
+      tz === "Asia/Novosibirsk" ||
+      tz === "Asia/Krasnoyarsk" ||
+      tz === "Asia/Irkutsk" ||
+      tz === "Asia/Vladivostok"
+    ) {
+      return "₽"
+    }
+    if (tz === "Europe/Warsaw") return "zł"
+    if (tz === "Europe/Kyiv" || tz === "Europe/Kiev") return "₴"
+    if (tz.startsWith("Asia/Almaty") || tz.startsWith("Asia/Aqtau") || tz.startsWith("Asia/Qyzylorda")) return "₸"
+    if (tz === "Asia/Shanghai" || tz === "Asia/Chongqing" || tz === "Asia/Hong_Kong") return "¥"
+    if (tz.startsWith("America/")) return "$"
+    if (tz.startsWith("Europe/")) return "€"
+  } catch {
+    // Fallback below
   }
-]
+  return "Br"
+}
+
+export const createStarterFilaments = (currencySymbol = "Br"): Filament[] => {
+  const p = getCurrencyPreset(currencySymbol)
+  return [
+    {
+      id: "starter-pla-black",
+      name: "Matte Black",
+      materialType: "PLA",
+      cost: p.fdmPrice,
+      type: "FDM",
+      color: "#1F2937",
+      spoolWeightGrams: 1000,
+      remainingGrams: 850
+    },
+    {
+      id: "starter-pla-white",
+      name: "Pure White",
+      materialType: "PLA",
+      cost: p.fdmPrice,
+      type: "FDM",
+      color: "#FFFFFF",
+      spoolWeightGrams: 1000,
+      remainingGrams: 1000
+    },
+    {
+      id: "starter-petg-emerald",
+      name: "Emerald Green",
+      materialType: "PETG",
+      cost: p.petgPrice,
+      type: "FDM",
+      color: "#10B981",
+      spoolWeightGrams: 1000,
+      remainingGrams: 620
+    },
+    {
+      id: "starter-sla-grey",
+      name: "Standard Grey",
+      materialType: "Resin",
+      cost: p.slaPrice,
+      type: "SLA",
+      color: "#94A3B8",
+      spoolWeightGrams: 1000,
+      remainingGrams: 750
+    }
+  ]
+}
+
+export const createStarterPrinters = (currencySymbol = "Br"): Printer[] => {
+  const p = getCurrencyPreset(currencySymbol)
+  return [
+    {
+      id: "starter-bambu-a1",
+      name: "Bambu Lab A1",
+      power: 150,
+      cost: p.fdmPrinterCost,
+      lifespan: 3000,
+      type: "FDM"
+    },
+    {
+      id: "starter-elegoo-mars-5",
+      name: "Elegoo Mars 5",
+      power: 72,
+      cost: p.slaPrinterCost,
+      lifespan: 2000,
+      type: "SLA"
+    }
+  ]
+}
 
 export const DEFAULT_SETTINGS: WorkshopSettings = {
   language: "ru",

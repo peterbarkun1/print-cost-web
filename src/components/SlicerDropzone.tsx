@@ -3,7 +3,7 @@
 import { useRef, useState } from "react"
 import type { ChangeEvent, DragEvent, KeyboardEvent } from "react"
 import { FileUp, CheckCircle2, AlertCircle, X, Layers, Box } from "lucide-react"
-import type { SlicerParseResult } from "@/types/calculator"
+import type { PrintType, SlicerParseResult } from "@/types/calculator"
 import type { AppStrings } from "@/lib/i18n"
 import { estimateFromStlVolume, parseSlicerFile } from "@/lib/slicerParser"
 import { MAX_SLICER_FILE_BYTES } from "@/lib/security"
@@ -12,6 +12,7 @@ import { StlViewer } from "@/components/StlViewer"
 interface SlicerDropzoneProps {
   str: AppStrings
   parsedFile: SlicerParseResult | null
+  printType: PrintType
   modelColor?: string
   onParsed: (result: SlicerParseResult) => void
   onPreviewSnapshot?: (dataUrl: string) => void
@@ -23,6 +24,7 @@ const STL_INFILL_OPTIONS = [15, 20, 40, 100]
 export const SlicerDropzone = ({
   str,
   parsedFile,
+  printType,
   modelColor,
   onParsed,
   onPreviewSnapshot,
@@ -42,7 +44,7 @@ export const SlicerDropzone = ({
     }
     setIsParsing(true)
     try {
-      const result = await parseSlicerFile(file)
+      const result = await parseSlicerFile(file, printType)
       const hasAnyData =
         result.weightGrams !== undefined ||
         result.hours !== undefined ||
@@ -55,7 +57,7 @@ export const SlicerDropzone = ({
         return
       }
       if (result.format === "stl") {
-        setStlInfill(20)
+        setStlInfill(printType === "SLA" ? 100 : 20)
       }
       onParsed(result)
     } catch {
@@ -68,7 +70,7 @@ export const SlicerDropzone = ({
   const handleInfillSelect = (infill: number) => {
     setStlInfill(infill)
     if (!parsedFile || parsedFile.format !== "stl" || !parsedFile.volumeCm3) return
-    const est = estimateFromStlVolume(parsedFile.volumeCm3, infill)
+    const est = estimateFromStlVolume(parsedFile.volumeCm3, infill, printType, parsedFile.dimensionsMm?.z)
     onParsed({
       ...parsedFile,
       weightGrams: est.weightGrams,

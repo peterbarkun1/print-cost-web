@@ -30,8 +30,11 @@ import type {
 import {
   createStarterFilaments,
   createStarterPrinters,
-  DEFAULT_SETTINGS
+  DEFAULT_SETTINGS,
+  detectDefaultCurrency,
+  getCurrencyPreset
 } from "@/lib/presets"
+import { estimateFromStlVolume } from "@/lib/slicerParser"
 import {
   CALC_LIMITS,
   calculatePrintCost,
@@ -131,6 +134,95 @@ const HomePage = () => {
       setPrintType("SLA")
     }
   }, [])
+
+  // Auto-detect currency & realistic starter prices on first visit (e.g. RUB in Russia, BYN in Belarus, USD/EUR abroad)
+  const hasCheckedLocaleDefaults = useRef(false)
+  useEffect(() => {
+    if (!isSettingsHydrated || hasCheckedLocaleDefaults.current) return
+    hasCheckedLocaleDefaults.current = true
+    const hasSavedSettings = window.localStorage.getItem("pcc_settings_v1") !== null
+    if (hasSavedSettings) {
+      const p = getCurrencyPreset(settings.currencySymbol)
+      setCustomCostPerKg(String(printType === "SLA" ? p.slaPrice : p.fdmPrice))
+      setCustomPrinterCost(String(printType === "SLA" ? p.slaPrinterCost : p.fdmPrinterCost))
+      return
+    }
+    const detected = detectDefaultCurrency()
+    if (detected === DEFAULT_SETTINGS.currencySymbol) return
+    const preset = getCurrencyPreset(detected)
+    setSettings({
+      ...DEFAULT_SETTINGS,
+      currencySymbol: detected,
+      electricityRate: preset.kwhRate,
+      laborRate: preset.laborRate
+    })
+    setFilaments(createStarterFilaments(detected))
+    setPrinters(createStarterPrinters(detected))
+    setCustomCostPerKg(String(preset.fdmPrice))
+    setCustomPrinterCost(String(preset.fdmPrinterCost))
+  }, [isSettingsHydrated, printType, setFilaments, setPrinters, setSettings, settings.currencySymbol])
+
+  const handleSettingsChange = (next: WorkshopSettings) => {
+    if (next.currencySymbol !== settings.currencySymbol) {
+      const oldPreset = getCurrencyPreset(settings.currencySymbol)
+      const newPreset = getCurrencyPreset(next.currencySymbol)
+      const updatedSettings: WorkshopSettings = {
+        ...next,
+        electricityRate:
+          next.electricityRate === oldPreset.kwhRate ? newPreset.kwhRate : next.electricityRate,
+        laborRate: next.laborRate === oldPreset.laborRate ? newPreset.laborRate : next.laborRate
+      }
+      setSettings(updatedSettings)
+      setCustomCostPerKg(String(printType === "SLA" ? newPreset.slaPrice : newPreset.fdmPrice))
+      setCustomPrinterCost(String(printType === "SLA" ? newPreset.slaPrinterCost : newPreset.fdmPrinterCost))
+      setFilaments((prev) =>
+        prev.map((f) => {
+          if (f.id === "starter-pla-black" || f.id === "starter-pla-white") return { ...f, cost: newPreset.fdmPrice }
+          if (f.id === "starter-petg-emerald") return { ...f, cost: newPreset.petgPrice }
+          if (f.id === "starter-sla-grey") return { ...f, cost: newPreset.slaPrice }
+          return f
+        })
+      )
+      setPrinters((prev) =>
+        prev.map((p) => {
+          if (p.id === "starter-bambu-a1") return { ...p, cost: newPreset.fdmPrinterCost }
+          if (p.id === "starter-elegoo-mars-5") return { ...p, cost: newPreset.slaPrinterCost }
+          return p
+        })
+      )
+      return
+    }
+    setSettings(next)
+  }
+
+  const handlePrintTypeChange = (nextType: PrintType) => {
+    setPrintType(nextType)
+    setSelectedFilamentId("custom")
+    setSelectedPrinterId("custom")
+    const preset = getCurrencyPreset(settings.currencySymbol)
+    setCustomCostPerKg(String(nextType === "SLA" ? preset.slaPrice : preset.fdmPrice))
+    setCustomPrinterCost(String(nextType === "SLA" ? preset.slaPrinterCost : preset.fdmPrinterCost))
+    setCustomWatts(nextType === "SLA" ? "72" : "150")
+    setCustomLifespan(nextType === "SLA" ? "2000" : "3000")
+
+    if (parsedFile?.format === "stl" && parsedFile.volumeCm3 !== undefined) {
+      const est = estimateFromStlVolume(
+        parsedFile.volumeCm3,
+        nextType === "SLA" ? 100 : 20,
+        nextType,
+        parsedFile.dimensionsMm?.z
+      )
+      setParsedFile({
+        ...parsedFile,
+        weightGrams: est.weightGrams,
+        hours: est.hours,
+        minutes: est.minutes
+      })
+      setWeightInput(String(est.weightGrams))
+      setHoursInput(String(est.hours))
+      setMinutesInput(String(est.minutes))
+    }
+  }
 
   useEffect(() => {
     const root = document.documentElement
@@ -897,11 +989,7 @@ const HomePage = () => {
                   key={t}
                   type="button"
                   tabIndex={activeTab === "calculator" ? 0 : -1}
-                  onClick={() => {
-                    setPrintType(t)
-                    setSelectedFilamentId("custom")
-                    setSelectedPrinterId("custom")
-                  }}
+                  onClick={() => handlePrintTypeChange(t)}
                   className={`relative z-10 rounded-lg px-2 py-1 text-[11px] font-bold transition-colors duration-200 sm:px-2.5 sm:text-xs ${
                     printType === t
                       ? "text-white dark:text-[#0D1114]"
@@ -964,6 +1052,7 @@ const HomePage = () => {
               <SlicerDropzone
                 str={str}
                 parsedFile={parsedFile}
+                printType={printType}
                 modelColor={activeFilament?.color ?? "#22C58B"}
                 onParsed={handleParsedFile}
                 onPreviewSnapshot={(dataUrl) =>
@@ -1582,7 +1671,7 @@ const HomePage = () => {
         <SettingsModal
           str={str}
           settings={settings}
-          onChange={setSettings}
+          onChange={handleSettingsChange}
           onClose={() => setShowSettings(false)}
           onExportBackup={handleExportBackup}
           onImportBackup={(file) => void handleImportBackup(file)}
