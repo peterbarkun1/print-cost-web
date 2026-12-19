@@ -61,6 +61,9 @@ export const metadata: Metadata = {
       "c2fa842e21a70996"
     ]
   },
+  other: {
+    "printables:app": "https://www.printables.com/app/BRXJXNn"
+  },
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
