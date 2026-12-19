@@ -15,125 +15,377 @@ interface ReleaseEntry {
   items: string[]
 }
 
-const RELEASES_RU: {
+interface ChangelogContent {
   title: string
   subtitle: string
   allVersionsBtn: string
   modalTitle: string
   entries: ReleaseEntry[]
-} = {
-  title: "Что нового",
-  subtitle: "Последнее обновление",
-  allVersionsBtn: "Вся история версий",
-  modalTitle: "История обновлений",
-  entries: [
-    {
-      version: "v1.5",
-      date: "19 дек",
-      isNew: true,
-      items: [
-        "3 режима расчёта цены: «Наценка %», «Цена вручную» и «Целевая прибыль»",
-        "Скидка клиенту (% или фиксированная сумма) с отображением в PNG, PDF и текстовом КП",
-        "Быстрые пресеты налога (0% / 6% / 10% / 20%) в один клик"
-      ]
-    },
-    {
-      version: "v1.4",
-      date: "19 дек",
-      items: [
-        "Автоопределение валюты (₽ / Br / € / $ / zł) и стартовых цен по региону",
-        "Налог (%), комиссия площадки/эквайринга, срочность (×1.25–×2), минимальный заказ и округление цены",
-        "Точная оценка времени .STL для SLA по высоте модели (Z)"
-      ]
-    },
-    {
-      version: "v1.3",
-      date: "18 дек",
-      items: [
-        "Интерактивный 3D-просмотрщик .STL в браузере с синхронизацией цвета катушки и авто-скриншотом в КП",
-        "Одометр цены, интерактивная полоска себестоимости и плавные анимации"
-      ]
-    },
-    {
-      version: "v1.2",
-      date: "17 дек",
-      items: [
-        "7 языков (включая беларускую мову и китайский) и 8 валют",
-        "Тираж + параллельная печать на нескольких принтерах, бренды филаментов и Undo при удалении"
-      ]
-    },
-    {
-      version: "v1.1",
-      date: "16 дек",
-      items: [
-        "Облачная синхронизация (ПК ↔ Android ↔ iOS PWA) через Email и Google",
-        "Экспорт PNG-карточки в буфер обмена в 1 клик и КП в A4 PDF"
-      ]
-    }
-  ]
 }
 
-const RELEASES_EN: {
-  title: string
-  subtitle: string
-  allVersionsBtn: string
-  modalTitle: string
-  entries: ReleaseEntry[]
-} = {
-  title: "What’s New",
-  subtitle: "Latest update",
-  allVersionsBtn: "Full version history",
-  modalTitle: "Release History",
-  entries: [
-    {
-      version: "v1.5",
-      date: "Dec 19",
-      isNew: true,
-      items: [
-        "3 pricing modes: Markup %, Manual Client Price & Target Net Profit",
-        "Client discount (% or fixed amount) included in PNG, PDF & text quotes",
-        "1-click quick tax rate presets (0% / 6% / 10% / 20%)"
-      ]
-    },
-    {
-      version: "v1.4",
-      date: "Dec 19",
-      items: [
-        "Auto-detected regional currency (€ / $ / ₽ / Br / zł) with realistic starter prices",
-        "Tax & marketplace fee gross-up, urgency multiplier (×1.25–×2), minimum order & price rounding",
-        "Z-height based print time estimation for SLA resin .STL files"
-      ]
-    },
-    {
-      version: "v1.3",
-      date: "Dec 18",
-      items: [
-        "Interactive WebGL 3D .STL viewer synced with spool color + automatic PNG/PDF quote snapshot",
-        "Rolling odometer price digits, interactive cost breakdown bar & spring micro-interactions"
-      ]
-    },
-    {
-      version: "v1.2",
-      date: "Dec 17",
-      items: [
-        "7 interface languages & 8 currencies",
-        "Batch quantity, parallel printers wall-clock time, filament brands & 5s Undo delete toast"
-      ]
-    },
-    {
-      version: "v1.1",
-      date: "Dec 16",
-      items: [
-        "Cross-platform Cloud Sync (Web ↔ Android ↔ iOS PWA) via Email & Google",
-        "1-click clipboard PNG quote cards & A4 PDF export"
-      ]
-    }
-  ]
+const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
+  ru: {
+    title: "Что нового",
+    subtitle: "Последнее обновление",
+    allVersionsBtn: "Вся история версий",
+    modalTitle: "История обновлений",
+    entries: [
+      {
+        version: "v1.5",
+        date: "19 дек",
+        isNew: true,
+        items: [
+          "3 режима расчёта цены: «Наценка %», «Цена вручную» и «Целевая прибыль»",
+          "Скидка клиенту (% или фиксированная сумма) с отображением в PNG, PDF и текстовом КП",
+          "Быстрые пресеты налога (0% / 6% / 10% / 20%) в один клик"
+        ]
+      },
+      {
+        version: "v1.4",
+        date: "19 дек",
+        items: [
+          "Автоопределение валюты (₽ / Br / € / $ / zł) и стартовых цен по региону",
+          "Налог (%), комиссия площадки/эквайринга, срочность (×1.25–×2), минимальный заказ и округление цены",
+          "Точная оценка времени .STL для SLA по высоте модели (Z)"
+        ]
+      },
+      {
+        version: "v1.3",
+        date: "18 дек",
+        items: [
+          "Интерактивный 3D-просмотрщик .STL в браузере с синхронизацией цвета катушки и авто-скриншотом в КП",
+          "Одометр цены, интерактивная полоска себестоимости и плавные анимации"
+        ]
+      },
+      {
+        version: "v1.2",
+        date: "17 дек",
+        items: [
+          "7 языков (включая беларускую мову и китайский) и 8 валют",
+          "Тираж + параллельная печать на нескольких принтерах, бренды филаментов и Undo при удалении"
+        ]
+      },
+      {
+        version: "v1.1",
+        date: "16 дек",
+        items: [
+          "Облачная синхронизация (ПК ↔ Android ↔ iOS PWA) через Email и Google",
+          "Экспорт PNG-карточки в буфер обмена в 1 клик и КП в A4 PDF"
+        ]
+      }
+    ]
+  },
+  be: {
+    title: "Што новага",
+    subtitle: "Апошняе абнаўленне",
+    allVersionsBtn: "Уся гісторыя версій",
+    modalTitle: "Гісторыя абнаўленняў",
+    entries: [
+      {
+        version: "v1.5",
+        date: "19 снеж",
+        isNew: true,
+        items: [
+          "3 рэжымы разліку цаны: «Нацэнка %», «Цана ўручную» і «Мэтавы прыбытак»",
+          "Зніжка кліенту (% або фіксаваная сума) з адлюстраваннем у PNG, PDF і тэкставым КП",
+          "Хуткія прэсеты падатку (0% / 6% / 10% / 20%) у адзін клік"
+        ]
+      },
+      {
+        version: "v1.4",
+        date: "19 снеж",
+        items: [
+          "Аўтавызначэнне валюты (Br / ₽ / € / $ / zł) і стартавых цэн па рэгіёне",
+          "Падатак (%), камісія пляцоўкі, тэрміновасць (×1.25–×2), мінімальная замова і акругленне цаны",
+          "Дакладная ацэнка часу .STL для SLA па вышыні мадэлі (Z)"
+        ]
+      },
+      {
+        version: "v1.3",
+        date: "18 снеж",
+        items: [
+          "Інтэрактыўны 3D-прагляднік .STL у браўзеры з колерам шпулі і аўта-скрыншотам у КП",
+          "Адометр цаны, інтэрактыўная паласа сабекошту і плаўныя анімацыі"
+        ]
+      },
+      {
+        version: "v1.2",
+        date: "17 снеж",
+        items: [
+          "7 моў (уключаючы беларускую і кітайскую) і 8 валют",
+          "Тыраж + паралельны друк на некалькіх прынтарах, брэнды філаментаў і Undo пры выдаленні"
+        ]
+      },
+      {
+        version: "v1.1",
+        date: "16 снеж",
+        items: [
+          "Воблачная сінхранізацыя (ПК ↔ Android ↔ iOS PWA) праз Email і Google",
+          "Экспарт PNG-карткі ў буфер абмену ў 1 клік і КП у A4 PDF"
+        ]
+      }
+    ]
+  },
+  en: {
+    title: "What’s New",
+    subtitle: "Latest update",
+    allVersionsBtn: "Full version history",
+    modalTitle: "Release History",
+    entries: [
+      {
+        version: "v1.5",
+        date: "Dec 19",
+        isNew: true,
+        items: [
+          "3 pricing modes: Markup %, Manual Client Price & Target Net Profit",
+          "Client discount (% or fixed amount) included in PNG, PDF & text quotes",
+          "1-click quick tax rate presets (0% / 6% / 10% / 20%)"
+        ]
+      },
+      {
+        version: "v1.4",
+        date: "Dec 19",
+        items: [
+          "Auto-detected regional currency (€ / $ / ₽ / Br / zł) with realistic starter prices",
+          "Tax & marketplace fee gross-up, urgency multiplier (×1.25–×2), minimum order & price rounding",
+          "Z-height based print time estimation for SLA resin .STL files"
+        ]
+      },
+      {
+        version: "v1.3",
+        date: "Dec 18",
+        items: [
+          "Interactive WebGL 3D .STL viewer synced with spool color + automatic PNG/PDF quote snapshot",
+          "Rolling odometer price digits, interactive cost breakdown bar & spring micro-interactions"
+        ]
+      },
+      {
+        version: "v1.2",
+        date: "Dec 17",
+        items: [
+          "7 interface languages & 8 currencies",
+          "Batch quantity, parallel printers wall-clock time, filament brands & 5s Undo delete toast"
+        ]
+      },
+      {
+        version: "v1.1",
+        date: "Dec 16",
+        items: [
+          "Cross-platform Cloud Sync (Web ↔ Android ↔ iOS PWA) via Email & Google",
+          "1-click clipboard PNG quote cards & A4 PDF export"
+        ]
+      }
+    ]
+  },
+  pl: {
+    title: "Co nowego",
+    subtitle: "Ostatnia aktualizacja",
+    allVersionsBtn: "Pełna historia wersji",
+    modalTitle: "Historia zmian",
+    entries: [
+      {
+        version: "v1.5",
+        date: "19 gru",
+        isNew: true,
+        items: [
+          "3 tryby wyceny: Marża %, Cena ręczna i Docelowy zysk netto",
+          "Rabat dla klienta (% lub kwota) widoczny w PNG, PDF i tekście oferty",
+          "Szybkie stawki podatku (0% / 6% / 10% / 20%) jednym kliknięciem"
+        ]
+      },
+      {
+        version: "v1.4",
+        date: "19 gru",
+        items: [
+          "Automatyczne wykrywanie waluty i cen startowych dla regionu",
+          "Podatki i prowizje platform, pilność (×1.25–×2), minimalne zamówienie i zaokrąglanie ceny",
+          "Szacowanie czasu druku SLA dla plików .STL na podstawie wysokości Z"
+        ]
+      },
+      {
+        version: "v1.3",
+        date: "18 gru",
+        items: [
+          "Interaktywny podgląd 3D .STL w przeglądarce z kolorem szpuli i automatycznym zrzutem do oferty",
+          "Animowane cyfry ceny, interaktywny pasek kosztów i płynne mikro-animacje"
+        ]
+      },
+      {
+        version: "v1.2",
+        date: "17 gru",
+        items: [
+          "7 języków interfejsu i 8 walut",
+          "Nakład, równoległy druk na wielu drukarkach, marki filamentów i cofanie usuwania (Undo)"
+        ]
+      },
+      {
+        version: "v1.1",
+        date: "16 gru",
+        items: [
+          "Synchronizacja w chmurze (Web ↔ Android ↔ iOS PWA) przez Email i Google",
+          "Kopiowanie karty PNG jednym kliknięciem i eksport oferty A4 PDF"
+        ]
+      }
+    ]
+  },
+  de: {
+    title: "Neuigkeiten",
+    subtitle: "Letztes Update",
+    allVersionsBtn: "Vollständiger Verlauf",
+    modalTitle: "Versionsverlauf",
+    entries: [
+      {
+        version: "v1.5",
+        date: "19. Dez",
+        isNew: true,
+        items: [
+          "3 Preismodi: Aufschlag %, Festpreis & Zielgewinn",
+          "Kundenrabatt (% oder Betrag) in PNG-, PDF- und Text-Angeboten",
+          "Schnellauswahl für Steuersätze (0 % / 6 % / 10 % / 20 %) mit 1 Klick"
+        ]
+      },
+      {
+        version: "v1.4",
+        date: "19. Dez",
+        items: [
+          "Automatische Währungs- und Startpreis-Erkennung nach Region",
+          "Steuer- & Plattformgebühren, Eilzuschlag (×1,25–×2), Mindestbestellwert & Preisrundung",
+          "Z-Höhen-basierte Druckzeitschätzung für SLA-.STL-Dateien"
+        ]
+      },
+      {
+        version: "v1.3",
+        date: "18. Dez",
+        items: [
+          "Interaktiver 3D-.STL-Viewer im Browser in Spulenfarbe + automatischer Angebots-Screenshot",
+          "Animierte Preisziffern, interaktive Kostenleiste & flüssige Mikro-Animationen"
+        ]
+      },
+      {
+        version: "v1.2",
+        date: "17. Dez",
+        items: [
+          "7 Sprachen & 8 Währungen",
+          "Stückzahl, Paralleldruck auf mehreren Druckern, Filament-Marken & 5s-Rückgängig beim Löschen"
+        ]
+      },
+      {
+        version: "v1.1",
+        date: "16. Dez",
+        items: [
+          "Cloud-Synchronisierung (Web ↔ Android ↔ iOS PWA) via E-Mail & Google",
+          "1-Klick-PNG-Angebotskarte in die Zwischenablage & A4-PDF-Export"
+        ]
+      }
+    ]
+  },
+  es: {
+    title: "Novedades",
+    subtitle: "Última actualización",
+    allVersionsBtn: "Historial completo",
+    modalTitle: "Historial de versiones",
+    entries: [
+      {
+        version: "v1.5",
+        date: "19 dic",
+        isNew: true,
+        items: [
+          "3 modos de precio: Margen %, Precio manual y Beneficio neto objetivo",
+          "Descuento al cliente (% o importe fijo) incluido en PNG, PDF y texto",
+          "Accesos rápidos de impuestos (0% / 6% / 10% / 20%) en un clic"
+        ]
+      },
+      {
+        version: "v1.4",
+        date: "19 dic",
+        items: [
+          "Detección automática de moneda y precios iniciales según tu región",
+          "Impuestos y comisiones de plataforma, urgencia (×1.25–×2), pedido mínimo y redondeo",
+          "Estimación de tiempo SLA para archivos .STL según la altura Z"
+        ]
+      },
+      {
+        version: "v1.3",
+        date: "18 dic",
+        items: [
+          "Visor 3D .STL interactivo con el color de tu bobina y captura automática en el presupuesto",
+          "Contador animado de precios, barra interactiva de costes y micro-animaciones"
+        ]
+      },
+      {
+        version: "v1.2",
+        date: "17 dic",
+        items: [
+          "7 idiomas y 8 monedas",
+          "Tirada en lote, impresión en paralelo en varias impresoras, marcas de filamento y Deshacer"
+        ]
+      },
+      {
+        version: "v1.1",
+        date: "16 dic",
+        items: [
+          "Sincronización en la nube (Web ↔ Android ↔ iOS PWA) con Email y Google",
+          "Tarjeta PNG al portapapeles en 1 clic y exportación a PDF A4"
+        ]
+      }
+    ]
+  },
+  zh: {
+    title: "更新日志",
+    subtitle: "最新版本",
+    allVersionsBtn: "查看全部版本历史",
+    modalTitle: "版本更新历史",
+    entries: [
+      {
+        version: "v1.5",
+        date: "12月19日",
+        isNew: true,
+        items: [
+          "新增 3 种定价模式：加价率 %、手动定价、目标净利润",
+          "支持客户折扣（百分比或固定金额），自动展示在 PNG、PDF 和文本报价单中",
+          "税率一键快捷预设（0% / 6% / 10% / 20%）"
+        ]
+      },
+      {
+        version: "v1.4",
+        date: "12月19日",
+        items: [
+          "根据地区自动识别默认货币与本地参考价格",
+          "新增税费与平台抽成反推、加急倍率（×1.25–×2）、最低起订价与报价向上取整",
+          "基于模型 Z 轴高度精准估算 SLA 光固化 .STL 打印时间"
+        ]
+      },
+      {
+        version: "v1.3",
+        date: "12月18日",
+        items: [
+          "内置 WebGL 3D .STL 预览器，实时同步耗材颜色并自动生成报价单预览图",
+          "价格滚动数字动效、交互式成本占比条与弹簧微交互"
+        ]
+      },
+      {
+        version: "v1.2",
+        date: "12月17日",
+        items: [
+          "支持 7 种界面语言与 8 种货币",
+          "支持批量打印、多机并行工期计算、耗材品牌管理及 5 秒删除撤销"
+        ]
+      },
+      {
+        version: "v1.1",
+        date: "12月16日",
+        items: [
+          "支持邮箱与 Google 登录，跨平台云同步（网页 ↔ Android ↔ iOS PWA）",
+          "一键复制 PNG 报价卡片到剪贴板，支持导出 A4 PDF"
+        ]
+      }
+    ]
+  }
 }
 
 export const ChangelogSection = ({ language }: ChangelogSectionProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const content = language === "ru" || language === "be" ? RELEASES_RU : RELEASES_EN
+  const content = RELEASES_BY_LANG[language] ?? RELEASES_BY_LANG.en
   const latest = content.entries[0]
 
   useEffect(() => {

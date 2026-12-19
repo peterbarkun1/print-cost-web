@@ -14,57 +14,179 @@ interface FaqItem {
   a: string
 }
 
-const FAQ_RU: { title: string; subtitle: string; items: FaqItem[] } = {
-  title: "Калькулятор себестоимости 3D-печати онлайн (STL, 3MF, GCODE)",
-  subtitle:
-    "Бесплатный инструмент для 3D-мастерских и мини-ферм: точный расчёт FDM и SLA печати с учётом AMS-продувки, электроэнергии, амортизации принтера, ручной обработки и процента брака.",
-  items: [
-    {
-      q: "Как рассчитать стоимость 3D-печати из .STL, .3MF или .GCODE файла?",
-      a: "Просто перетащите файл из Bambu Studio, OrcaSlicer, PrusaSlicer, Cura или сырой .STL в область загрузки. Вес пластика, вес AMS-продувки, время печати, габариты и превью модели извлекаются локально прямо в браузере — ваши 3D-модели никуда не отправляются."
-    },
-    {
-      q: "Учитывает ли калькулятор продувку AMS и многоцветную печать?",
-      a: "Да. Вы можете добавить несколько катушек/цветов в мульти-сборку и указать вес отходов продувки (AMS / MMU flush tower) — он автоматически включается в себестоимость материала."
-    },
-    {
-      q: "Как отправить коммерческое предложение (КП) клиенту?",
-      a: "В правой панели нажмите «Текст клиенту» для вставки в Telegram/Avito/Куфар, «КП в PDF» для печатного документа или скопируйте готовую PNG-карточку в буфер обмена в 1 клик. В настройках можно добавить логотип и контакты вашей мастерской."
-    },
-    {
-      q: "Можно ли синхронизировать катушки и заказы с телефоном (Android / iPhone)?",
-      a: "Да. Войдите по Email или через Google в правом верхнем углу — ваши катушки, принтеры и история заказов синхронизируются между ПК, Android-приложением 3D Cost & Profit и iPhone (устанавливается как PWA через Safari → На экран Домой)."
-    }
-  ]
+interface FaqContent {
+  title: string
+  subtitle: string
+  items: FaqItem[]
 }
 
-const FAQ_EN: { title: string; subtitle: string; items: FaqItem[] } = {
-  title: "Free Online 3D Print Cost Calculator (.STL, .3MF, .GCODE)",
-  subtitle:
-    "Built for 3D printing businesses, print farms, and makers: calculate FDM & SLA costs including AMS purge waste, electricity, printer depreciation, labor, hardware, and failure risk.",
-  items: [
-    {
-      q: "How do I calculate 3D printing cost from an .STL, .3MF, or .GCODE file?",
-      a: "Drag and drop any sliced .3mf or .gcode file (Bambu Studio, OrcaSlicer, PrusaSlicer, Cura) or raw .stl mesh into the dropzone. Weight, AMS flush waste, print time, dimensions, and model previews are parsed 100% locally in your browser."
-    },
-    {
-      q: "Does it support multi-color AMS purge waste and SLA resin?",
-      a: "Yes. Switch between FDM and SLA anytime, add multiple spools to a multi-part order, and enable the AMS Purge add-on to include flush tower waste in your exact cost."
-    },
-    {
-      q: "How can I send a branded quote to my client?",
-      a: "Copy a clean client text receipt, export an A4 PDF quote, or copy the 1080px Studio PNG Quote Card straight to your clipboard with your workshop logo and contacts."
-    },
-    {
-      q: "Does it sync across PC, Android, and iOS?",
-      a: "Yes. Sign in optionally with Email or Google to sync your filaments, printers, and order history between this Web app, our Android app on Google Play, and iOS (installable as a standalone PWA via Safari)."
-    }
-  ]
+const FAQ_BY_LANG: Record<LanguageCode, FaqContent> = {
+  ru: {
+    title: "Калькулятор себестоимости 3D-печати онлайн (STL, 3MF, GCODE)",
+    subtitle:
+      "Бесплатный инструмент для 3D-мастерских и мини-ферм: точный расчёт FDM и SLA печати с учётом AMS-продувки, электроэнергии, амортизации принтера, ручной обработки и процента брака.",
+    items: [
+      {
+        q: "Как рассчитать стоимость 3D-печати из .STL, .3MF или .GCODE файла?",
+        a: "Просто перетащите файл из Bambu Studio, OrcaSlicer, PrusaSlicer, Cura или сырой .STL в область загрузки. Вес пластика, вес AMS-продувки, время печати, габариты и превью модели извлекаются локально прямо в браузере — ваши 3D-модели никуда не отправляются."
+      },
+      {
+        q: "Учитывает ли калькулятор продувку AMS и многоцветную печать?",
+        a: "Да. Вы можете добавить несколько катушек/цветов в мульти-сборку и указать вес отходов продувки (AMS / MMU flush tower) — он автоматически включается в себестоимость материала."
+      },
+      {
+        q: "Как отправить коммерческое предложение (КП) клиенту?",
+        a: "В правой панели нажмите «Текст клиенту» для вставки в Telegram/Avito/Куфар, «КП в PDF» для печатного документа или скопируйте готовую PNG-карточку в буфер обмена в 1 клик. В настройках можно добавить логотип и контакты вашей мастерской."
+      },
+      {
+        q: "Можно ли синхронизировать катушки и заказы с телефоном (Android / iPhone)?",
+        a: "Да. Войдите по Email или через Google в правом верхнем углу — ваши катушки, принтеры и история заказов синхронизируются между ПК, Android-приложением 3D Cost & Profit и iPhone (устанавливается как PWA через Safari → На экран Домой)."
+      }
+    ]
+  },
+  be: {
+    title: "Калькулятар сабекошту 3D-друку анлайн (STL, 3MF, GCODE)",
+    subtitle:
+      "Бясплатны інструмент для 3D-майстэрняў і міні-фермаў: дакладны разлік FDM і SLA друку з улікам AMS-прадзьмуўкі, электраэнергіі, амартызацыі прынтара, ручной апрацоўкі і працэнта браку.",
+    items: [
+      {
+        q: "Як разлічыць кошт 3D-друку з файла .STL, .3MF або .GCODE?",
+        a: "Проста перацягніце файл з Bambu Studio, OrcaSlicer, PrusaSlicer, Cura або сыры .STL у зону загрузкі. Вага пластыку, вага AMS-прадзьмуўкі, час друку, габарыты і прэўю мадэлі здабываюцца лакальна прама ў браўзеры — вашы 3D-мадэлі нікуды не адпраўляюцца."
+      },
+      {
+        q: "Ці ўлічвае калькулятар прадзьмуўку AMS і шматколерны друк?",
+        a: "Так. Вы можаце дадаць некалькі шпуль/колераў у мульты-зборку і пазначыць вагу адходаў прадзьмуўкі (AMS / MMU flush tower) — яна аўтаматычна ўключаецца ў сабекошт матэрыялу."
+      },
+      {
+        q: "Як адправіць камерцыйную прапанову (КП) кліенту?",
+        a: "У правай панэлі націсніце «Тэкст кліенту» для ўстаўкі ў Telegram/Куфар, «КП у PDF» для друкаванага дакумента або скапіруйце гатовую PNG-картку ў буфер абмену ў 1 клік. У наладах можна дадаць лагатып і кантакты вашай майстэрні."
+      },
+      {
+        q: "Ці можна сінхранізаваць шпулі і замовы з тэлефонам (Android / iPhone)?",
+        a: "Так. Увайдзіце праз Email або Google у правым верхнім куце — вашы шпулі, прынтары і гісторыя замоў сінхранізуюцца паміж ПК, Android-праграмай 3D Cost & Profit і iPhone (ставіцца як PWA праз Safari → На экран Дадому)."
+      }
+    ]
+  },
+  en: {
+    title: "Free Online 3D Print Cost Calculator (.STL, .3MF, .GCODE)",
+    subtitle:
+      "Built for 3D printing businesses, print farms, and makers: calculate FDM & SLA costs including AMS purge waste, electricity, printer depreciation, labor, hardware, and failure risk.",
+    items: [
+      {
+        q: "How do I calculate 3D printing cost from an .STL, .3MF, or .GCODE file?",
+        a: "Drag and drop any sliced .3mf or .gcode file (Bambu Studio, OrcaSlicer, PrusaSlicer, Cura) or raw .stl mesh into the dropzone. Weight, AMS flush waste, print time, dimensions, and model previews are parsed 100% locally in your browser."
+      },
+      {
+        q: "Does it support multi-color AMS purge waste and SLA resin?",
+        a: "Yes. Switch between FDM and SLA anytime, add multiple spools to a multi-part order, and enable the AMS Purge add-on to include flush tower waste in your exact cost."
+      },
+      {
+        q: "How can I send a branded quote to my client?",
+        a: "Copy a clean client text receipt, export an A4 PDF quote, or copy the 1080px Studio PNG Quote Card straight to your clipboard with your workshop logo and contacts."
+      },
+      {
+        q: "Does it sync across PC, Android, and iOS?",
+        a: "Yes. Sign in optionally with Email or Google to sync your filaments, printers, and order history between this Web app, our Android app on Google Play, and iOS (installable as a standalone PWA via Safari)."
+      }
+    ]
+  },
+  pl: {
+    title: "Darmowy kalkulator kosztów druku 3D online (.STL, .3MF, .GCODE)",
+    subtitle:
+      "Narzędzie dla pracowni i farm druku 3D: dokładna wycena FDM i SLA z uwzględnieniem odpadów AMS, prądu, amortyzacji drukarki, robocizny i ryzyka nieudanego wydruku.",
+    items: [
+      {
+        q: "Jak obliczyć koszt druku 3D z pliku .STL, .3MF lub .GCODE?",
+        a: "Przeciągnij plik z Bambu Studio, OrcaSlicer, PrusaSlicer, Cura lub surowy .STL do strefy ładowania. Waga, odpady AMS, czas druku, wymiary i podgląd modelu są odczytywane w 100% lokalnie w przeglądarce."
+      },
+      {
+        q: "Czy kalkulator obsługuje odpady AMS (druk wielokolorowy) i żywicę SLA?",
+        a: "Tak. Możesz przełączać się między FDM i SLA, dodać wiele szpul do jednego projektu oraz włączyć opcję odpadów AMS / wieży czyszczącej."
+      },
+      {
+        q: "Jak wysłać wycenę klientowi?",
+        a: "Skopiuj gotowy tekst do wiadomości, wyeksportuj ofertę A4 PDF lub skopiuj kartę PNG z logo pracowni i podglądem 3D jednym kliknięciem."
+      },
+      {
+        q: "Czy dane synchronizują się między PC, Androidem i iPhone’em?",
+        a: "Tak. Zaloguj się przez Email lub Google, aby synchronizować szpule, drukarki i historię zamówień między wersją webową, aplikacją Android i iOS PWA."
+      }
+    ]
+  },
+  de: {
+    title: "Kostenloser Online-3D-Druck-Kostenrechner (.STL, .3MF, .GCODE)",
+    subtitle:
+      "Für 3D-Druck-Werkstätten, Print-Farms und Maker: präzise FDM- & SLA-Kalkulation inkl. AMS-Spülabfall, Strom, Drucker-Abschreibung, Arbeitszeit und Ausschussrisiko.",
+    items: [
+      {
+        q: "Wie berechne ich 3D-Druckkosten aus einer .STL-, .3MF- oder .GCODE-Datei?",
+        a: "Ziehe einfach eine geslicte .3mf- oder .gcode-Datei (Bambu Studio, OrcaSlicer, PrusaSlicer, Cura) oder eine rohe .stl-Datei in das Feld. Gewicht, AMS-Abfall, Druckzeit und Vorschau werden zu 100 % lokal im Browser ausgelesen."
+      },
+      {
+        q: "Werden AMS-Mehrfarbdruck und SLA-Resin unterstützt?",
+        a: "Ja. Wechsle jederzeit zwischen FDM und SLA, kombiniere mehrere Spulen in einem Auftrag und aktiviere den AMS-Spülabfall für exakte Materialkosten."
+      },
+      {
+        q: "Wie sende ich meinem Kunden ein professionelles Angebot?",
+        a: "Kopiere einen kompakten Angebotstext, exportiere ein A4-PDF oder kopiere die 1080px-PNG-Angebotskarte mit deinem Werkstatt-Logo direkt in die Zwischenablage."
+      },
+      {
+        q: "Gibt es eine Synchronisierung zwischen PC, Android und iPhone?",
+        a: "Ja. Melde dich optional per E-Mail oder Google an, um Spulen, Drucker und Aufträge zwischen Web, Android-App und iOS-PWA zu synchronisieren."
+      }
+    ]
+  },
+  es: {
+    title: "Calculadora online gratuita de costes de impresión 3D (.STL, .3MF, .GCODE)",
+    subtitle:
+      "Creada para talleres, granjas 3D y makers: calcula costes de FDM y SLA incluyendo purga AMS, electricidad, amortización de impresora, mano de obra y porcentaje de fallos.",
+    items: [
+      {
+        q: "¿Cómo calcular el precio de impresión 3D desde un archivo .STL, .3MF o .GCODE?",
+        a: "Arrastra cualquier archivo de Bambu Studio, OrcaSlicer, PrusaSlicer, Cura o un .STL sin laminar. El peso, purga AMS, tiempo de impresión y vista previa se procesan 100 % localmente en tu navegador."
+      },
+      {
+        q: "¿Incluye purga multicolor AMS e impresión en resina SLA?",
+        a: "Sí. Cambia entre FDM y SLA cuando quieras, añade varias bobinas al mismo pedido y activa el campo de purga AMS para incluir el desperdicio en el coste."
+      },
+      {
+        q: "¿Cómo envío un presupuesto bonito al cliente?",
+        a: "Copia el resumen de texto para WhatsApp/Telegram, exporta un presupuesto en PDF A4 o copia una tarjeta PNG con el logotipo de tu taller en 1 clic."
+      },
+      {
+        q: "¿Se sincroniza entre PC, Android y iPhone?",
+        a: "Sí. Inicia sesión opcionalmente con Email o Google para sincronizar bobinas, impresoras y pedidos entre la web, la app de Android y iOS (PWA desde Safari)."
+      }
+    ]
+  },
+  zh: {
+    title: "免费在线 3D 打印成本计算器 (.STL / .3MF / .GCODE)",
+    subtitle:
+      "专为 3D 打印工作室、农场和创客打造：精准计算 FDM 与 SLA 成本，支持 AMS 换料废料、电费、机器折旧、人工后处理、废品率及税费。",
+    items: [
+      {
+        q: "如何通过 .STL、.3MF 或 .GCODE 文件计算 3D 打印价格？",
+        a: "直接将 Bambu Studio、OrcaSlicer、PrusaSlicer、Cura 切片文件或原始 .STL 拖入上传区即可。重量、AMS 冲刷废料、打印时间与 3D 预览 100% 在浏览器本地解析，模型不会上传到服务器。"
+      },
+      {
+        q: "支持多色 AMS 换料废料和 SLA 光固化树脂吗？",
+        a: "支持。可随时切换 FDM / SLA 模式，在同一订单中添加多卷耗材，并开启 AMS 冲刷废料选项自动计入材料成本。"
+      },
+      {
+        q: "如何快速给客户发送报价单？",
+        a: "一键复制简洁文本发给微信/Telegram 客户，导出 A4 PDF 报价单，或一键复制带工作室 Logo 和 3D 预览图的高清 PNG 报价卡片。"
+      },
+      {
+        q: "支持电脑、Android 和 iPhone 跨设备同步吗？",
+        a: "支持。可使用邮箱或 Google 账号登录，在网页版、Android 客户端和 iPhone（Safari 添加到主屏幕 PWA）之间实时同步耗材、打印机和订单记录。"
+      }
+    ]
+  }
 }
 
 export const SeoFaqSection = ({ language }: SeoFaqSectionProps) => {
   const [openIdx, setOpenIdx] = useState<number | null>(0)
-  const content = language === "ru" || language === "be" ? FAQ_RU : FAQ_EN
+  const content = FAQ_BY_LANG[language] ?? FAQ_BY_LANG.en
 
   const faqJsonLd = {
     "@context": "https://schema.org",
