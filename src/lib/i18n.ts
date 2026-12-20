@@ -72,6 +72,11 @@ export interface AppStrings {
   discountNone: string
   discountPercent: string
   discountFixed: string
+  copyPngCardBtn: string
+  saveToOrdersCta: string
+  sendToPcTitle: string
+  sendToPcBtn: string
+  linkCopiedToast: string
   purgeLabel: string
   purgeCostLabel: string
   laborRateLabel: string
@@ -266,6 +271,11 @@ const ruStrings: AppStrings = {
   discountNone: "Нет",
   discountPercent: "%",
   discountFixed: "Сумма",
+  copyPngCardBtn: "Карточка PNG",
+  saveToOrdersCta: "В заказы",
+  sendToPcTitle: "Удобнее со слайсером на ПК?",
+  sendToPcBtn: "На ПК",
+  linkCopiedToast: "Ссылка скопирована!",
   purgeLabel: "Продувка / башня AMS (г)",
   purgeCostLabel: "Продувка AMS",
   laborRateLabel: "Ставка в час",
@@ -455,6 +465,11 @@ const enStrings: AppStrings = {
   discountNone: "None",
   discountPercent: "%",
   discountFixed: "Amount",
+  copyPngCardBtn: "PNG Card",
+  saveToOrdersCta: "Save order",
+  sendToPcTitle: "Using a slicer on PC?",
+  sendToPcBtn: "Send to PC",
+  linkCopiedToast: "Link copied!",
   purgeLabel: "AMS/MMU Purge Waste (g)",
   purgeCostLabel: "AMS Purge",
   laborRateLabel: "Hourly rate",
@@ -644,6 +659,11 @@ const beStrings: AppStrings = {
   discountNone: "Няма",
   discountPercent: "%",
   discountFixed: "Сума",
+  copyPngCardBtn: "Картка PNG",
+  saveToOrdersCta: "У замовы",
+  sendToPcTitle: "Зручней са слайсерам на ПК?",
+  sendToPcBtn: "На ПК",
+  linkCopiedToast: "Спасылка скапіравана!",
   purgeLabel: "Прадуўка / вежа AMS (г)",
   purgeCostLabel: "Прадуўка AMS",
   laborRateLabel: "Стаўка за гадзіну",
@@ -833,6 +853,11 @@ const plStrings: AppStrings = {
   discountNone: "Brak",
   discountPercent: "%",
   discountFixed: "Kwota",
+  copyPngCardBtn: "Karta PNG",
+  saveToOrdersCta: "Do zamówień",
+  sendToPcTitle: "Używasz slicera na PC?",
+  sendToPcBtn: "Wyślij na PC",
+  linkCopiedToast: "Link skopiowany!",
   purgeLabel: "Odpady AMS / wieża (g)",
   purgeCostLabel: "Czyszczenie AMS",
   laborRateLabel: "Stawka godzinowa",
@@ -1022,6 +1047,11 @@ const deStrings: AppStrings = {
   discountNone: "Keine",
   discountPercent: "%",
   discountFixed: "Betrag",
+  copyPngCardBtn: "PNG-Karte",
+  saveToOrdersCta: "Speichern",
+  sendToPcTitle: "Slicer auf dem PC nutzen?",
+  sendToPcBtn: "An PC senden",
+  linkCopiedToast: "Link kopiert!",
   purgeLabel: "AMS-Spülverlust (g)",
   purgeCostLabel: "AMS-Spülung",
   laborRateLabel: "Stundensatz",
@@ -1211,6 +1241,11 @@ const esStrings: AppStrings = {
   discountNone: "Sin",
   discountPercent: "%",
   discountFixed: "Importe",
+  copyPngCardBtn: "Tarjeta PNG",
+  saveToOrdersCta: "Guardar",
+  sendToPcTitle: "¿Usas laminador en PC?",
+  sendToPcBtn: "Enviar a PC",
+  linkCopiedToast: "¡Enlace copiado!",
   purgeLabel: "Purga AMS / torre (g)",
   purgeCostLabel: "Purga AMS",
   laborRateLabel: "Tarifa por hora",
@@ -1400,6 +1435,11 @@ const zhStrings: AppStrings = {
   discountNone: "无",
   discountPercent: "%",
   discountFixed: "金额",
+  copyPngCardBtn: "PNG 报价卡",
+  saveToOrdersCta: "存入订单",
+  sendToPcTitle: "在电脑上配合切片软件使用？",
+  sendToPcBtn: "发到电脑",
+  linkCopiedToast: "链接已复制！",
   purgeLabel: "AMS 冲刷 / 擦料塔 (克)",
   purgeCostLabel: "AMS 冲刷耗材",
   laborRateLabel: "人工时薪",

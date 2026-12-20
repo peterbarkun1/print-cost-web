@@ -7,6 +7,7 @@ import {
   Copy,
   Download,
   FileText,
+  Image as ImageIcon,
   Printer as PrinterIcon,
   RotateCcw,
   Save
@@ -335,14 +336,39 @@ export const SummarySidebar = ({
                 <span className="truncate">{str.fullReceiptBtn}</span>
               </button>
             </div>
-            <button
-              type="button"
-              onClick={onExportPdf}
-              className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-[#DFE8E5] bg-white px-3 text-xs font-semibold text-[#101B18] transition hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5] dark:hover:border-[#22C58B]"
-            >
-              <PrinterIcon className="h-3.5 w-3.5 shrink-0 text-[#0E8A63] dark:text-[#22C58B]" />
-              {str.exportPdfBtn}
-            </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => handleCopyAction("png", onCopyPng)}
+                className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
+                  copiedKey === "png"
+                    ? "border-[#0E8A63] bg-[#D9F3E8] text-[#0E8A63] dark:border-[#22C58B] dark:bg-[#103327] dark:text-[#22C58B]"
+                    : "border-[#0E8A63]/35 bg-[#D9F3E8]/35 text-[#0E8A63] hover:border-[#0E8A63] hover:bg-[#D9F3E8]/60 dark:border-[#22C58B]/35 dark:bg-[#103327]/50 dark:text-[#22C58B] dark:hover:border-[#22C58B]"
+                }`}
+              >
+                <span className="relative h-3.5 w-3.5 shrink-0">
+                  <ImageIcon
+                    className={`absolute inset-0 h-3.5 w-3.5 transition-all duration-200 ${
+                      copiedKey === "png" ? "scale-50 opacity-0" : "scale-100 opacity-100"
+                    }`}
+                  />
+                  <Check
+                    className={`absolute inset-0 h-3.5 w-3.5 transition-all duration-200 ease-[cubic-bezier(0.34,1.45,0.64,1)] ${
+                      copiedKey === "png" ? "scale-100 opacity-100" : "scale-50 opacity-0"
+                    }`}
+                  />
+                </span>
+                <span className="truncate">{str.copyPngCardBtn}</span>
+              </button>
+              <button
+                type="button"
+                onClick={onExportPdf}
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#DFE8E5] bg-white px-3 text-xs font-semibold text-[#101B18] transition hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5] dark:hover:border-[#22C58B]"
+              >
+                <PrinterIcon className="h-3.5 w-3.5 shrink-0 text-[#0E8A63] dark:text-[#22C58B]" />
+                <span className="truncate">{str.exportPdfBtn}</span>
+              </button>
+            </div>
           </div>
 
           {/* Integrated Client Card Spoiler */}
