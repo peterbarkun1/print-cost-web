@@ -1976,6 +1976,14 @@ const HomePage = () => {
               {str.androidAppLabel}
             </a>
             <a
+              href="https://www.printables.com/app/BRXJXNn-3d-cost-profit-free-3d-print-cost-calculator-stl-3"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#FA6831]/30 bg-[#FA6831]/10 px-2 py-0.5 font-semibold text-[#EA580C] transition hover:border-[#FA6831] hover:bg-[#FA6831]/15 dark:text-[#FB923C]"
+            >
+              Printables Apps <ExternalLink className="h-3 w-3" />
+            </a>
+            <a
               href="https://github.com/peterbarkun1"
               target="_blank"
               rel="noopener noreferrer"
