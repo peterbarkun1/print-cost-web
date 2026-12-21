@@ -76,7 +76,7 @@ import { SettingsModal } from "@/components/SettingsModal"
 import { AuthModal } from "@/components/AuthModal"
 import type { CloudSyncState } from "@/components/AuthModal"
 import { getSupabaseClient } from "@/lib/supabaseClient"
-import { deleteCloudAccount, mergeById, pullCloudWorkspace, pushCloudWorkspace } from "@/lib/cloudSync"
+import { deleteCloudAccount, mergeById, mergeLocalIntoCloud, pullCloudWorkspace, pushCloudWorkspace } from "@/lib/cloudSync"
 
 type ActiveTab = "calculator" | "materials" | "printers" | "history"
 
@@ -328,12 +328,16 @@ const HomePage = () => {
           return
         }
 
-        const nextFilaments = mergeLocal ? mergeById(filaments, remote.filaments) : remote.filaments
-        const nextPrinters = mergeLocal ? mergeById(printers, remote.printers) : remote.printers
+        const nextFilaments = mergeLocal ? mergeLocalIntoCloud(filaments, remote.filaments) : remote.filaments
+        const nextPrinters = mergeLocal ? mergeLocalIntoCloud(printers, remote.printers) : remote.printers
         const nextHistory = (mergeLocal ? mergeById(history, remote.history) : remote.history).sort(
           (a, b) => b.date - a.date
         )
         const nextSettings: WorkshopSettings = { ...settings, ...remote.settings }
+        const hasNewLocalData =
+          nextFilaments.length > remote.filaments.length ||
+          nextPrinters.length > remote.printers.length ||
+          nextHistory.length > remote.history.length
 
         isApplyingRemoteRef.current = true
         lastRemoteUpdatedAtRef.current = remote.updatedAt ?? new Date().toISOString()
@@ -342,7 +346,7 @@ const HomePage = () => {
         setPrinters(nextPrinters)
         setHistory(nextHistory)
 
-        if (mergeLocal) {
+        if (mergeLocal && hasNewLocalData) {
           await pushCloudWorkspace(userId, {
             settings: nextSettings,
             filaments: nextFilaments,

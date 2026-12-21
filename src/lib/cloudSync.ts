@@ -9,10 +9,26 @@ export interface CloudWorkspacePayload {
   updatedAt?: string
 }
 
+const STARTER_ID_PREFIX = "starter-"
+
+export const isStarterPresetId = (id: string): boolean => id.startsWith(STARTER_ID_PREFIX)
+
 export const mergeById = <T extends { id: string }>(localItems: T[], cloudItems: T[]): T[] => {
   const map = new Map<string, T>()
   cloudItems.forEach((item) => map.set(item.id, item))
   localItems.forEach((item) => {
+    if (!map.has(item.id)) {
+      map.set(item.id, item)
+    }
+  })
+  return Array.from(map.values())
+}
+
+export const mergeLocalIntoCloud = <T extends { id: string }>(localItems: T[], cloudItems: T[]): T[] => {
+  const map = new Map<string, T>()
+  cloudItems.forEach((item) => map.set(item.id, item))
+  localItems.forEach((item) => {
+    if (isStarterPresetId(item.id)) return
     if (!map.has(item.id)) {
       map.set(item.id, item)
     }
