@@ -31,9 +31,17 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "История обновлений",
     entries: [
       {
+        version: "v1.6",
+        date: "22 дек",
+        isNew: true,
+        items: [
+          "Запущен Telegram Mini App и бот @my_3d_print_calc_bot — открывайте калькулятор прямо внутри Telegram",
+          "Автоматическая синхронизация темы и полноэкранный режим внутри Telegram WebApp"
+        ]
+      },
+      {
         version: "v1.5",
         date: "19 дек",
-        isNew: true,
         items: [
           "3 режима расчёта цены: «Наценка %», «Цена вручную» и «Целевая прибыль»",
           "Скидка клиенту (% или фиксированная сумма) с отображением в PNG, PDF и текстовом КП",
@@ -82,9 +90,17 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Гісторыя абнаўленняў",
     entries: [
       {
+        version: "v1.6",
+        date: "22 снеж",
+        isNew: true,
+        items: [
+          "Запушчаны Telegram Mini App і бот @my_3d_print_calc_bot — адкрывайце калькулятар прама ў Telegram",
+          "Аўтаматычная сінхранізацыя тэмы і поўнаэкранны рэжым у Telegram WebApp"
+        ]
+      },
+      {
         version: "v1.5",
         date: "19 снеж",
-        isNew: true,
         items: [
           "3 рэжымы разліку цаны: «Нацэнка %», «Цана ўручную» і «Мэтавы прыбытак»",
           "Зніжка кліенту (% або фіксаваная сума) з адлюстраваннем у PNG, PDF і тэкставым КП",
@@ -133,9 +149,17 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Release History",
     entries: [
       {
+        version: "v1.6",
+        date: "Dec 22",
+        isNew: true,
+        items: [
+          "Launched Telegram Mini App & bot @my_3d_print_calc_bot — run the calculator directly inside Telegram",
+          "Automatic theme sync and full-height expansion in Telegram WebApp"
+        ]
+      },
+      {
         version: "v1.5",
         date: "Dec 19",
-        isNew: true,
         items: [
           "3 pricing modes: Markup %, Manual Client Price & Target Net Profit",
           "Client discount (% or fixed amount) included in PNG, PDF & text quotes",
@@ -184,9 +208,17 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Historia zmian",
     entries: [
       {
+        version: "v1.6",
+        date: "22 gru",
+        isNew: true,
+        items: [
+          "Uruchomiono Telegram Mini App i bota @my_3d_print_calc_bot — otwieraj kalkulator bezpośrednio w Telegramie",
+          "Automatyczna synchronizacja motywu i tryb pełnoekranowy w Telegram WebApp"
+        ]
+      },
+      {
         version: "v1.5",
         date: "19 gru",
-        isNew: true,
         items: [
           "3 tryby wyceny: Marża %, Cena ręczna i Docelowy zysk netto",
           "Rabat dla klienta (% lub kwota) widoczny w PNG, PDF i tekście oferty",
@@ -235,9 +267,17 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Versionsverlauf",
     entries: [
       {
+        version: "v1.6",
+        date: "22. Dez",
+        isNew: true,
+        items: [
+          "Telegram Mini App & Bot @my_3d_print_calc_bot gestartet — Rechner direkt in Telegram nutzen",
+          "Automatische Theme-Synchronisierung und Vollbildmodus in Telegram WebApp"
+        ]
+      },
+      {
         version: "v1.5",
         date: "19. Dez",
-        isNew: true,
         items: [
           "3 Preismodi: Aufschlag %, Festpreis & Zielgewinn",
           "Kundenrabatt (% oder Betrag) in PNG-, PDF- und Text-Angeboten",
@@ -286,9 +326,17 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Historial de versiones",
     entries: [
       {
+        version: "v1.6",
+        date: "22 dic",
+        isNew: true,
+        items: [
+          "Lanzamiento de Telegram Mini App y bot @my_3d_print_calc_bot — usa la calculadora directamente en Telegram",
+          "Sincronización automática de tema y modo de pantalla completa en Telegram WebApp"
+        ]
+      },
+      {
         version: "v1.5",
         date: "19 dic",
-        isNew: true,
         items: [
           "3 modos de precio: Margen %, Precio manual y Beneficio neto objetivo",
           "Descuento al cliente (% o importe fijo) incluido en PNG, PDF y texto",
@@ -337,9 +385,17 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "版本更新历史",
     entries: [
       {
+        version: "v1.6",
+        date: "12月22日",
+        isNew: true,
+        items: [
+          "上线 Telegram Mini App 与机器人 @my_3d_print_calc_bot，可直接在 Telegram 内使用计算器",
+          "支持 Telegram WebApp 自动主题同步与全屏展开"
+        ]
+      },
+      {
         version: "v1.5",
         date: "12月19日",
-        isNew: true,
         items: [
           "新增 3 种定价模式：加价率 %、手动定价、目标净利润",
           "支持客户折扣（百分比或固定金额），自动展示在 PNG、PDF 和文本报价单中",

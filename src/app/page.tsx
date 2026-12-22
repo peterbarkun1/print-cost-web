@@ -1984,6 +1984,15 @@ const HomePage = () => {
               Printables Apps <ExternalLink className="h-3 w-3" />
             </a>
             <a
+              href="https://t.me/my_3d_print_calc_bot"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Telegram Bot @my_3d_print_calc_bot"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#229ED9]/30 bg-[#229ED9]/10 px-2 py-0.5 font-semibold text-[#0284C7] transition hover:border-[#229ED9] hover:bg-[#229ED9]/15 dark:text-[#38BDF8]"
+            >
+              Telegram Bot <ExternalLink className="h-3 w-3" />
+            </a>
+            <a
               href="https://github.com/peterbarkun1"
               target="_blank"
               rel="noopener noreferrer"

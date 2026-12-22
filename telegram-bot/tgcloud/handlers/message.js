@@ -81,12 +81,45 @@ const getHelpText = (locale) => {
 const handleMessage = async (message) => {
   if (!message?.chat?.id) return
 
+  const chatId = message.chat.id
   const locale = getLocale(message.from?.language_code)
   const text = (message.text ?? "").trim()
   const isHelp = text.startsWith("/help")
 
+  // Automatically configure the chat Menu Button to open the Mini App
+  try {
+    await api.setChatMenuButton({
+      chat_id: chatId,
+      menu_button: {
+        type: "web_app",
+        text: locale === "ru" ? "Калькулятор 3D" : "3D Calculator",
+        web_app: { url: APP_URL }
+      }
+    })
+  } catch {
+    // Non-fatal if chat type does not support custom menu button
+  }
+
+  // Clear legacy Reply Keyboard from the previous bot version
+  try {
+    const clearMsg = await api.sendMessage({
+      chat_id: chatId,
+      text: "…",
+      disable_notification: true,
+      reply_markup: { remove_keyboard: true }
+    })
+    if (clearMsg?.message_id) {
+      await api.deleteMessage({
+        chat_id: chatId,
+        message_id: clearMsg.message_id
+      })
+    }
+  } catch {
+    // Ignore cleanup errors
+  }
+
   await api.sendMessage({
-    chat_id: message.chat.id,
+    chat_id: chatId,
     text: isHelp ? getHelpText(locale) : getWelcomeText(locale),
     parse_mode: "HTML",
     disable_web_page_preview: true,
