@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import type { ReactNode } from "react"
 import { AnalyticsScripts } from "@/components/Analytics"
+import { TelegramMiniAppBridge } from "@/components/TelegramMiniAppBridge"
 import "./globals.css"
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://3dcostprofit.com"
@@ -120,6 +121,7 @@ const RootLayout = ({ children }: RootLayoutProps) => {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         {children}
+        <TelegramMiniAppBridge />
         <AnalyticsScripts />
       </body>
     </html>
