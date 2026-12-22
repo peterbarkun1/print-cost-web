@@ -1,6 +1,9 @@
 import { api } from "sdk"
 
 const APP_URL = "https://3dcostprofit.com"
+const UTM_BASE = "utm_source=telegram&utm_medium=miniapp&utm_campaign=my_3d_print_calc_bot"
+const MENU_APP_URL = `${APP_URL}/?${UTM_BASE}&utm_content=menu_button`
+const CHAT_APP_URL = `${APP_URL}/?${UTM_BASE}&utm_content=chat_button`
 const PRINTABLES_URL = "https://www.printables.com/app/BRXJXNn-3d-cost-profit-free-3d-print-cost-calculator-stl-3"
 
 const getLocale = (languageCode) => {
@@ -21,7 +24,7 @@ const buildMainKeyboard = (locale) => {
       [
         {
           text: openLabel,
-          web_app: { url: APP_URL }
+          web_app: { url: CHAT_APP_URL }
         }
       ]
     ]
@@ -93,7 +96,7 @@ const handleMessage = async (message) => {
       menu_button: {
         type: "web_app",
         text: locale === "ru" ? "Калькулятор 3D" : "3D Calculator",
-        web_app: { url: APP_URL }
+        web_app: { url: MENU_APP_URL }
       }
     })
   } catch {
