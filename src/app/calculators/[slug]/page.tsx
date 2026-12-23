@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { SeoLandingShell } from "@/components/SeoLandingShell"
 import type { SeoRelatedLink } from "@/components/SeoLandingShell"
 import { getSeoCalculatorBySlug, SEO_CALCULATOR_PAGES } from "@/lib/seoCalculators"
+import { buildSeoHreflangMap } from "@/lib/seoLocales"
 
 interface CalculatorSlugPageProps {
   params: Promise<{ slug: string }>
@@ -25,7 +26,8 @@ export const generateMetadata = async ({ params }: CalculatorSlugPageProps): Pro
     title: config.metaTitle,
     description: config.metaDescription,
     alternates: {
-      canonical: canonicalPath
+      canonical: canonicalPath,
+      languages: buildSeoHreflangMap(config.slug)
     },
     openGraph: {
       type: "website",
@@ -68,6 +70,7 @@ const CalculatorSlugPage = async ({ params }: CalculatorSlugPageProps) => {
   return (
     <SeoLandingShell
       locale="en"
+      slug={config.slug}
       badge={config.badge}
       h1={config.h1}
       subtitle={config.subtitle}

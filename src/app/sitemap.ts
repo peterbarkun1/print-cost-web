@@ -1,17 +1,43 @@
 import type { MetadataRoute } from "next"
 import { SEO_CALCULATOR_PAGES } from "@/lib/seoCalculators"
+import { ALL_SEO_LOCALES, buildSeoHreflangMap, getSeoCalculatorPath } from "@/lib/seoLocales"
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://3dcostprofit.com"
+
+const toAbsoluteAlternates = (relMap: Record<string, string>): Record<string, string> => {
+  const abs: Record<string, string> = {}
+  Object.entries(relMap).forEach(([code, relPath]) => {
+    abs[code] = `${SITE_URL}${relPath}`
+  })
+  return abs
+}
 
 const sitemap = (): MetadataRoute.Sitemap => {
   const now = new Date()
 
-  const englishCalculatorEntries: MetadataRoute.Sitemap = SEO_CALCULATOR_PAGES.map((page) => ({
-    url: `${SITE_URL}/calculators/${page.slug}`,
+  const hubAlternates = toAbsoluteAlternates(buildSeoHreflangMap())
+  const hubEntries: MetadataRoute.Sitemap = ALL_SEO_LOCALES.map((lang) => ({
+    url: `${SITE_URL}${getSeoCalculatorPath(lang)}`,
     lastModified: now,
     changeFrequency: "weekly",
-    priority: page.category === "workflow" ? 0.9 : 0.85
+    priority: lang === "en" ? 0.95 : 0.9,
+    alternates: {
+      languages: hubAlternates
+    }
   }))
+
+  const calculatorEntries: MetadataRoute.Sitemap = SEO_CALCULATOR_PAGES.flatMap((page) => {
+    const slugAlternates = toAbsoluteAlternates(buildSeoHreflangMap(page.slug))
+    return ALL_SEO_LOCALES.map((lang) => ({
+      url: `${SITE_URL}${getSeoCalculatorPath(lang, page.slug)}`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: page.category === "workflow" ? (lang === "en" ? 0.9 : 0.85) : lang === "en" ? 0.85 : 0.8,
+      alternates: {
+        languages: slugAlternates
+      }
+    }))
+  })
 
   return [
     {
@@ -20,13 +46,8 @@ const sitemap = (): MetadataRoute.Sitemap => {
       changeFrequency: "weekly",
       priority: 1
     },
-    {
-      url: `${SITE_URL}/calculators`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.95
-    },
-    ...englishCalculatorEntries,
+    ...hubEntries,
+    ...calculatorEntries,
     {
       url: `${SITE_URL}/stl-calculator`,
       lastModified: now,

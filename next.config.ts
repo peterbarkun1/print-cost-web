@@ -3,7 +3,8 @@ import type { NextConfig } from "next"
 const securityHeaders = [
   {
     key: "Content-Security-Policy",
-    value: "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org"
+    value:
+      "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org; object-src 'none'; base-uri 'self'; form-action 'self'"
   },
   {
     key: "X-Content-Type-Options",

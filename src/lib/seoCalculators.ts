@@ -25,7 +25,7 @@ export interface SeoCalculatorPageConfig {
   relatedSlugs: string[]
 }
 
-interface PrinterSeed {
+export interface PrinterSeed {
   slug: string
   name: string
   brand: string
@@ -39,7 +39,7 @@ interface PrinterSeed {
   relatedSlugs: string[]
 }
 
-const PRINTER_SEEDS: PrinterSeed[] = [
+export const PRINTER_SEEDS: PrinterSeed[] = [
   {
     slug: "bambu-lab-p1s",
     name: "Bambu Lab P1S",

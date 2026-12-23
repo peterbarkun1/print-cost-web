@@ -190,6 +190,10 @@ export interface AppStrings {
   founderPromoTitle: string
   founderSpotsRemaining: string
   founderBadgeLabel: string
+  founderHowToEarnLabel: string
+  founderHowToEarnDesc: string
+  founderPerkLabel: string
+  founderPerkDesc: string
   footerCalculatorsLabel: string
 }
 
@@ -398,6 +402,10 @@ const ruStrings: AppStrings = {
   founderPromoTitle: "Ранний доступ — Вечный Pro бесплатно",
   founderSpotsRemaining: "Осталось {remaining} из {total} бесплатных мест Founder Lifetime. Войдите, чтобы закрепить за собой навсегда.",
   founderBadgeLabel: "Founder Lifetime Pro #{num}",
+  founderHowToEarnLabel: "За что выдаётся",
+  founderHowToEarnDesc: "Навсегда закрепляется за первыми 25 подтверждёнными пользователями 3D Cost & Profit.",
+  founderPerkLabel: "Что даёт",
+  founderPerkDesc: "Пожизненный бесплатный доступ ко всем будущим Pro-функциям: облачный склад, PDF/PNG-сметы со своим лого без водяного знака и витрина заказов.",
   footerCalculatorsLabel: "Все калькуляторы"
 }
 
@@ -596,6 +604,10 @@ const enStrings: AppStrings = {
   founderPromoTitle: "Early Adopter Offer — Free Lifetime Pro",
   founderSpotsRemaining: "{remaining} of {total} free Lifetime Founder spots left. Sign in to lock yours forever.",
   founderBadgeLabel: "Founder Lifetime Pro #{num}",
+  founderHowToEarnLabel: "How to earn",
+  founderHowToEarnDesc: "Permanently awarded to the first 25 verified makers who join 3D Cost & Profit.",
+  founderPerkLabel: "What it unlocks",
+  founderPerkDesc: "Lifetime free access to all upcoming Pro features: cloud spool inventory, white-label PDF/PNG client quotes, and instant shop quote links.",
   footerCalculatorsLabel: "All Calculators"
 }
 
@@ -794,6 +806,10 @@ const beStrings: AppStrings = {
   founderPromoTitle: "Ранні доступ — Вечны Pro бясплатна",
   founderSpotsRemaining: "Засталося {remaining} з {total} бясплатных месцаў Founder Lifetime. Увайдзіце, каб замацаваць назаўжды.",
   founderBadgeLabel: "Founder Lifetime Pro #{num}",
+  founderHowToEarnLabel: "За што выдаецца",
+  founderHowToEarnDesc: "Назаўжды замацоўваецца за першымі 25 пацверджанымі карыстальнікамі 3D Cost & Profit.",
+  founderPerkLabel: "Што дае",
+  founderPerkDesc: "Пажыццёвы бясплатны доступ да ўсіх будучых Pro-функцый: воблачны склад, PDF/PNG-каштарысы са сваім лагатыпам і вітрына заказаў.",
   footerCalculatorsLabel: "Усе калькулятары"
 }
 
@@ -992,6 +1008,10 @@ const plStrings: AppStrings = {
   founderPromoTitle: "Oferta Early Adopter — Darmowy Lifetime Pro",
   founderSpotsRemaining: "Pozostało {remaining} z {total} darmowych miejsc Founder Lifetime. Zaloguj się, aby zachować na zawsze.",
   founderBadgeLabel: "Founder Lifetime Pro #{num}",
+  founderHowToEarnLabel: "Za co przyznawana",
+  founderHowToEarnDesc: "Przyznawana na stałe pierwszym 25 zweryfikowanym twórcom w 3D Cost & Profit.",
+  founderPerkLabel: "Co daje",
+  founderPerkDesc: "Dożywotni darmowy dostęp do wszystkich nadchodzących funkcji Pro: magazyn szpul w chmurze, wyceny PDF/PNG z własnym logo i link wyceny.",
   footerCalculatorsLabel: "Wszystkie kalkulatory"
 }
 
@@ -1190,6 +1210,10 @@ const deStrings: AppStrings = {
   founderPromoTitle: "Early-Adopter-Bonus — Lifetime Pro gratis",
   founderSpotsRemaining: "Noch {remaining} von {total} kostenlosen Founder-Lifetime-Plätzen frei. Melde dich an, um deinen dauerhaft zu sichern.",
   founderBadgeLabel: "Founder Lifetime Pro #{num}",
+  founderHowToEarnLabel: "Wie man es erhält",
+  founderHowToEarnDesc: "Wird dauerhaft an die ersten 25 verifizierten Maker bei 3D Cost & Profit vergeben.",
+  founderPerkLabel: "Vorteile",
+  founderPerkDesc: "Lebenslanger kostenloser Zugang zu allen kommenden Pro-Funktionen: Cloud-Spulenlager, White-Label PDF/PNG-Angebote und Kunden-Angebotslink.",
   footerCalculatorsLabel: "Alle Rechner"
 }
 
@@ -1388,6 +1412,10 @@ const esStrings: AppStrings = {
   founderPromoTitle: "Oferta Early Adopter — Pro de por vida gratis",
   founderSpotsRemaining: "Quedan {remaining} de {total} plazas Founder Lifetime gratis. Inicia sesión para asegurar la tuya para siempre.",
   founderBadgeLabel: "Founder Lifetime Pro #{num}",
+  founderHowToEarnLabel: "Cómo se consigue",
+  founderHowToEarnDesc: "Otorgado para siempre a los primeros 25 makers verificados que se unan a 3D Cost & Profit.",
+  founderPerkLabel: "Qué incluye",
+  founderPerkDesc: "Acceso gratuito de por vida a todas las futuras funciones Pro: inventario en la nube, presupuestos PDF/PNG con tu logo y enlace de cotización.",
   footerCalculatorsLabel: "Todas las calculadoras"
 }
 
@@ -1586,6 +1614,10 @@ const zhStrings: AppStrings = {
   founderPromoTitle: "早期用户福利 — 免费永久 Pro",
   founderSpotsRemaining: "前 {total} 个免费永久创始名额仅剩 {remaining} 席，登录即可永久锁定。",
   founderBadgeLabel: "创始永久 Pro #{num}",
+  founderHowToEarnLabel: "获取条件",
+  founderHowToEarnDesc: "永久授予前 25 位完成邮箱验证并加入 3D Cost & Profit 的创客用户。",
+  founderPerkLabel: "专属权益",
+  founderPerkDesc: "终身免费解锁未来全部 Pro 功能：云端耗材库存同步、无水印自定义 Logo PDF/PNG 报价单及客户在线估价链接。",
   footerCalculatorsLabel: "全部计算器"
 }
 

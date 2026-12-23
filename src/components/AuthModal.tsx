@@ -5,8 +5,10 @@ import type { FormEvent } from "react"
 import Link from "next/link"
 import { Award, Cloud, CloudOff, Gift, LogOut, RefreshCw, Trash2, X } from "lucide-react"
 import type { FounderSpotsStatus, UserEntitlement } from "@/types/calculator"
+import { buildFounderLifetimeBadge, buildFounderPromoBadge } from "@/lib/badges"
 import type { AppStrings } from "@/lib/i18n"
 import { isCloudSyncConfigured } from "@/lib/supabaseClient"
+import { BadgePopover } from "@/components/BadgePopover"
 
 export type CloudSyncState = "local" | "syncing" | "synced"
 
@@ -166,18 +168,32 @@ export const AuthModal = ({
           ) : cloudUserEmail ? (
             <div className="space-y-4">
               <div className="rounded-xl bg-[#F3F6F5] p-3.5 dark:bg-[#1C242B]">
-                <div className="truncate text-sm font-bold text-[#101B18] dark:text-[#F2F6F5]">
+                <div className="ym-hide-content truncate text-sm font-bold text-[#101B18] dark:text-[#F2F6F5]">
                   {cloudUserEmail}
                 </div>
                 <div className="mt-0.5 text-xs text-[#5D6F6A] dark:text-[#93A3AE]">
                   {str.cloudStatusSynced}
                 </div>
                 {userEntitlement?.plan === "founder_lifetime" && (
-                  <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-[#0E8A63]/30 bg-[#D9F3E8] px-2.5 py-1 text-xs font-extrabold text-[#0E8A63] dark:border-[#22C58B]/30 dark:bg-[#103327] dark:text-[#22C58B]">
-                    <Award className="h-3.5 w-3.5 shrink-0" />
-                    <span>
-                      {str.founderBadgeLabel.replace("{num}", String(userEntitlement.founderNumber ?? "1"))}
-                    </span>
+                  <div className="mt-2.5">
+                    <BadgePopover
+                      align="left"
+                      badge={buildFounderLifetimeBadge(str, userEntitlement.founderNumber)}
+                    >
+                      <div
+                        tabIndex={0}
+                        aria-label={str.founderBadgeLabel.replace(
+                          "{num}",
+                          String(userEntitlement.founderNumber ?? "1")
+                        )}
+                        className="inline-flex cursor-help items-center gap-1.5 rounded-lg border border-[#0E8A63]/30 bg-[#D9F3E8] px-2.5 py-1 text-xs font-extrabold text-[#0E8A63] outline-none focus-visible:ring-2 focus-visible:ring-[#0E8A63] dark:border-[#22C58B]/30 dark:bg-[#103327] dark:text-[#22C58B]"
+                      >
+                        <Award className="h-3.5 w-3.5 shrink-0" />
+                        <span>
+                          {str.founderBadgeLabel.replace("{num}", String(userEntitlement.founderNumber ?? "1"))}
+                        </span>
+                      </div>
+                    </BadgePopover>
                   </div>
                 )}
                 {(userEntitlement?.plan === "shop_pro" || userEntitlement?.plan === "maker_pro") && (
@@ -228,25 +244,34 @@ export const AuthModal = ({
           ) : (
             <div className="space-y-4">
               {founderSpots && founderSpots.remaining > 0 && (
-                <div className="rounded-xl border border-[#0E8A63]/30 bg-[#D9F3E8]/65 p-3 dark:border-[#22C58B]/30 dark:bg-[#103327]/75">
-                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#0E8A63] dark:text-[#22C58B]">
-                    <Gift className="h-3.5 w-3.5 shrink-0" />
-                    <span>{str.founderPromoTitle}</span>
+                <BadgePopover
+                  align="left"
+                  badge={buildFounderPromoBadge(str, founderSpots.remaining, founderSpots.total)}
+                >
+                  <div
+                    tabIndex={0}
+                    aria-label={str.founderPromoTitle}
+                    className="w-full cursor-help rounded-xl border border-[#0E8A63]/30 bg-[#D9F3E8]/65 p-3 outline-none focus-visible:ring-2 focus-visible:ring-[#0E8A63] dark:border-[#22C58B]/30 dark:bg-[#103327]/75"
+                  >
+                    <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#0E8A63] dark:text-[#22C58B]">
+                      <Gift className="h-3.5 w-3.5 shrink-0" />
+                      <span>{str.founderPromoTitle}</span>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-[#101B18] dark:text-[#E2ECE9]">
+                      {str.founderSpotsRemaining
+                        .replace("{remaining}", String(founderSpots.remaining))
+                        .replace("{total}", String(founderSpots.total))}
+                    </p>
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/70 dark:bg-[#0D1114]/70">
+                      <div
+                        className="h-full rounded-full bg-[#0E8A63] transition-all dark:bg-[#22C58B]"
+                        style={{
+                          width: `${Math.min(100, Math.round((founderSpots.claimed / Math.max(founderSpots.total, 1)) * 100))}%`
+                        }}
+                      />
+                    </div>
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[#101B18] dark:text-[#E2ECE9]">
-                    {str.founderSpotsRemaining
-                      .replace("{remaining}", String(founderSpots.remaining))
-                      .replace("{total}", String(founderSpots.total))}
-                  </p>
-                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/70 dark:bg-[#0D1114]/70">
-                    <div
-                      className="h-full rounded-full bg-[#0E8A63] transition-all dark:bg-[#22C58B]"
-                      style={{
-                        width: `${Math.min(100, Math.round((founderSpots.claimed / Math.max(founderSpots.total, 1)) * 100))}%`
-                      }}
-                    />
-                  </div>
-                </div>
+                </BadgePopover>
               )}
 
               <p className="text-xs text-[#5D6F6A] dark:text-[#93A3AE]">{str.cloudSyncDesc}</p>

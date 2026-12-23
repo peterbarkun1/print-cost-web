@@ -60,7 +60,7 @@ export const HistoryView = ({
   }))
 
   return (
-    <div className="space-y-4">
+    <div className="ym-hide-content space-y-4">
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-2xl border border-[#DFE8E5] bg-white p-4 dark:border-[#242E36] dark:bg-[#151B20]">
           <div className="text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">{str.historyTotalQuotes}</div>

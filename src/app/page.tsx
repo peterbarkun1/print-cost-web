@@ -55,6 +55,10 @@ import {
   sanitizeNumericInput
 } from "@/lib/calculations"
 import { getStrings } from "@/lib/i18n"
+import { getSeoCalculatorPath } from "@/lib/seoLocales"
+import { buildFounderLifetimeBadge, buildFounderPromoBadge } from "@/lib/badges"
+import { sanitizeImportedWorkspace } from "@/lib/security"
+import { BadgePopover } from "@/components/BadgePopover"
 import {
   buildFullReceipt,
   buildShortReceipt,
@@ -1051,16 +1055,15 @@ const HomePage = () => {
 
   const handleImportBackup = async (file: File) => {
     try {
-      const parsed = JSON.parse(await file.text()) as {
-        settings?: WorkshopSettings
-        filaments?: Filament[]
-        printers?: Printer[]
-        history?: HistoryItem[]
+      const sanitized = sanitizeImportedWorkspace(JSON.parse(await file.text()), settings)
+      if (!sanitized) {
+        triggerToast(str.importErrorToast)
+        return
       }
-      if (parsed.settings) setSettings(parsed.settings)
-      if (Array.isArray(parsed.filaments)) setFilaments(parsed.filaments)
-      if (Array.isArray(parsed.printers)) setPrinters(parsed.printers)
-      if (Array.isArray(parsed.history)) setHistory(parsed.history)
+      if (sanitized.settings) setSettings(sanitized.settings)
+      if (sanitized.filaments) setFilaments(sanitized.filaments)
+      if (sanitized.printers) setPrinters(sanitized.printers)
+      if (sanitized.history) setHistory(sanitized.history)
       triggerToast(str.importSuccessToast)
     } catch {
       triggerToast(str.importErrorToast)
@@ -1245,33 +1248,45 @@ const HomePage = () => {
             </div>
 
             {!cloudUserEmail && founderSpots && founderSpots.remaining > 0 && (
-              <button
-                type="button"
-                onClick={() => setShowAuth(true)}
-                title={str.founderSpotsRemaining
-                  .replace("{remaining}", String(founderSpots.remaining))
-                  .replace("{total}", String(founderSpots.total))}
-                aria-label={str.founderPromoTitle}
-                className="hidden shrink-0 items-center gap-1 rounded-xl border border-[#0E8A63]/35 bg-[#D9F3E8]/80 px-2.5 py-1.5 text-[11px] font-extrabold text-[#0E8A63] transition hover:border-[#0E8A63] lg:inline-flex dark:border-[#22C58B]/35 dark:bg-[#103327] dark:text-[#22C58B]"
-              >
-                <Gift className="h-3.5 w-3.5 shrink-0" />
-                <span>
-                  {founderSpots.remaining}/{founderSpots.total} Pro
-                </span>
-              </button>
+              <div className="hidden lg:inline-flex">
+                <BadgePopover
+                  align="right"
+                  onClick={() => setShowAuth(true)}
+                  badge={buildFounderPromoBadge(str, founderSpots.remaining, founderSpots.total)}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setShowAuth(true)}
+                    aria-label={str.founderPromoTitle}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#0E8A63]/35 bg-[#D9F3E8]/80 px-2.5 py-1.5 text-[11px] font-extrabold text-[#0E8A63] transition hover:border-[#0E8A63] dark:border-[#22C58B]/35 dark:bg-[#103327] dark:text-[#22C58B]"
+                  >
+                    <Gift className="h-3.5 w-3.5 shrink-0" />
+                    <span>
+                      {founderSpots.remaining}/{founderSpots.total} Pro
+                    </span>
+                  </button>
+                </BadgePopover>
+              </div>
             )}
 
             {cloudUserEmail && userEntitlement?.plan === "founder_lifetime" && (
-              <button
-                type="button"
-                onClick={() => setShowAuth(true)}
-                title={str.founderBadgeLabel.replace("{num}", String(userEntitlement.founderNumber ?? "1"))}
-                aria-label={str.founderBadgeLabel.replace("{num}", String(userEntitlement.founderNumber ?? "1"))}
-                className="hidden shrink-0 items-center gap-1 rounded-xl border border-[#0E8A63]/35 bg-[#D9F3E8]/80 px-2.5 py-1.5 text-[11px] font-extrabold text-[#0E8A63] transition hover:border-[#0E8A63] lg:inline-flex dark:border-[#22C58B]/35 dark:bg-[#103327] dark:text-[#22C58B]"
-              >
-                <Award className="h-3.5 w-3.5 shrink-0" />
-                <span>#{userEntitlement.founderNumber ?? 1} Pro</span>
-              </button>
+              <div className="hidden lg:inline-flex">
+                <BadgePopover
+                  align="right"
+                  onClick={() => setShowAuth(true)}
+                  badge={buildFounderLifetimeBadge(str, userEntitlement.founderNumber)}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setShowAuth(true)}
+                    aria-label={str.founderBadgeLabel.replace("{num}", String(userEntitlement.founderNumber ?? "1"))}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#0E8A63]/35 bg-[#D9F3E8]/80 px-2.5 py-1.5 text-[11px] font-extrabold text-[#0E8A63] transition hover:border-[#0E8A63] dark:border-[#22C58B]/35 dark:bg-[#103327] dark:text-[#22C58B]"
+                  >
+                    <Award className="h-3.5 w-3.5 shrink-0" />
+                    <span>#{userEntitlement.founderNumber ?? 1} Pro</span>
+                  </button>
+                </BadgePopover>
+              </div>
             )}
 
             <button
@@ -1369,7 +1384,7 @@ const HomePage = () => {
                       className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
                     />
                   </div>
-                  <div className={quantity > 1 ? "col-span-2 sm:col-span-3" : "col-span-1 sm:col-span-4"}>
+                  <div className={`ym-hide-content ${quantity > 1 ? "col-span-2 sm:col-span-3" : "col-span-1 sm:col-span-4"}`}>
                     <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
                       {str.clientNameLabel}
                     </label>
@@ -2190,7 +2205,7 @@ const HomePage = () => {
               <Mail className="h-3 w-3" /> peterbarkun1@gmail.com
             </a>
             <Link
-              href="/calculators"
+              href={getSeoCalculatorPath(settings.language)}
               className="font-semibold text-[#0E8A63] hover:underline dark:text-[#22C58B]"
             >
               {str.footerCalculatorsLabel}

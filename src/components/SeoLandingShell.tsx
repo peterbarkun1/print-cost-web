@@ -1,5 +1,12 @@
 import Link from "next/link"
-import { ArrowRight, CheckCircle2, Smartphone } from "lucide-react"
+import { ArrowRight, CheckCircle2, Globe, Smartphone } from "lucide-react"
+import type { LanguageCode } from "@/types/calculator"
+import {
+  ALL_SEO_LOCALES,
+  getSeoCalculatorPath,
+  SEO_HUB_STRINGS,
+  SEO_LOCALE_PROFILES
+} from "@/lib/seoLocales"
 
 export interface SeoFaqEntry {
   q: string
@@ -21,7 +28,8 @@ interface SeoLandingShellProps {
   sections: { heading: string; body: string }[]
   faqs: SeoFaqEntry[]
   currentPath: string
-  locale?: "ru" | "en"
+  locale?: LanguageCode
+  slug?: string
   specCards?: { label: string; value: string }[]
   relatedLinks?: SeoRelatedLink[]
 }
@@ -29,8 +37,7 @@ interface SeoLandingShellProps {
 const DEFAULT_RU_RELATED_PAGES: SeoRelatedLink[] = [
   { href: "/stl-calculator", label: "STL Калькулятор (вес и объём)" },
   { href: "/3mf-gcode-calculator", label: "3MF / GCODE + AMS (Bambu & Orca)" },
-  { href: "/sla-resin-calculator", label: "SLA / Фотополимерный расчёт" },
-  { href: "/calculators", label: "All 3D Print Calculators (EN)" }
+  { href: "/sla-resin-calculator", label: "SLA / Фотополимерный расчёт" }
 ]
 
 const DEFAULT_EN_RELATED_PAGES: SeoRelatedLink[] = [
@@ -51,14 +58,16 @@ export const SeoLandingShell = ({
   faqs,
   currentPath,
   locale = "ru",
+  slug,
   specCards,
   relatedLinks
 }: SeoLandingShellProps) => {
-  const isEn = locale === "en"
-  const faqHeading = isEn ? "Frequently Asked Questions" : "FAQ — Частые вопросы"
-  const mainCalcLabel = isEn ? "Main 3D Print Calculator" : "Главный калькулятор"
-  const allCalculatorsLabel = isEn ? "All Calculators" : "Все калькуляторы"
-  const linksToRender = relatedLinks ?? (isEn ? DEFAULT_EN_RELATED_PAGES : DEFAULT_RU_RELATED_PAGES)
+  const hubStr = SEO_HUB_STRINGS[locale] ?? SEO_HUB_STRINGS.en
+  const prof = SEO_LOCALE_PROFILES[locale] ?? SEO_LOCALE_PROFILES.en
+  const homeHref = locale === "ru" && !slug ? "/" : `/?lang=${locale}&currency=${prof.currencyCode}`
+  const hubHref = getSeoCalculatorPath(locale)
+  const linksToRender =
+    relatedLinks ?? (locale === "ru" && !slug ? DEFAULT_RU_RELATED_PAGES : DEFAULT_EN_RELATED_PAGES)
 
   const faqJsonLd = {
     "@context": "https://schema.org",
@@ -75,7 +84,7 @@ export const SeoLandingShell = ({
 
   return (
     <div
-      lang={isEn ? "en" : "ru"}
+      lang={locale}
       className="min-h-screen bg-[#F3F6F5] text-[#101B18] dark:bg-[#0D1114] dark:text-[#F2F6F5]"
     >
       <script
@@ -85,26 +94,55 @@ export const SeoLandingShell = ({
 
       {/* Top Bar */}
       <header className="border-b border-[#DFE8E5] bg-white/90 backdrop-blur-md dark:border-[#242E36] dark:bg-[#0D1114]/90">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-4">
-            <Link href={isEn ? "/?lang=en&currency=USD" : "/"} className="flex items-center gap-2.5">
+            <Link href={homeHref} className="flex items-center gap-2.5">
               <img src="/logo.jpg" alt="3D Cost & Profit" className="h-9 w-9 rounded-xl object-cover" />
               <span className="text-sm font-extrabold">3D Cost &amp; Profit</span>
             </Link>
             <Link
-              href="/calculators"
-              className="hidden text-xs font-semibold text-[#5D6F6A] hover:text-[#0E8A63] sm:inline dark:text-[#93A3AE] dark:hover:text-[#22C58B]"
+              href={hubHref}
+              className="hidden text-xs font-semibold text-[#5D6F6A] hover:text-[#0E8A63] md:inline dark:text-[#93A3AE] dark:hover:text-[#22C58B]"
             >
-              {allCalculatorsLabel}
+              {hubStr.allCalculatorsLabel}
             </Link>
           </div>
-          <Link
-            href={ctaHref}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0E8A63] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0B7352] dark:bg-[#22C58B] dark:text-[#0D1114]"
-          >
-            {ctaLabel}
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {slug && (
+              <nav
+                aria-label="Language Switcher"
+                className="flex items-center gap-0.5 rounded-xl border border-[#DFE8E5] bg-[#F3F6F5] p-1 text-[11px] font-bold dark:border-[#242E36] dark:bg-[#151B20]"
+              >
+                <Globe className="mx-1 h-3 w-3 text-[#5D6F6A] dark:text-[#93A3AE]" />
+                {ALL_SEO_LOCALES.map((code) => {
+                  const isActive = code === locale
+                  return (
+                    <Link
+                      key={code}
+                      href={getSeoCalculatorPath(code, slug)}
+                      hrefLang={code}
+                      className={`rounded-md px-1.5 py-0.5 transition ${
+                        isActive
+                          ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
+                          : "text-[#5D6F6A] hover:text-[#101B18] dark:text-[#93A3AE] dark:hover:text-[#F2F6F5]"
+                      }`}
+                    >
+                      {SEO_LOCALE_PROFILES[code].label}
+                    </Link>
+                  )
+                })}
+              </nav>
+            )}
+
+            <Link
+              href={ctaHref}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0E8A63] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#0B7352] dark:bg-[#22C58B] dark:text-[#0D1114]"
+            >
+              <span className="max-w-[180px] truncate sm:max-w-none">{ctaLabel}</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -181,7 +219,7 @@ export const SeoLandingShell = ({
 
         {/* FAQ */}
         <section className="rounded-2xl border border-[#DFE8E5] bg-white p-6 dark:border-[#242E36] dark:bg-[#151B20]">
-          <h2 className="text-base font-extrabold">{faqHeading}</h2>
+          <h2 className="text-base font-extrabold">{hubStr.faqHeading}</h2>
           <div className="mt-4 divide-y divide-[#DFE8E5] dark:divide-[#242E36]">
             {faqs.map((item) => (
               <div key={item.q} className="py-3">
@@ -201,16 +239,16 @@ export const SeoLandingShell = ({
         >
           <div className="flex flex-wrap gap-2">
             <Link
-              href={isEn ? "/?lang=en&currency=USD" : "/"}
+              href={homeHref}
               className="rounded-lg border border-[#C8D6D1] bg-white px-3 py-1.5 font-semibold hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#151B20]"
             >
-              {mainCalcLabel}
+              {hubStr.mainCalcLabel}
             </Link>
             <Link
-              href="/calculators"
+              href={hubHref}
               className="rounded-lg border border-[#C8D6D1] bg-white px-3 py-1.5 font-semibold hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#151B20]"
             >
-              {allCalculatorsLabel}
+              {hubStr.allCalculatorsLabel}
             </Link>
             {linksToRender.filter((p) => p.href !== currentPath).map((p) => (
               <Link

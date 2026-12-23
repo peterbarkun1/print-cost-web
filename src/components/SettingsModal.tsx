@@ -280,7 +280,7 @@ export const SettingsModal = ({
           </section>
 
           {/* Workshop Branding */}
-          <section>
+          <section className="ym-hide-content">
             <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-[#5D6F6A] dark:text-[#93A3AE]">
               {str.settingsWorkshopSection}
             </h3>
