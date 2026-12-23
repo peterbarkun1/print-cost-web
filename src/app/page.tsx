@@ -4,8 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import {
   ArrowDown,
+  Award,
   Calculator,
   ExternalLink,
+  Gift,
   History,
   Laptop,
   Mail,
@@ -23,13 +25,16 @@ import {
 import type {
   DiscountMode,
   Filament,
+  FounderSpotsStatus,
   HistoryItem,
+  LanguageCode,
   MaterialEntry,
   OrderStatus,
   PricingMode,
   Printer,
   PrintType,
   SlicerParseResult,
+  UserEntitlement,
   WorkshopSettings
 } from "@/types/calculator"
 import {
@@ -76,7 +81,35 @@ import { SettingsModal } from "@/components/SettingsModal"
 import { AuthModal } from "@/components/AuthModal"
 import type { CloudSyncState } from "@/components/AuthModal"
 import { getSupabaseClient } from "@/lib/supabaseClient"
-import { deleteCloudAccount, mergeById, mergeLocalIntoCloud, pullCloudWorkspace, pushCloudWorkspace } from "@/lib/cloudSync"
+import {
+  deleteCloudAccount,
+  fetchFounderSpotsStatus,
+  mergeById,
+  mergeLocalIntoCloud,
+  pullCloudWorkspace,
+  pullUserEntitlement,
+  pushCloudWorkspace
+} from "@/lib/cloudSync"
+
+const URL_LANG_SET = new Set<LanguageCode>(["ru", "be", "en", "pl", "de", "es", "zh"])
+const URL_CURRENCY_MAP: Record<string, string> = {
+  USD: "$",
+  "$": "$",
+  EUR: "€",
+  "€": "€",
+  GBP: "£",
+  "£": "£",
+  PLN: "zł",
+  "zł": "zł",
+  RUB: "₽",
+  "₽": "₽",
+  BYN: "Br",
+  Br: "Br",
+  UAH: "₴",
+  "₴": "₴",
+  CNY: "¥",
+  "¥": "¥"
+}
 
 type ActiveTab = "calculator" | "materials" | "printers" | "history"
 
@@ -99,6 +132,8 @@ const HomePage = () => {
   const [cloudUserId, setCloudUserId] = useState<string | null>(null)
   const [cloudUserEmail, setCloudUserEmail] = useState<string | null>(null)
   const [cloudSyncState, setCloudSyncState] = useState<CloudSyncState>("local")
+  const [userEntitlement, setUserEntitlement] = useState<UserEntitlement | null>(null)
+  const [founderSpots, setFounderSpots] = useState<FounderSpotsStatus | null>(null)
   const hasPulledInitialCloud = useRef(false)
   const isApplyingRemoteRef = useRef(false)
   const lastRemoteUpdatedAtRef = useRef<string | null>(null)
@@ -147,39 +182,112 @@ const HomePage = () => {
 
   const str = useMemo(() => getStrings(settings.language), [settings.language])
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    if (params.get("type")?.toUpperCase() === "SLA") {
-      setPrintType("SLA")
-    }
-  }, [])
-
-  // Auto-detect currency & realistic starter prices on first visit (e.g. RUB in Russia, BYN in Belarus, USD/EUR abroad)
+  // Auto-detect currency, realistic starter prices, and SEO deep-link presets (?lang=en&currency=USD&watts=250...)
   const hasCheckedLocaleDefaults = useRef(false)
   useEffect(() => {
     if (!isSettingsHydrated || hasCheckedLocaleDefaults.current) return
     hasCheckedLocaleDefaults.current = true
-    const hasSavedSettings = window.localStorage.getItem("pcc_settings_v1") !== null
-    if (hasSavedSettings) {
-      const p = getCurrencyPreset(settings.currencySymbol)
-      setCustomCostPerKg(String(printType === "SLA" ? p.slaPrice : p.fdmPrice))
-      setCustomPrinterCost(String(printType === "SLA" ? p.slaPrinterCost : p.fdmPrinterCost))
-      return
+
+    const params = new URLSearchParams(window.location.search)
+    const rawType = params.get("type")?.toUpperCase()
+    const urlType: PrintType | null = rawType === "SLA" ? "SLA" : rawType === "FDM" ? "FDM" : null
+    const rawLang = params.get("lang")?.toLowerCase() as LanguageCode | undefined
+    const urlLang = rawLang && URL_LANG_SET.has(rawLang) ? rawLang : null
+    const rawCurrency = params.get("currency")
+    const urlCurrency = rawCurrency ? (URL_CURRENCY_MAP[rawCurrency] ?? URL_CURRENCY_MAP[rawCurrency.toUpperCase()] ?? null) : null
+
+    const effectiveType = urlType ?? printType
+    if (urlType) {
+      setPrintType(urlType)
     }
-    const detected = detectDefaultCurrency()
-    if (detected === DEFAULT_SETTINGS.currencySymbol) return
-    const preset = getCurrencyPreset(detected)
-    setSettings({
-      ...DEFAULT_SETTINGS,
-      currencySymbol: detected,
-      electricityRate: preset.kwhRate,
-      laborRate: preset.laborRate
-    })
-    setFilaments(createStarterFilaments(detected))
-    setPrinters(createStarterPrinters(detected))
-    setCustomCostPerKg(String(preset.fdmPrice))
-    setCustomPrinterCost(String(preset.fdmPrinterCost))
-  }, [isSettingsHydrated, printType, setFilaments, setPrinters, setSettings, settings.currencySymbol])
+
+    const hasSavedSettings = window.localStorage.getItem("pcc_settings_v1") !== null
+    let activeCurrency = settings.currencySymbol
+
+    if (!hasSavedSettings) {
+      const targetCurrency = urlCurrency ?? detectDefaultCurrency()
+      const targetLang = urlLang ?? DEFAULT_SETTINGS.language
+      activeCurrency = targetCurrency
+      const preset = getCurrencyPreset(targetCurrency)
+      if (targetCurrency !== DEFAULT_SETTINGS.currencySymbol || targetLang !== DEFAULT_SETTINGS.language) {
+        setSettings({
+          ...DEFAULT_SETTINGS,
+          language: targetLang,
+          currencySymbol: targetCurrency,
+          electricityRate: preset.kwhRate,
+          laborRate: preset.laborRate
+        })
+        setFilaments(createStarterFilaments(targetCurrency))
+        setPrinters(createStarterPrinters(targetCurrency))
+      }
+      setCustomCostPerKg(String(effectiveType === "SLA" ? preset.slaPrice : preset.fdmPrice))
+      setCustomPrinterCost(String(effectiveType === "SLA" ? preset.slaPrinterCost : preset.fdmPrinterCost))
+    } else if (!cloudUserId && (urlLang || urlCurrency)) {
+      const targetCurrency = urlCurrency ?? settings.currencySymbol
+      const targetLang = urlLang ?? settings.language
+      activeCurrency = targetCurrency
+      const newPreset = getCurrencyPreset(targetCurrency)
+      if (targetCurrency !== settings.currencySymbol) {
+        const oldPreset = getCurrencyPreset(settings.currencySymbol)
+        setSettings({
+          ...settings,
+          language: targetLang,
+          currencySymbol: targetCurrency,
+          electricityRate:
+            settings.electricityRate === oldPreset.kwhRate ? newPreset.kwhRate : settings.electricityRate,
+          laborRate: settings.laborRate === oldPreset.laborRate ? newPreset.laborRate : settings.laborRate
+        })
+        setFilaments((prev) =>
+          prev.map((f) => {
+            if (f.id === "starter-pla-black" || f.id === "starter-pla-white") return { ...f, cost: newPreset.fdmPrice }
+            if (f.id === "starter-petg-emerald") return { ...f, cost: newPreset.petgPrice }
+            if (f.id === "starter-sla-grey") return { ...f, cost: newPreset.slaPrice }
+            return f
+          })
+        )
+        setPrinters((prev) =>
+          prev.map((p) => {
+            if (p.id === "starter-bambu-a1") return { ...p, cost: newPreset.fdmPrinterCost }
+            if (p.id === "starter-elegoo-mars-5") return { ...p, cost: newPreset.slaPrinterCost }
+            return p
+          })
+        )
+      } else if (targetLang !== settings.language) {
+        setSettings({ ...settings, language: targetLang })
+      }
+      setCustomCostPerKg(String(effectiveType === "SLA" ? newPreset.slaPrice : newPreset.fdmPrice))
+      setCustomPrinterCost(String(effectiveType === "SLA" ? newPreset.slaPrinterCost : newPreset.fdmPrinterCost))
+    } else {
+      const p = getCurrencyPreset(activeCurrency)
+      setCustomCostPerKg(String(effectiveType === "SLA" ? p.slaPrice : p.fdmPrice))
+      setCustomPrinterCost(String(effectiveType === "SLA" ? p.slaPrinterCost : p.fdmPrinterCost))
+    }
+
+    const wattsParam = Number.parseFloat(params.get("watts") ?? "")
+    const printerCostParam = Number.parseFloat(params.get("printerCost") ?? "")
+    const lifespanParam = Number.parseFloat(params.get("lifespan") ?? "")
+    const feeParam = Number.parseFloat(params.get("fee") ?? "")
+
+    if (Number.isFinite(wattsParam) && wattsParam > 0) {
+      setSelectedPrinterId("custom")
+      setCustomWatts(String(clampNumber(wattsParam, 1, CALC_LIMITS.maxWatts)))
+    }
+    if (Number.isFinite(printerCostParam) && printerCostParam >= 0) {
+      setSelectedPrinterId("custom")
+      setCustomPrinterCost(String(clampNumber(printerCostParam, 0, CALC_LIMITS.maxPrinterCost)))
+    }
+    if (Number.isFinite(lifespanParam) && lifespanParam > 0) {
+      setSelectedPrinterId("custom")
+      setCustomLifespan(String(clampNumber(lifespanParam, 1, CALC_LIMITS.maxLifespanHours)))
+    }
+    if (Number.isFinite(feeParam) && feeParam > 0) {
+      setShowFees(true)
+      setPlatformFeeInput(String(clampNumber(feeParam, 0, CALC_LIMITS.maxPlatformFeePercent)))
+    }
+    if (params.get("ams") === "1") {
+      setShowAms(true)
+    }
+  }, [cloudUserId, isSettingsHydrated, printType, setFilaments, setPrinters, setSettings, settings])
 
   const handleSettingsChange = (next: WorkshopSettings) => {
     if (next.currencySymbol !== settings.currencySymbol) {
@@ -378,6 +486,10 @@ const HomePage = () => {
       }
     })
 
+    void fetchFounderSpotsStatus().then((spots) => {
+      if (spots) setFounderSpots(spots)
+    })
+
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       const user = session?.user
       if (user) {
@@ -386,6 +498,7 @@ const HomePage = () => {
       } else {
         setCloudUserId(null)
         setCloudUserEmail(null)
+        setUserEntitlement(null)
         hasPulledInitialCloud.current = false
         setCloudSyncState("local")
       }
@@ -395,6 +508,16 @@ const HomePage = () => {
       sub.subscription.unsubscribe()
     }
   }, [])
+
+  useEffect(() => {
+    if (!cloudUserId) return
+    void pullUserEntitlement(cloudUserId).then((ent) => {
+      setUserEntitlement(ent)
+    })
+    void fetchFounderSpotsStatus().then((spots) => {
+      if (spots) setFounderSpots(spots)
+    })
+  }, [cloudUserId])
 
   useEffect(() => {
     if (!cloudUserId || !isLocalHydrated) return
@@ -417,6 +540,16 @@ const HomePage = () => {
   }, [cloudUserId, isLocalHydrated, settings, filaments, printers, history, handleSyncWithCloud])
 
   // Auto-pull latest cloud changes when returning to tab or receiving Realtime update from Android
+  useEffect(() => {
+    if (!cloudUserId) return
+    void pullUserEntitlement(cloudUserId).then((ent) => {
+      setUserEntitlement(ent)
+    })
+    void fetchFounderSpotsStatus().then((spots) => {
+      if (spots) setFounderSpots(spots)
+    })
+  }, [cloudUserId])
+
   useEffect(() => {
     if (!cloudUserId || !isLocalHydrated) return
     const supabase = getSupabaseClient()
@@ -505,6 +638,7 @@ const HomePage = () => {
     if (!res.ok) return res.error ?? "Failed to delete account"
     setCloudUserId(null)
     setCloudUserEmail(null)
+    setUserEntitlement(null)
     setCloudSyncState("local")
     hasPulledInitialCloud.current = false
     return null
@@ -1110,6 +1244,36 @@ const HomePage = () => {
               ))}
             </div>
 
+            {!cloudUserEmail && founderSpots && founderSpots.remaining > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowAuth(true)}
+                title={str.founderSpotsRemaining
+                  .replace("{remaining}", String(founderSpots.remaining))
+                  .replace("{total}", String(founderSpots.total))}
+                aria-label={str.founderPromoTitle}
+                className="hidden shrink-0 items-center gap-1 rounded-xl border border-[#0E8A63]/35 bg-[#D9F3E8]/80 px-2.5 py-1.5 text-[11px] font-extrabold text-[#0E8A63] transition hover:border-[#0E8A63] lg:inline-flex dark:border-[#22C58B]/35 dark:bg-[#103327] dark:text-[#22C58B]"
+              >
+                <Gift className="h-3.5 w-3.5 shrink-0" />
+                <span>
+                  {founderSpots.remaining}/{founderSpots.total} Pro
+                </span>
+              </button>
+            )}
+
+            {cloudUserEmail && userEntitlement?.plan === "founder_lifetime" && (
+              <button
+                type="button"
+                onClick={() => setShowAuth(true)}
+                title={str.founderBadgeLabel.replace("{num}", String(userEntitlement.founderNumber ?? "1"))}
+                aria-label={str.founderBadgeLabel.replace("{num}", String(userEntitlement.founderNumber ?? "1"))}
+                className="hidden shrink-0 items-center gap-1 rounded-xl border border-[#0E8A63]/35 bg-[#D9F3E8]/80 px-2.5 py-1.5 text-[11px] font-extrabold text-[#0E8A63] transition hover:border-[#0E8A63] lg:inline-flex dark:border-[#22C58B]/35 dark:bg-[#103327] dark:text-[#22C58B]"
+              >
+                <Award className="h-3.5 w-3.5 shrink-0" />
+                <span>#{userEntitlement.founderNumber ?? 1} Pro</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => setShowAuth(true)}
@@ -1120,6 +1284,9 @@ const HomePage = () => {
               <User className={`h-4 w-4 ${cloudUserEmail ? "text-[#0E8A63] dark:text-[#22C58B]" : ""}`} />
               {cloudUserEmail && (
                 <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#0E8A63] ring-2 ring-white dark:bg-[#22C58B] dark:ring-[#151B20]" />
+              )}
+              {!cloudUserEmail && founderSpots && founderSpots.remaining > 0 && (
+                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-amber-500 ring-2 ring-white lg:hidden dark:ring-[#151B20]" />
               )}
             </button>
 
@@ -2023,6 +2190,12 @@ const HomePage = () => {
               <Mail className="h-3 w-3" /> peterbarkun1@gmail.com
             </a>
             <Link
+              href="/calculators"
+              className="font-semibold text-[#0E8A63] hover:underline dark:text-[#22C58B]"
+            >
+              {str.footerCalculatorsLabel}
+            </Link>
+            <Link
               href="/partners"
               className="font-semibold text-[#0E8A63] hover:underline dark:text-[#22C58B]"
             >
@@ -2110,6 +2283,8 @@ const HomePage = () => {
           str={str}
           cloudUserEmail={cloudUserEmail}
           cloudSyncState={cloudSyncState}
+          userEntitlement={userEntitlement}
+          founderSpots={founderSpots}
           onSignIn={handleSignIn}
           onSignUp={handleSignUp}
           onGoogleSignIn={handleGoogleSignIn}

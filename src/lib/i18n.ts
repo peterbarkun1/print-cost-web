@@ -187,6 +187,10 @@ export interface AppStrings {
   cloudStatusSyncing: string
   cloudStatusLocal: string
   cloudNotConfiguredHint: string
+  founderPromoTitle: string
+  founderSpotsRemaining: string
+  founderBadgeLabel: string
+  footerCalculatorsLabel: string
 }
 
 export const LANGUAGE_OPTIONS: { code: LanguageCode; label: string }[] = [
@@ -390,7 +394,11 @@ const ruStrings: AppStrings = {
   cloudStatusSynced: "Синхронизировано",
   cloudStatusSyncing: "Синхронизация...",
   cloudStatusLocal: "Локально",
-  cloudNotConfiguredHint: "Чтобы активировать облачную синхронизацию, добавьте ключи Supabase в настройки Vercel."
+  cloudNotConfiguredHint: "Чтобы активировать облачную синхронизацию, добавьте ключи Supabase в настройки Vercel.",
+  founderPromoTitle: "Ранний доступ — Вечный Pro бесплатно",
+  founderSpotsRemaining: "Осталось {remaining} из {total} бесплатных мест Founder Lifetime. Войдите, чтобы закрепить за собой навсегда.",
+  founderBadgeLabel: "Founder Lifetime Pro #{num}",
+  footerCalculatorsLabel: "Все калькуляторы"
 }
 
 const enStrings: AppStrings = {
@@ -584,7 +592,11 @@ const enStrings: AppStrings = {
   cloudStatusSynced: "Synced",
   cloudStatusSyncing: "Syncing...",
   cloudStatusLocal: "Local only",
-  cloudNotConfiguredHint: "Add Supabase keys in Vercel Environment Variables to enable cross-device cloud sync."
+  cloudNotConfiguredHint: "Add Supabase keys in Vercel Environment Variables to enable cross-device cloud sync.",
+  founderPromoTitle: "Early Adopter Offer — Free Lifetime Pro",
+  founderSpotsRemaining: "{remaining} of {total} free Lifetime Founder spots left. Sign in to lock yours forever.",
+  founderBadgeLabel: "Founder Lifetime Pro #{num}",
+  footerCalculatorsLabel: "All Calculators"
 }
 
 const beStrings: AppStrings = {
@@ -778,7 +790,11 @@ const beStrings: AppStrings = {
   cloudStatusSynced: "Сінхранізавана",
   cloudStatusSyncing: "Сінхранізацыя...",
   cloudStatusLocal: "Лакальна",
-  cloudNotConfiguredHint: "Дадайце ключы Supabase ў наладах Vercel, каб уключыць воблачную сінхранізацыю."
+  cloudNotConfiguredHint: "Дадайце ключы Supabase ў наладах Vercel, каб уключыць воблачную сінхранізацыю.",
+  founderPromoTitle: "Ранні доступ — Вечны Pro бясплатна",
+  founderSpotsRemaining: "Засталося {remaining} з {total} бясплатных месцаў Founder Lifetime. Увайдзіце, каб замацаваць назаўжды.",
+  founderBadgeLabel: "Founder Lifetime Pro #{num}",
+  footerCalculatorsLabel: "Усе калькулятары"
 }
 
 const plStrings: AppStrings = {
@@ -972,7 +988,11 @@ const plStrings: AppStrings = {
   cloudStatusSynced: "Zsynchronizowano",
   cloudStatusSyncing: "Synchronizacja...",
   cloudStatusLocal: "Lokalnie",
-  cloudNotConfiguredHint: "Dodaj klucze Supabase w ustawieniach Vercel, aby włączyć synchronizację w chmurze."
+  cloudNotConfiguredHint: "Dodaj klucze Supabase w ustawieniach Vercel, aby włączyć synchronizację w chmurze.",
+  founderPromoTitle: "Oferta Early Adopter — Darmowy Lifetime Pro",
+  founderSpotsRemaining: "Pozostało {remaining} z {total} darmowych miejsc Founder Lifetime. Zaloguj się, aby zachować na zawsze.",
+  founderBadgeLabel: "Founder Lifetime Pro #{num}",
+  footerCalculatorsLabel: "Wszystkie kalkulatory"
 }
 
 const deStrings: AppStrings = {
@@ -1166,7 +1186,11 @@ const deStrings: AppStrings = {
   cloudStatusSynced: "Synchronisiert",
   cloudStatusSyncing: "Synchronisiere...",
   cloudStatusLocal: "Lokal",
-  cloudNotConfiguredHint: "Füge Supabase-Keys in Vercel hinzu, um Cloud-Sync zu aktivieren."
+  cloudNotConfiguredHint: "Füge Supabase-Keys in Vercel hinzu, um Cloud-Sync zu aktivieren.",
+  founderPromoTitle: "Early-Adopter-Bonus — Lifetime Pro gratis",
+  founderSpotsRemaining: "Noch {remaining} von {total} kostenlosen Founder-Lifetime-Plätzen frei. Melde dich an, um deinen dauerhaft zu sichern.",
+  founderBadgeLabel: "Founder Lifetime Pro #{num}",
+  footerCalculatorsLabel: "Alle Rechner"
 }
 
 const esStrings: AppStrings = {
@@ -1360,7 +1384,11 @@ const esStrings: AppStrings = {
   cloudStatusSynced: "Sincronizado",
   cloudStatusSyncing: "Sincronizando...",
   cloudStatusLocal: "Solo local",
-  cloudNotConfiguredHint: "Añade las claves de Supabase en Vercel para activar la sincronización en la nube."
+  cloudNotConfiguredHint: "Añade las claves de Supabase en Vercel para activar la sincronización en la nube.",
+  founderPromoTitle: "Oferta Early Adopter — Pro de por vida gratis",
+  founderSpotsRemaining: "Quedan {remaining} de {total} plazas Founder Lifetime gratis. Inicia sesión para asegurar la tuya para siempre.",
+  founderBadgeLabel: "Founder Lifetime Pro #{num}",
+  footerCalculatorsLabel: "Todas las calculadoras"
 }
 
 const zhStrings: AppStrings = {
@@ -1554,7 +1582,11 @@ const zhStrings: AppStrings = {
   cloudStatusSynced: "已同步",
   cloudStatusSyncing: "同步中...",
   cloudStatusLocal: "仅本地",
-  cloudNotConfiguredHint: "请在 Vercel 环境变量中配置 Supabase 密钥以启用云端同步。"
+  cloudNotConfiguredHint: "请在 Vercel 环境变量中配置 Supabase 密钥以启用云端同步。",
+  founderPromoTitle: "早期用户福利 — 免费永久 Pro",
+  founderSpotsRemaining: "前 {total} 个免费永久创始名额仅剩 {remaining} 席，登录即可永久锁定。",
+  founderBadgeLabel: "创始永久 Pro #{num}",
+  footerCalculatorsLabel: "全部计算器"
 }
 
 export const getStrings = (lang: LanguageCode): AppStrings => {

@@ -1,9 +1,18 @@
 import type { MetadataRoute } from "next"
+import { SEO_CALCULATOR_PAGES } from "@/lib/seoCalculators"
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://3dcostprofit.com"
 
 const sitemap = (): MetadataRoute.Sitemap => {
   const now = new Date()
+
+  const englishCalculatorEntries: MetadataRoute.Sitemap = SEO_CALCULATOR_PAGES.map((page) => ({
+    url: `${SITE_URL}/calculators/${page.slug}`,
+    lastModified: now,
+    changeFrequency: "weekly",
+    priority: page.category === "workflow" ? 0.9 : 0.85
+  }))
+
   return [
     {
       url: SITE_URL,
@@ -11,6 +20,13 @@ const sitemap = (): MetadataRoute.Sitemap => {
       changeFrequency: "weekly",
       priority: 1
     },
+    {
+      url: `${SITE_URL}/calculators`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.95
+    },
+    ...englishCalculatorEntries,
     {
       url: `${SITE_URL}/stl-calculator`,
       lastModified: now,

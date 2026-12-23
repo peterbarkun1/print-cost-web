@@ -1,4 +1,12 @@
-import type { Filament, HistoryItem, Printer, WorkshopSettings } from "@/types/calculator"
+import type {
+  Filament,
+  FounderSpotsStatus,
+  HistoryItem,
+  Printer,
+  UserEntitlement,
+  UserPlanCode,
+  WorkshopSettings
+} from "@/types/calculator"
 import { getSupabaseClient } from "@/lib/supabaseClient"
 
 export interface CloudWorkspacePayload {
@@ -89,4 +97,44 @@ export const deleteCloudAccount = async (): Promise<{ ok: boolean; error?: strin
   }
   await supabase.auth.signOut()
   return { ok: true }
+}
+
+const VALID_PLANS = new Set<UserPlanCode>(["free", "founder_lifetime", "maker_pro", "shop_pro"])
+
+export const pullUserEntitlement = async (userId: string): Promise<UserEntitlement | null> => {
+  const supabase = getSupabaseClient()
+  if (!supabase) return null
+
+  const { data, error } = await supabase
+    .from("user_entitlements")
+    .select("plan, founder_number, status")
+    .eq("user_id", userId)
+    .maybeSingle()
+
+  if (error || !data) return null
+
+  const rawPlan = typeof data.plan === "string" && VALID_PLANS.has(data.plan as UserPlanCode)
+    ? (data.plan as UserPlanCode)
+    : "free"
+
+  return {
+    plan: rawPlan,
+    founderNumber: typeof data.founder_number === "number" ? data.founder_number : null,
+    status: typeof data.status === "string" ? data.status : "active"
+  }
+}
+
+export const fetchFounderSpotsStatus = async (): Promise<FounderSpotsStatus | null> => {
+  const supabase = getSupabaseClient()
+  if (!supabase) return null
+
+  const { data, error } = await supabase.rpc("get_founder_spots_status")
+  if (error || !data || typeof data !== "object") return null
+
+  const record = data as Record<string, unknown>
+  const total = typeof record.total === "number" ? record.total : 25
+  const claimed = typeof record.claimed === "number" ? record.claimed : 0
+  const remaining = typeof record.remaining === "number" ? record.remaining : Math.max(total - claimed, 0)
+
+  return { total, claimed, remaining }
 }

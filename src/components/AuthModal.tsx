@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react"
 import type { FormEvent } from "react"
 import Link from "next/link"
-import { Cloud, CloudOff, LogOut, RefreshCw, Trash2, X } from "lucide-react"
+import { Award, Cloud, CloudOff, Gift, LogOut, RefreshCw, Trash2, X } from "lucide-react"
+import type { FounderSpotsStatus, UserEntitlement } from "@/types/calculator"
 import type { AppStrings } from "@/lib/i18n"
 import { isCloudSyncConfigured } from "@/lib/supabaseClient"
 
@@ -13,6 +14,8 @@ interface AuthModalProps {
   str: AppStrings
   cloudUserEmail: string | null
   cloudSyncState: CloudSyncState
+  userEntitlement?: UserEntitlement | null
+  founderSpots?: FounderSpotsStatus | null
   onSignIn: (email: string, password: string) => Promise<string | null>
   onSignUp: (email: string, password: string) => Promise<string | null>
   onGoogleSignIn: () => Promise<string | null>
@@ -26,6 +29,8 @@ export const AuthModal = ({
   str,
   cloudUserEmail,
   cloudSyncState,
+  userEntitlement,
+  founderSpots,
   onSignIn,
   onSignUp,
   onGoogleSignIn,
@@ -167,6 +172,20 @@ export const AuthModal = ({
                 <div className="mt-0.5 text-xs text-[#5D6F6A] dark:text-[#93A3AE]">
                   {str.cloudStatusSynced}
                 </div>
+                {userEntitlement?.plan === "founder_lifetime" && (
+                  <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-[#0E8A63]/30 bg-[#D9F3E8] px-2.5 py-1 text-xs font-extrabold text-[#0E8A63] dark:border-[#22C58B]/30 dark:bg-[#103327] dark:text-[#22C58B]">
+                    <Award className="h-3.5 w-3.5 shrink-0" />
+                    <span>
+                      {str.founderBadgeLabel.replace("{num}", String(userEntitlement.founderNumber ?? "1"))}
+                    </span>
+                  </div>
+                )}
+                {(userEntitlement?.plan === "shop_pro" || userEntitlement?.plan === "maker_pro") && (
+                  <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-[#0E8A63]/30 bg-[#D9F3E8] px-2.5 py-1 text-xs font-extrabold text-[#0E8A63] dark:border-[#22C58B]/30 dark:bg-[#103327] dark:text-[#22C58B]">
+                    <Award className="h-3.5 w-3.5 shrink-0" />
+                    <span>{userEntitlement.plan === "shop_pro" ? "Shop Pro" : "Maker Pro"}</span>
+                  </div>
+                )}
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -208,6 +227,28 @@ export const AuthModal = ({
             </div>
           ) : (
             <div className="space-y-4">
+              {founderSpots && founderSpots.remaining > 0 && (
+                <div className="rounded-xl border border-[#0E8A63]/30 bg-[#D9F3E8]/65 p-3 dark:border-[#22C58B]/30 dark:bg-[#103327]/75">
+                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#0E8A63] dark:text-[#22C58B]">
+                    <Gift className="h-3.5 w-3.5 shrink-0" />
+                    <span>{str.founderPromoTitle}</span>
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-[#101B18] dark:text-[#E2ECE9]">
+                    {str.founderSpotsRemaining
+                      .replace("{remaining}", String(founderSpots.remaining))
+                      .replace("{total}", String(founderSpots.total))}
+                  </p>
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/70 dark:bg-[#0D1114]/70">
+                    <div
+                      className="h-full rounded-full bg-[#0E8A63] transition-all dark:bg-[#22C58B]"
+                      style={{
+                        width: `${Math.min(100, Math.round((founderSpots.claimed / Math.max(founderSpots.total, 1)) * 100))}%`
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
               <p className="text-xs text-[#5D6F6A] dark:text-[#93A3AE]">{str.cloudSyncDesc}</p>
 
               <div className="grid grid-cols-2 rounded-xl border border-[#DFE8E5] bg-[#F3F6F5] p-1 dark:border-[#323E48] dark:bg-[#1C242B]">

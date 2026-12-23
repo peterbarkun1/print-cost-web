@@ -8,6 +8,20 @@ export type PricingMode = "markup" | "manual_price" | "target_profit"
 
 export type DiscountMode = "none" | "percent" | "fixed"
 
+export type UserPlanCode = "free" | "founder_lifetime" | "maker_pro" | "shop_pro"
+
+export interface UserEntitlement {
+  plan: UserPlanCode
+  founderNumber: number | null
+  status: string
+}
+
+export interface FounderSpotsStatus {
+  total: number
+  claimed: number
+  remaining: number
+}
+
 export interface Filament {
   id: string
   name: string

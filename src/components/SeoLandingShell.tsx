@@ -6,6 +6,11 @@ export interface SeoFaqEntry {
   a: string
 }
 
+export interface SeoRelatedLink {
+  href: string
+  label: string
+}
+
 interface SeoLandingShellProps {
   badge: string
   h1: string
@@ -16,12 +21,23 @@ interface SeoLandingShellProps {
   sections: { heading: string; body: string }[]
   faqs: SeoFaqEntry[]
   currentPath: string
+  locale?: "ru" | "en"
+  specCards?: { label: string; value: string }[]
+  relatedLinks?: SeoRelatedLink[]
 }
 
-const RELATED_PAGES = [
+const DEFAULT_RU_RELATED_PAGES: SeoRelatedLink[] = [
   { href: "/stl-calculator", label: "STL Калькулятор (вес и объём)" },
   { href: "/3mf-gcode-calculator", label: "3MF / GCODE + AMS (Bambu & Orca)" },
-  { href: "/sla-resin-calculator", label: "SLA / Фотополимерный расчёт" }
+  { href: "/sla-resin-calculator", label: "SLA / Фотополимерный расчёт" },
+  { href: "/calculators", label: "All 3D Print Calculators (EN)" }
+]
+
+const DEFAULT_EN_RELATED_PAGES: SeoRelatedLink[] = [
+  { href: "/calculators/3d-print-pricing-calculator", label: "3D Print Pricing Formula" },
+  { href: "/calculators/etsy-3d-print-profit-calculator", label: "Etsy Fee & Profit Calculator" },
+  { href: "/calculators/bambu-ams-purge-waste-calculator", label: "Bambu AMS Purge Waste" },
+  { href: "/calculators/stl-weight-and-cost-calculator", label: "STL Volume & Weight Estimator" }
 ]
 
 export const SeoLandingShell = ({
@@ -33,8 +49,17 @@ export const SeoLandingShell = ({
   highlights,
   sections,
   faqs,
-  currentPath
+  currentPath,
+  locale = "ru",
+  specCards,
+  relatedLinks
 }: SeoLandingShellProps) => {
+  const isEn = locale === "en"
+  const faqHeading = isEn ? "Frequently Asked Questions" : "FAQ — Частые вопросы"
+  const mainCalcLabel = isEn ? "Main 3D Print Calculator" : "Главный калькулятор"
+  const allCalculatorsLabel = isEn ? "All Calculators" : "Все калькуляторы"
+  const linksToRender = relatedLinks ?? (isEn ? DEFAULT_EN_RELATED_PAGES : DEFAULT_RU_RELATED_PAGES)
+
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -49,7 +74,10 @@ export const SeoLandingShell = ({
   }
 
   return (
-    <div className="min-h-screen bg-[#F3F6F5] text-[#101B18] dark:bg-[#0D1114] dark:text-[#F2F6F5]">
+    <div
+      lang={isEn ? "en" : "ru"}
+      className="min-h-screen bg-[#F3F6F5] text-[#101B18] dark:bg-[#0D1114] dark:text-[#F2F6F5]"
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
@@ -58,10 +86,18 @@ export const SeoLandingShell = ({
       {/* Top Bar */}
       <header className="border-b border-[#DFE8E5] bg-white/90 backdrop-blur-md dark:border-[#242E36] dark:bg-[#0D1114]/90">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
-          <Link href="/" className="flex items-center gap-2.5">
-            <img src="/logo.jpg" alt="3D Cost & Profit" className="h-9 w-9 rounded-xl object-cover" />
-            <span className="text-sm font-extrabold">3D Cost &amp; Profit</span>
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link href={isEn ? "/?lang=en&currency=USD" : "/"} className="flex items-center gap-2.5">
+              <img src="/logo.jpg" alt="3D Cost & Profit" className="h-9 w-9 rounded-xl object-cover" />
+              <span className="text-sm font-extrabold">3D Cost &amp; Profit</span>
+            </Link>
+            <Link
+              href="/calculators"
+              className="hidden text-xs font-semibold text-[#5D6F6A] hover:text-[#0E8A63] sm:inline dark:text-[#93A3AE] dark:hover:text-[#22C58B]"
+            >
+              {allCalculatorsLabel}
+            </Link>
+          </div>
           <Link
             href={ctaHref}
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#0E8A63] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0B7352] dark:bg-[#22C58B] dark:text-[#0D1114]"
@@ -80,6 +116,24 @@ export const SeoLandingShell = ({
           </span>
           <h1 className="mt-3 text-2xl font-extrabold leading-tight sm:text-3xl">{h1}</h1>
           <p className="mt-3 text-sm leading-relaxed text-[#5D6F6A] dark:text-[#93A3AE]">{subtitle}</p>
+
+          {specCards && specCards.length > 0 && (
+            <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              {specCards.map((spec) => (
+                <div
+                  key={spec.label}
+                  className="rounded-xl border border-[#DFE8E5] bg-[#F3F6F5]/70 px-3 py-2.5 dark:border-[#242E36] dark:bg-[#1C242B]"
+                >
+                  <div className="text-[11px] font-semibold text-[#5D6F6A] dark:text-[#93A3AE]">
+                    {spec.label}
+                  </div>
+                  <div className="mt-0.5 text-xs font-extrabold text-[#101B18] sm:text-sm dark:text-[#F2F6F5]">
+                    {spec.value}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
 
           <ul className="mt-5 grid gap-2 sm:grid-cols-2">
             {highlights.map((point) => (
@@ -127,7 +181,7 @@ export const SeoLandingShell = ({
 
         {/* FAQ */}
         <section className="rounded-2xl border border-[#DFE8E5] bg-white p-6 dark:border-[#242E36] dark:bg-[#151B20]">
-          <h2 className="text-base font-extrabold">FAQ — Частые вопросы</h2>
+          <h2 className="text-base font-extrabold">{faqHeading}</h2>
           <div className="mt-4 divide-y divide-[#DFE8E5] dark:divide-[#242E36]">
             {faqs.map((item) => (
               <div key={item.q} className="py-3">
@@ -147,12 +201,18 @@ export const SeoLandingShell = ({
         >
           <div className="flex flex-wrap gap-2">
             <Link
-              href="/"
+              href={isEn ? "/?lang=en&currency=USD" : "/"}
               className="rounded-lg border border-[#C8D6D1] bg-white px-3 py-1.5 font-semibold hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#151B20]"
             >
-              Главный калькулятор
+              {mainCalcLabel}
             </Link>
-            {RELATED_PAGES.filter((p) => p.href !== currentPath).map((p) => (
+            <Link
+              href="/calculators"
+              className="rounded-lg border border-[#C8D6D1] bg-white px-3 py-1.5 font-semibold hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#151B20]"
+            >
+              {allCalculatorsLabel}
+            </Link>
+            {linksToRender.filter((p) => p.href !== currentPath).map((p) => (
               <Link
                 key={p.href}
                 href={p.href}
