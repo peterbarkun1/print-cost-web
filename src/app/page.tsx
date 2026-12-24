@@ -983,8 +983,8 @@ const HomePage = () => {
       v: 1,
       lang: settings.language,
       cur: settings.currencySymbol,
-      shop: settings.workshopName.trim() || undefined,
-      contact: settings.workshopContacts.trim() || undefined,
+      shop: (settings.workshopName ?? "").trim() || undefined,
+      contact: (settings.workshopContacts ?? "").trim() || undefined,
       proj: projectName.trim() || undefined,
       client: clientName.trim() || undefined,
       type: printType,
@@ -1007,11 +1007,32 @@ const HomePage = () => {
     const origin = typeof window !== "undefined" ? window.location.origin : "https://3dcostprofit.com"
     const url = `${origin}/quote?d=${encoded}`
 
+    let copied = false
     try {
-      await navigator.clipboard.writeText(url)
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(url)
+        copied = true
+      }
     } catch {
-      // Fallback ignored if clipboard restricted
+      copied = false
     }
+
+    if (!copied && typeof document !== "undefined") {
+      try {
+        const textarea = document.createElement("textarea")
+        textarea.value = url
+        textarea.setAttribute("readonly", "")
+        textarea.style.position = "fixed"
+        textarea.style.opacity = "0"
+        document.body.appendChild(textarea)
+        textarea.select()
+        document.execCommand("copy")
+        document.body.removeChild(textarea)
+      } catch {
+        // Ignore fallback error
+      }
+    }
+
     trackEvent("quote_link_copied")
     triggerQuoteSaveToast(extrasStr.shareQuoteLinkCopied)
   }

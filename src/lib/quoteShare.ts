@@ -51,9 +51,6 @@ const clampPositive = (val: unknown, max: number): number => {
 }
 
 const toBase64Url = (bytes: Uint8Array): string => {
-  if (typeof Buffer !== "undefined") {
-    return Buffer.from(bytes).toString("base64url")
-  }
   let binary = ""
   for (let i = 0; i < bytes.length; i++) {
     binary += String.fromCharCode(bytes[i])
@@ -65,9 +62,6 @@ const fromBase64Url = (encoded: string): Uint8Array | null => {
   if (!encoded || encoded.length > MAX_ENCODED_LEN) return null
   if (!/^[A-Za-z0-9_-]+$/.test(encoded)) return null
   try {
-    if (typeof Buffer !== "undefined") {
-      return new Uint8Array(Buffer.from(encoded, "base64url"))
-    }
     const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/")
     const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4)
     const binary = atob(padded)
