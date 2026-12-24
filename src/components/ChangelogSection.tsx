@@ -31,9 +31,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "История обновлений",
     entries: [
       {
+        version: "v1.9",
+        date: "24 дек",
+        isNew: true,
+        items: [
+          "Публичная ссылка на расчёт для клиента («Ссылка клиенту») — красивая карточка КП без раскрытия себестоимости и прибыли",
+          "Разгруженный интерфейс калькулятора: компактные сворачиваемые блоки и обновлённая панель экспорта",
+          "Кнопка «Попробовать демо .STL» в 1 клик с живым 3D-просмотром в цвете катушки"
+        ]
+      },
+      {
         version: "v1.6",
         date: "22 дек",
-        isNew: true,
         items: [
           "Запущен Telegram Mini App и бот @my_3d_print_calc_bot — открывайте калькулятор прямо внутри Telegram",
           "Автоматическая синхронизация темы и полноэкранный режим внутри Telegram WebApp"
@@ -90,9 +99,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Гісторыя абнаўленняў",
     entries: [
       {
+        version: "v1.9",
+        date: "24 снеж",
+        isNew: true,
+        items: [
+          "Публічная спасылка на разлік для кліента («Спасылка кліенту») — картка КП без сабекошту і прыбытку",
+          "Абноўлены лёгкі інтэрфейс калькулятара: кампактныя блокі і зручная панэль экспарту",
+          "Кнопка «Паспрабаваць дэма .STL» у 1 клік з 3D-праглядам у колеры шпулі"
+        ]
+      },
+      {
         version: "v1.6",
         date: "22 снеж",
-        isNew: true,
         items: [
           "Запушчаны Telegram Mini App і бот @my_3d_print_calc_bot — адкрывайце калькулятар прама ў Telegram",
           "Аўтаматычная сінхранізацыя тэмы і поўнаэкранны рэжым у Telegram WebApp"
@@ -149,9 +167,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Release History",
     entries: [
       {
+        version: "v1.9",
+        date: "Dec 24",
+        isNew: true,
+        items: [
+          "Shareable Client Quote Link — send a clean interactive price quote without exposing your cost or profit",
+          "Streamlined calculator UI with collapsible order/extra panels and a compact export bar",
+          "1-click Try Demo .STL button with live 3D viewer in spool color"
+        ]
+      },
+      {
         version: "v1.6",
         date: "Dec 22",
-        isNew: true,
         items: [
           "Launched Telegram Mini App & bot @my_3d_print_calc_bot — run the calculator directly inside Telegram",
           "Automatic theme sync and full-height expansion in Telegram WebApp"
@@ -208,9 +235,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Historia zmian",
     entries: [
       {
+        version: "v1.9",
+        date: "24 gru",
+        isNew: true,
+        items: [
+          "Publiczny link wyceny dla klienta — przejrzysta karta oferty bez ujawniania kosztów i marży",
+          "Uproszczony interfejs kalkulatora: zwijane sekcje i kompaktowy pasek eksportu",
+          "Przycisk «Wypróbuj demo .STL» jednym kliknięciem z podglądem 3D w kolorze szpuli"
+        ]
+      },
+      {
         version: "v1.6",
         date: "22 gru",
-        isNew: true,
         items: [
           "Uruchomiono Telegram Mini App i bota @my_3d_print_calc_bot — otwieraj kalkulator bezpośrednio w Telegramie",
           "Automatyczna synchronizacja motywu i tryb pełnoekranowy w Telegram WebApp"
@@ -267,9 +303,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Versionsverlauf",
     entries: [
       {
+        version: "v1.9",
+        date: "24. Dez",
+        isNew: true,
+        items: [
+          "Öffentlicher Kunden-Link — professionelles Angebot teilen, ohne Selbstkosten oder Gewinn preiszugeben",
+          "Aufgeräumtes Kalkulator-UI mit einklappbaren Bereichen und kompakter Export-Leiste",
+          "1-Klick-Button «Demo .STL testen» mit Live-3D-Vorschau in Spulenfarbe"
+        ]
+      },
+      {
         version: "v1.6",
         date: "22. Dez",
-        isNew: true,
         items: [
           "Telegram Mini App & Bot @my_3d_print_calc_bot gestartet — Rechner direkt in Telegram nutzen",
           "Automatische Theme-Synchronisierung und Vollbildmodus in Telegram WebApp"
@@ -326,9 +371,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Historial de versiones",
     entries: [
       {
+        version: "v1.9",
+        date: "24 dic",
+        isNew: true,
+        items: [
+          "Enlace público de presupuesto para clientes — comparte una tarjeta limpia sin mostrar tu coste ni beneficio",
+          "Interfaz más limpia con secciones plegables y barra compacta de exportación",
+          "Botón «Probar demo .STL» en 1 clic con visor 3D en el color de la bobina"
+        ]
+      },
+      {
         version: "v1.6",
         date: "22 dic",
-        isNew: true,
         items: [
           "Lanzamiento de Telegram Mini App y bot @my_3d_print_calc_bot — usa la calculadora directamente en Telegram",
           "Sincronización automática de tema y modo de pantalla completa en Telegram WebApp"
@@ -385,9 +439,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "版本更新历史",
     entries: [
       {
+        version: "v1.9",
+        date: "12月24日",
+        isNew: true,
+        items: [
+          "新增客户专属报价链接 — 一键分享精美报价页，自动隐藏成本与利润",
+          "全新清爽界面：可折叠订单与附加项面板，以及紧凑导出工具栏",
+          "一键“体验示例 .STL”按钮，即时预览耗材配色 3D 模型"
+        ]
+      },
+      {
         version: "v1.6",
         date: "12月22日",
-        isNew: true,
         items: [
           "上线 Telegram Mini App 与机器人 @my_3d_print_calc_bot，可直接在 Telegram 内使用计算器",
           "支持 Telegram WebApp 自动主题同步与全屏展开"
