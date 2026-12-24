@@ -1,16 +1,19 @@
 "use client"
 
 import { useRef, useState } from "react"
-import type { ChangeEvent, DragEvent, KeyboardEvent } from "react"
-import { FileUp, CheckCircle2, AlertCircle, X, Layers, Box } from "lucide-react"
-import type { PrintType, SlicerParseResult } from "@/types/calculator"
+import type { ChangeEvent, DragEvent, KeyboardEvent, MouseEvent } from "react"
+import { CheckCircle2, AlertCircle, X, Layers, Box, Sparkles } from "lucide-react"
+import type { LanguageCode, PrintType, SlicerParseResult } from "@/types/calculator"
 import type { AppStrings } from "@/lib/i18n"
-import { estimateFromStlVolume, parseSlicerFile } from "@/lib/slicerParser"
+import { getUiExtrasStrings } from "@/lib/uiExtrasI18n"
+import { estimateFromStlVolume, parseSlicerFile, parseStlBuffer } from "@/lib/slicerParser"
+import { createDemoGearStlBuffer } from "@/lib/demoStl"
 import { MAX_SLICER_FILE_BYTES } from "@/lib/security"
 import { StlViewer } from "@/components/StlViewer"
 
 interface SlicerDropzoneProps {
   str: AppStrings
+  language?: LanguageCode
   parsedFile: SlicerParseResult | null
   printType: PrintType
   modelColor?: string
@@ -23,6 +26,7 @@ const STL_INFILL_OPTIONS = [15, 20, 40, 100]
 
 export const SlicerDropzone = ({
   str,
+  language = "en",
   parsedFile,
   printType,
   modelColor,
@@ -30,6 +34,7 @@ export const SlicerDropzone = ({
   onPreviewSnapshot,
   onClear
 }: SlicerDropzoneProps) => {
+  const extrasStr = getUiExtrasStrings(language)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [isParsing, setIsParsing] = useState(false)
@@ -114,6 +119,16 @@ export const SlicerDropzone = ({
     }
   }
 
+  const handleLoadDemo = (e: MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation()
+    setErrorMsg(null)
+    const demoInfill = printType === "SLA" ? 100 : 20
+    const buffer = createDemoGearStlBuffer()
+    const result = parseStlBuffer(buffer, "demo-gear.stl", demoInfill, printType)
+    setStlInfill(demoInfill)
+    onParsed(result)
+  }
+
   return (
     <div className="rounded-2xl border border-[#DFE8E5] bg-white p-4 shadow-xs dark:border-[#242E36] dark:bg-[#151B20]">
       <input
@@ -135,28 +150,65 @@ export const SlicerDropzone = ({
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
-          className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors ${
+          className={`group relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed px-4 py-5 text-center transition-all sm:flex-row sm:justify-between sm:gap-5 sm:px-6 sm:text-left ${
             isDragging
               ? "border-[#0E8A63] bg-[#D9F3E8]/40 dark:border-[#22C58B] dark:bg-[#103327]/50"
-              : "border-[#C8D6D1] bg-[#F3F6F5]/70 hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B]/50 dark:hover:border-[#22C58B]"
+              : "border-[#C8D6D1] bg-gradient-to-br from-[#F3F6F5] via-[#F3F6F5] to-[#E6F4EE]/70 hover:border-[#0E8A63] dark:border-[#323E48] dark:from-[#1C242B]/70 dark:via-[#1C242B]/50 dark:to-[#103327]/35 dark:hover:border-[#22C58B]"
           }`}
         >
-          <div
-            className={`mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-[#D9F3E8] text-[#0E8A63] transition-transform duration-300 ease-[cubic-bezier(0.34,1.45,0.64,1)] dark:bg-[#103327] dark:text-[#22C58B] ${
-              isDragging ? "-translate-y-1.5 scale-110" : "translate-y-0 scale-100"
-            }`}
-          >
-            <FileUp className="h-5 w-5" />
+          <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-center">
+            {/* Isometric 3D Print Cube Illustration */}
+            <div
+              aria-hidden="true"
+              className={`relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-[#0E8A63]/20 bg-white/90 shadow-xs transition-transform duration-300 ease-[cubic-bezier(0.34,1.45,0.64,1)] group-hover:-translate-y-0.5 dark:border-[#22C58B]/25 dark:bg-[#151B20] ${
+                isDragging ? "-translate-y-1.5 scale-110" : "translate-y-0 scale-100"
+              }`}
+            >
+              <svg viewBox="0 0 64 64" className="h-12 w-12" fill="none">
+                <path d="M32 8L52 19.5V42.5L32 54L12 42.5V19.5L32 8Z" fill="#0E8A63" fillOpacity="0.12" />
+                <path d="M32 8L52 19.5L32 31L12 19.5L32 8Z" fill="#22C58B" fillOpacity="0.35" stroke="#0E8A63" strokeWidth="1.8" strokeLinejoin="round" />
+                <path d="M12 19.5L32 31V54L12 42.5V19.5Z" fill="#0E8A63" fillOpacity="0.22" stroke="#0E8A63" strokeWidth="1.8" strokeLinejoin="round" />
+                <path d="M52 19.5L32 31V54L52 42.5V19.5Z" fill="#0E8A63" fillOpacity="0.45" stroke="#0E8A63" strokeWidth="1.8" strokeLinejoin="round" />
+                <path d="M18 35.5L32 43.5L46 35.5" stroke="#22C58B" strokeWidth="1.6" strokeLinecap="round" strokeDasharray="3 3" />
+                <path d="M18 28.5L32 36.5L46 28.5" stroke="#22C58B" strokeWidth="1.6" strokeLinecap="round" strokeDasharray="3 3" />
+              </svg>
+            </div>
+
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-[#101B18] dark:text-[#F2F6F5]">
+                {isParsing ? "..." : str.dropzoneTitle}
+              </p>
+              <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
+                <span className="rounded-md bg-[#D9F3E8] px-1.5 py-0.5 text-[10px] font-extrabold text-[#0E8A63] dark:bg-[#103327] dark:text-[#22C58B]">
+                  .STL
+                </span>
+                <span className="rounded-md bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-extrabold text-sky-700 dark:text-sky-300">
+                  .3MF
+                </span>
+                <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-700 dark:text-amber-300">
+                  .GCODE
+                </span>
+              </div>
+              <p className="mt-1.5 max-w-md text-xs text-[#5D6F6A] dark:text-[#93A3AE]">
+                {str.dropzoneSubtitle}
+              </p>
+            </div>
           </div>
-          <p className="text-sm font-semibold text-[#101B18] dark:text-[#F2F6F5]">
-            {isParsing ? "..." : str.dropzoneTitle}
-          </p>
-          <p className="mt-1 max-w-lg text-xs text-[#5D6F6A] dark:text-[#93A3AE]">
-            {str.dropzoneSubtitle}
-          </p>
-          <span className="mt-2 inline-flex items-center rounded-full border border-[#DFE8E5] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#5D6F6A] dark:border-[#242E36] dark:bg-[#151B20] dark:text-[#93A3AE]">
-            {str.dropzoneLimitHint}
-          </span>
+
+          <div className="mt-3 flex shrink-0 flex-col items-center gap-1.5 sm:mt-0 sm:items-end">
+            <button
+              type="button"
+              onClick={handleLoadDemo}
+              aria-label={extrasStr.tryDemoStl}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#0E8A63]/35 bg-white px-3 py-1.5 text-xs font-bold text-[#0E8A63] shadow-xs transition hover:border-[#0E8A63] hover:bg-[#D9F3E8]/50 active:scale-95 dark:border-[#22C58B]/35 dark:bg-[#151B20] dark:text-[#22C58B] dark:hover:border-[#22C58B] dark:hover:bg-[#103327]"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>{extrasStr.tryDemoStl}</span>
+            </button>
+            <span className="text-[10px] font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+              {str.dropzoneLimitHint}
+            </span>
+          </div>
         </div>
       ) : (
         <div className="space-y-3 rounded-xl bg-[#ECF2F0] p-3 dark:bg-[#1C242B]">

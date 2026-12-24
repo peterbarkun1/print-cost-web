@@ -8,12 +8,14 @@ import {
   Download,
   FileText,
   Image as ImageIcon,
+  Link2,
   Printer as PrinterIcon,
   RotateCcw,
   Save
 } from "lucide-react"
 import type { CalculationResult, MaterialEntry, PrintType, WorkshopSettings } from "@/types/calculator"
 import type { AppStrings } from "@/lib/i18n"
+import { getUiExtrasStrings } from "@/lib/uiExtrasI18n"
 import { formatCompactNumber, formatDuration, formatMoney } from "@/lib/calculations"
 import { MaterialSwatchIcon } from "@/components/MaterialSwatchIcon"
 import { RollingMoney } from "@/components/RollingMoney"
@@ -36,6 +38,7 @@ interface SummarySidebarProps {
   onCopyShort: () => void
   onCopyFull: () => void
   onCopyPng: () => void
+  onCopyQuoteLink: () => void
   onExportPng: () => void
   onExportPdf: () => void
 }
@@ -58,12 +61,14 @@ export const SummarySidebar = ({
   onCopyShort,
   onCopyFull,
   onCopyPng,
+  onCopyQuoteLink,
   onExportPng,
   onExportPdf
 }: SummarySidebarProps) => {
+  const extrasStr = getUiExtrasStrings(settings.language)
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
   const [hoveredSegment, setHoveredSegment] = useState<string | null>(null)
-  const [copiedKey, setCopiedKey] = useState<"short" | "full" | "png" | null>(null)
+  const [copiedKey, setCopiedKey] = useState<"short" | "full" | "png" | "link" | null>(null)
   const [isSavedAnim, setIsSavedAnim] = useState(false)
   const [isResetSpinning, setIsResetSpinning] = useState(false)
   const copyTimerRef = useRef<number | null>(null)
@@ -94,7 +99,7 @@ export const SummarySidebar = ({
     resetTimerRef.current = window.setTimeout(() => setIsResetSpinning(false), 450)
   }
 
-  const handleCopyAction = (key: "short" | "full" | "png", action: () => void) => {
+  const handleCopyAction = (key: "short" | "full" | "png" | "link", action: () => void) => {
     action()
     setCopiedKey(key)
     if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current)
@@ -288,24 +293,77 @@ export const SummarySidebar = ({
 
           {/* Export Buttons (Text + Full Report + PDF) */}
           <div className="mt-3 space-y-2 border-t border-[#DFE8E5] pt-3 dark:border-[#242E36]">
+            {/* Primary Share Row: Client Link + PNG Card */}
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => handleCopyAction("short", onCopyShort)}
+                onClick={() => handleCopyAction("link", onCopyQuoteLink)}
+                aria-label={extrasStr.shareQuoteLinkBtn}
+                className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition ${
+                  copiedKey === "link"
+                    ? "border-[#0E8A63] bg-[#D9F3E8] text-[#0E8A63] dark:border-[#22C58B] dark:bg-[#103327] dark:text-[#22C58B]"
+                    : "border-[#0E8A63]/35 bg-[#D9F3E8]/40 text-[#0E8A63] hover:border-[#0E8A63] hover:bg-[#D9F3E8]/65 dark:border-[#22C58B]/35 dark:bg-[#103327]/55 dark:text-[#22C58B] dark:hover:border-[#22C58B]"
+                }`}
+              >
+                <span className="relative h-3.5 w-3.5 shrink-0">
+                  <Link2
+                    className={`absolute inset-0 h-3.5 w-3.5 transition-all duration-200 ${
+                      copiedKey === "link" ? "scale-50 opacity-0" : "scale-100 opacity-100"
+                    }`}
+                  />
+                  <Check
+                    className={`absolute inset-0 h-3.5 w-3.5 transition-all duration-200 ease-[cubic-bezier(0.34,1.45,0.64,1)] ${
+                      copiedKey === "link" ? "scale-100 opacity-100" : "scale-50 opacity-0"
+                    }`}
+                  />
+                </span>
+                <span className="truncate">{extrasStr.shareQuoteLinkBtn}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCopyAction("png", onCopyPng)}
                 className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
-                  copiedKey === "short"
-                    ? "border-[#0E8A63] bg-[#D9F3E8]/50 text-[#0E8A63] dark:border-[#22C58B] dark:bg-[#103327] dark:text-[#22C58B]"
+                  copiedKey === "png"
+                    ? "border-[#0E8A63] bg-[#D9F3E8] text-[#0E8A63] dark:border-[#22C58B] dark:bg-[#103327] dark:text-[#22C58B]"
                     : "border-[#DFE8E5] bg-white text-[#101B18] hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5] dark:hover:border-[#22C58B]"
                 }`}
               >
                 <span className="relative h-3.5 w-3.5 shrink-0">
-                  <Copy
+                  <ImageIcon
                     className={`absolute inset-0 h-3.5 w-3.5 text-[#0E8A63] transition-all duration-200 dark:text-[#22C58B] ${
-                      copiedKey === "short" ? "scale-50 opacity-0" : "scale-100 opacity-100"
+                      copiedKey === "png" ? "scale-50 opacity-0" : "scale-100 opacity-100"
                     }`}
                   />
                   <Check
                     className={`absolute inset-0 h-3.5 w-3.5 text-[#0E8A63] transition-all duration-200 ease-[cubic-bezier(0.34,1.45,0.64,1)] dark:text-[#22C58B] ${
+                      copiedKey === "png" ? "scale-100 opacity-100" : "scale-50 opacity-0"
+                    }`}
+                  />
+                </span>
+                <span className="truncate">{str.copyPngCardBtn}</span>
+              </button>
+            </div>
+
+            {/* Secondary Export Segmented Bar: Text | Full Report | PDF */}
+            <div className="grid grid-cols-3 divide-x divide-[#DFE8E5] overflow-hidden rounded-xl border border-[#DFE8E5] bg-[#F3F6F5]/70 dark:divide-[#2A3540] dark:border-[#2A3540] dark:bg-[#1C242B]/60">
+              <button
+                type="button"
+                onClick={() => handleCopyAction("short", onCopyShort)}
+                title={str.shortReceiptBtn}
+                className={`inline-flex h-8 items-center justify-center gap-1 px-2 text-[11px] font-semibold transition ${
+                  copiedKey === "short"
+                    ? "bg-[#D9F3E8]/70 text-[#0E8A63] dark:bg-[#103327] dark:text-[#22C58B]"
+                    : "text-[#5D6F6A] hover:bg-white hover:text-[#101B18] dark:text-[#93A3AE] dark:hover:bg-[#232D36] dark:hover:text-[#F2F6F5]"
+                }`}
+              >
+                <span className="relative h-3 w-3 shrink-0">
+                  <Copy
+                    className={`absolute inset-0 h-3 w-3 transition-all duration-200 ${
+                      copiedKey === "short" ? "scale-50 opacity-0" : "scale-100 opacity-100"
+                    }`}
+                  />
+                  <Check
+                    className={`absolute inset-0 h-3 w-3 transition-all duration-200 ${
                       copiedKey === "short" ? "scale-100 opacity-100" : "scale-50 opacity-0"
                     }`}
                   />
@@ -315,57 +373,34 @@ export const SummarySidebar = ({
               <button
                 type="button"
                 onClick={() => handleCopyAction("full", onCopyFull)}
-                className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
+                title={str.fullReceiptBtn}
+                className={`inline-flex h-8 items-center justify-center gap-1 px-2 text-[11px] font-semibold transition ${
                   copiedKey === "full"
-                    ? "border-[#0E8A63] bg-[#D9F3E8]/50 text-[#0E8A63] dark:border-[#22C58B] dark:bg-[#103327] dark:text-[#22C58B]"
-                    : "border-[#DFE8E5] bg-white text-[#101B18] hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5] dark:hover:border-[#22C58B]"
+                    ? "bg-[#D9F3E8]/70 text-[#0E8A63] dark:bg-[#103327] dark:text-[#22C58B]"
+                    : "text-[#5D6F6A] hover:bg-white hover:text-[#101B18] dark:text-[#93A3AE] dark:hover:bg-[#232D36] dark:hover:text-[#F2F6F5]"
                 }`}
               >
-                <span className="relative h-3.5 w-3.5 shrink-0">
+                <span className="relative h-3 w-3 shrink-0">
                   <FileText
-                    className={`absolute inset-0 h-3.5 w-3.5 text-[#0E8A63] transition-all duration-200 dark:text-[#22C58B] ${
+                    className={`absolute inset-0 h-3 w-3 transition-all duration-200 ${
                       copiedKey === "full" ? "scale-50 opacity-0" : "scale-100 opacity-100"
                     }`}
                   />
                   <Check
-                    className={`absolute inset-0 h-3.5 w-3.5 text-[#0E8A63] transition-all duration-200 ease-[cubic-bezier(0.34,1.45,0.64,1)] dark:text-[#22C58B] ${
+                    className={`absolute inset-0 h-3 w-3 transition-all duration-200 ${
                       copiedKey === "full" ? "scale-100 opacity-100" : "scale-50 opacity-0"
                     }`}
                   />
                 </span>
                 <span className="truncate">{str.fullReceiptBtn}</span>
               </button>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => handleCopyAction("png", onCopyPng)}
-                className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
-                  copiedKey === "png"
-                    ? "border-[#0E8A63] bg-[#D9F3E8] text-[#0E8A63] dark:border-[#22C58B] dark:bg-[#103327] dark:text-[#22C58B]"
-                    : "border-[#0E8A63]/35 bg-[#D9F3E8]/35 text-[#0E8A63] hover:border-[#0E8A63] hover:bg-[#D9F3E8]/60 dark:border-[#22C58B]/35 dark:bg-[#103327]/50 dark:text-[#22C58B] dark:hover:border-[#22C58B]"
-                }`}
-              >
-                <span className="relative h-3.5 w-3.5 shrink-0">
-                  <ImageIcon
-                    className={`absolute inset-0 h-3.5 w-3.5 transition-all duration-200 ${
-                      copiedKey === "png" ? "scale-50 opacity-0" : "scale-100 opacity-100"
-                    }`}
-                  />
-                  <Check
-                    className={`absolute inset-0 h-3.5 w-3.5 transition-all duration-200 ease-[cubic-bezier(0.34,1.45,0.64,1)] ${
-                      copiedKey === "png" ? "scale-100 opacity-100" : "scale-50 opacity-0"
-                    }`}
-                  />
-                </span>
-                <span className="truncate">{str.copyPngCardBtn}</span>
-              </button>
               <button
                 type="button"
                 onClick={onExportPdf}
-                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#DFE8E5] bg-white px-3 text-xs font-semibold text-[#101B18] transition hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5] dark:hover:border-[#22C58B]"
+                title={str.exportPdfBtn}
+                className="inline-flex h-8 items-center justify-center gap-1 px-2 text-[11px] font-semibold text-[#5D6F6A] transition hover:bg-white hover:text-[#101B18] dark:text-[#93A3AE] dark:hover:bg-[#232D36] dark:hover:text-[#F2F6F5]"
               >
-                <PrinterIcon className="h-3.5 w-3.5 shrink-0 text-[#0E8A63] dark:text-[#22C58B]" />
+                <PrinterIcon className="h-3 w-3 shrink-0" />
                 <span className="truncate">{str.exportPdfBtn}</span>
               </button>
             </div>

@@ -6,6 +6,7 @@ import {
   ArrowDown,
   Award,
   Calculator,
+  ChevronDown,
   ExternalLink,
   Gift,
   History,
@@ -17,6 +18,7 @@ import {
   Printer as PrinterIcon,
   Settings,
   Share2,
+  SlidersHorizontal,
   Smartphone,
   Sun,
   User,
@@ -55,6 +57,8 @@ import {
   sanitizeNumericInput
 } from "@/lib/calculations"
 import { getStrings } from "@/lib/i18n"
+import { getUiExtrasStrings } from "@/lib/uiExtrasI18n"
+import { encodeClientQuote } from "@/lib/quoteShare"
 import { getSeoCalculatorPath } from "@/lib/seoLocales"
 import { buildFounderLifetimeBadge, buildFounderPromoBadge } from "@/lib/badges"
 import { sanitizeImportedWorkspace } from "@/lib/security"
@@ -163,6 +167,8 @@ const HomePage = () => {
   const [customLifespan, setCustomLifespan] = useState("3000")
 
   // Progressive disclosure add-ons
+  const [showOrderDetails, setShowOrderDetails] = useState(false)
+  const [showExtrasSection, setShowExtrasSection] = useState(false)
   const [showAms, setShowAms] = useState(false)
   const [showLabor, setShowLabor] = useState(false)
   const [showHardware, setShowHardware] = useState(false)
@@ -185,6 +191,8 @@ const HomePage = () => {
   const [discountInput, setDiscountInput] = useState("")
 
   const str = useMemo(() => getStrings(settings.language), [settings.language])
+  const extrasStr = useMemo(() => getUiExtrasStrings(settings.language), [settings.language])
+  const activeExtrasCount = [showAms, showLabor, showHardware, showWaste, showFees, showUrgency].filter(Boolean).length
 
   // Auto-detect currency, realistic starter prices, and SEO deep-link presets (?lang=en&currency=USD&watts=250...)
   const hasCheckedLocaleDefaults = useRef(false)
@@ -960,6 +968,54 @@ const HomePage = () => {
     triggerQuoteSaveToast(str.copiedToast)
   }
 
+  const handleCopyQuoteLink = async () => {
+    const effectiveCart = getEffectiveCart()
+    const wallClockHours = (calc.totalHours * quantity) / Math.max(1, parallelPrinters)
+    const dateLocale =
+      settings.language === "zh" ? "zh-CN" : settings.language === "en" ? "en-US" : "ru-RU"
+    const dateStr = new Date().toLocaleDateString(dateLocale, {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    })
+
+    const encoded = encodeClientQuote({
+      v: 1,
+      lang: settings.language,
+      cur: settings.currencySymbol,
+      shop: settings.workshopName.trim() || undefined,
+      contact: settings.workshopContacts.trim() || undefined,
+      proj: projectName.trim() || undefined,
+      client: clientName.trim() || undefined,
+      type: printType,
+      qty: quantity,
+      hours: wallClockHours,
+      weight: calc.totalWeightGrams,
+      mats: effectiveCart.map((m) => ({
+        name: m.info,
+        color: m.color,
+        weight: m.weight * quantity
+      })),
+      total: calc.totalSellPrice,
+      unit: quantity > 1 ? calc.unitSellPrice : undefined,
+      beforeDisc: calc.discountAmount > 0 ? calc.priceBeforeDiscount : undefined,
+      disc: calc.discountAmount > 0 ? calc.discountAmount : undefined,
+      urgent: urgencyMultiplier > 1 ? urgencyMultiplier : undefined,
+      date: dateStr
+    })
+
+    const origin = typeof window !== "undefined" ? window.location.origin : "https://3dcostprofit.com"
+    const url = `${origin}/quote?d=${encoded}`
+
+    try {
+      await navigator.clipboard.writeText(url)
+    } catch {
+      // Fallback ignored if clipboard restricted
+    }
+    trackEvent("quote_link_copied")
+    triggerQuoteSaveToast(extrasStr.shareQuoteLinkCopied)
+  }
+
   const handleExportPng = () => {
     void exportQuotePng({
       str,
@@ -1342,10 +1398,17 @@ const HomePage = () => {
             <div className="space-y-4 lg:col-span-7 xl:col-span-8">
               <SlicerDropzone
                 str={str}
+                language={settings.language}
                 parsedFile={parsedFile}
                 printType={printType}
                 modelColor={activeFilament?.color ?? "#22C58B"}
-                onParsed={handleParsedFile}
+                onParsed={(result) => {
+                  handleParsedFile(result)
+                  setShowOrderDetails(true)
+                  if (result.purgeGrams && result.purgeGrams > 0) {
+                    setShowExtrasSection(true)
+                  }
+                }}
                 onPreviewSnapshot={(dataUrl) =>
                   setParsedFile((prev) => (prev ? { ...prev, previewDataUrl: dataUrl } : prev))
                 }
@@ -1368,74 +1431,108 @@ const HomePage = () => {
                 </button>
               </div>
 
-              {/* Project & Client info */}
-              <section className="rounded-2xl border border-[#DFE8E5] bg-white p-4 sm:p-5 dark:border-[#242E36] dark:bg-[#151B20]">
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-12">
-                  <div className={quantity > 1 ? "col-span-2 sm:col-span-5" : "col-span-2 sm:col-span-6"}>
-                    <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
-                      {str.projectNameLabel}
-                    </label>
-                    <input
-                      type="text"
-                      maxLength={80}
-                      value={projectName}
-                      onChange={(e) => setProjectName(e.target.value)}
-                      placeholder={str.projectNamePlaceholder}
-                      className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
-                    />
+              {/* Project & Client info (collapsible to keep first screen clean) */}
+              <section className="rounded-2xl border border-[#DFE8E5] bg-white px-4 py-3 sm:px-5 dark:border-[#242E36] dark:bg-[#151B20]">
+                <button
+                  type="button"
+                  onClick={() => setShowOrderDetails((v) => !v)}
+                  aria-expanded={showOrderDetails}
+                  className="flex w-full items-center justify-between gap-2 text-left"
+                >
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="text-xs font-bold text-[#101B18] dark:text-[#F2F6F5]">
+                      {extrasStr.orderDetailsToggle}
+                    </span>
+                    <span className="truncate text-xs text-[#5D6F6A] dark:text-[#93A3AE]">
+                      {projectName.trim() || clientName.trim() || quantity > 1
+                        ? [
+                            projectName.trim(),
+                            clientName.trim(),
+                            quantity > 1 ? `×${quantity}` : ""
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")
+                        : extrasStr.orderDetailsSummaryEmpty}
+                    </span>
                   </div>
-                  <div className={`ym-hide-content ${quantity > 1 ? "col-span-2 sm:col-span-3" : "col-span-1 sm:col-span-4"}`}>
-                    <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
-                      {str.clientNameLabel}
-                    </label>
-                    <input
-                      type="text"
-                      maxLength={60}
-                      value={clientName}
-                      onChange={(e) => setClientName(e.target.value)}
-                      placeholder={str.clientNamePlaceholder}
-                      className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
-                    />
-                  </div>
-                  {quantity > 1 && (
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 text-[#5D6F6A] transition-transform duration-200 dark:text-[#93A3AE] ${
+                      showOrderDetails ? "rotate-180 text-[#0E8A63] dark:text-[#22C58B]" : ""
+                    }`}
+                  />
+                </button>
+
+                {showOrderDetails && (
+                  <div className="mt-3 grid grid-cols-2 gap-3 border-t border-[#DFE8E5] pt-3 sm:grid-cols-12 dark:border-[#242E36]">
+                    <div className={quantity > 1 ? "col-span-2 sm:col-span-5" : "col-span-2 sm:col-span-6"}>
+                      <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                        {str.projectNameLabel}
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={80}
+                        value={projectName}
+                        onChange={(e) => setProjectName(e.target.value)}
+                        placeholder={str.projectNamePlaceholder}
+                        className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                      />
+                    </div>
+                    <div className={`ym-hide-content ${quantity > 1 ? "col-span-2 sm:col-span-3" : "col-span-1 sm:col-span-4"}`}>
+                      <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                        {str.clientNameLabel}
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={60}
+                        value={clientName}
+                        onChange={(e) => setClientName(e.target.value)}
+                        placeholder={str.clientNamePlaceholder}
+                        className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                      />
+                    </div>
+                    {quantity > 1 && (
+                      <div className="col-span-1 sm:col-span-2">
+                        <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                          {str.parallelPrintersLabel}
+                        </label>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={3}
+                          value={parallelPrintersInput}
+                          onChange={(e) =>
+                            setParallelPrintersInput(
+                              sanitizeNumericInput(e.target.value, CALC_LIMITS.maxParallelPrinters, false)
+                            )
+                          }
+                          className="w-full rounded-xl border border-[#0E8A63]/50 bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#22C58B]/50 dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                        />
+                      </div>
+                    )}
                     <div className="col-span-1 sm:col-span-2">
                       <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
-                        {str.parallelPrintersLabel}
+                        {str.quantityLabel}
                       </label>
                       <input
                         type="text"
                         inputMode="numeric"
-                        maxLength={3}
-                        value={parallelPrintersInput}
-                        onChange={(e) =>
-                          setParallelPrintersInput(
-                            sanitizeNumericInput(e.target.value, CALC_LIMITS.maxParallelPrinters, false)
-                          )
-                        }
-                        className="w-full rounded-xl border border-[#0E8A63]/50 bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#22C58B]/50 dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                        maxLength={6}
+                        value={quantityInput}
+                        onChange={(e) => setQuantityInput(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxQuantity, false))}
+                        className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
                       />
                     </div>
-                  )}
-                  <div className="col-span-1 sm:col-span-2">
-                    <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
-                      {str.quantityLabel}
-                    </label>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={6}
-                      value={quantityInput}
-                      onChange={(e) => setQuantityInput(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxQuantity, false))}
-                      className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
-                    />
                   </div>
-                </div>
+                )}
               </section>
 
-              {/* Material Card */}
+              {/* Unified Material + Print Time & Printer Card */}
               <section className="rounded-2xl border border-[#DFE8E5] bg-white p-4 sm:p-5 dark:border-[#242E36] dark:bg-[#151B20]">
                 <div className="mb-3 flex items-center justify-between">
-                  <h2 className="text-sm font-bold text-[#101B18] dark:text-[#F2F6F5]">{str.materialGroup}</h2>
+                  <h2 className="flex items-center gap-2 text-sm font-bold text-[#101B18] dark:text-[#F2F6F5]">
+                    <Package className="h-4 w-4 text-[#0E8A63] dark:text-[#22C58B]" />
+                    <span>{str.materialGroup}</span>
+                  </h2>
                   <button
                     type="button"
                     onClick={handleAddToCart}
@@ -1518,106 +1615,131 @@ const HomePage = () => {
                     </div>
                   </div>
                 )}
-              </section>
 
-              {/* Print Time & Printer */}
-              <section className="rounded-2xl border border-[#DFE8E5] bg-white p-4 sm:p-5 dark:border-[#242E36] dark:bg-[#151B20]">
-                <h2 className="mb-3 text-sm font-bold text-[#101B18] dark:text-[#F2F6F5]">{str.orderParamsTitle}</h2>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-12">
-                  <div className="col-span-1 sm:col-span-3">
-                    <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
-                      {str.printTime} ({str.hoursShort})
-                    </label>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={5}
-                      value={hoursInput}
-                      onChange={(e) => setHoursInput(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxHours, false))}
-                      placeholder="0"
-                      className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
-                    />
+                <div className="mt-4 border-t border-[#DFE8E5] pt-4 dark:border-[#242E36]">
+                  <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-[#101B18] dark:text-[#F2F6F5]">
+                    <PrinterIcon className="h-4 w-4 text-[#0E8A63] dark:text-[#22C58B]" />
+                    <span>{str.orderParamsTitle}</span>
+                  </h2>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-12">
+                    <div className="col-span-1 sm:col-span-3">
+                      <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                        {str.printTime} ({str.hoursShort})
+                      </label>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={5}
+                        value={hoursInput}
+                        onChange={(e) => setHoursInput(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxHours, false))}
+                        placeholder="0"
+                        className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                      />
+                    </div>
+                    <div className="col-span-1 sm:col-span-3">
+                      <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                        {str.printTime} ({str.minutesShort})
+                      </label>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={4}
+                        value={minutesInput}
+                        onChange={(e) => setMinutesInput(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxMinutes, false))}
+                        placeholder="0"
+                        className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
+                      />
+                    </div>
+                    <div className="col-span-2 sm:col-span-6">
+                      <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                        {str.selectPrinter}
+                      </label>
+                      <CustomSelect
+                        value={selectedPrinterId}
+                        options={printerSelectOptions}
+                        onChange={setSelectedPrinterId}
+                        ariaLabel={str.selectPrinter}
+                      />
+                    </div>
                   </div>
-                  <div className="col-span-1 sm:col-span-3">
-                    <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
-                      {str.printTime} ({str.minutesShort})
-                    </label>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={4}
-                      value={minutesInput}
-                      onChange={(e) => setMinutesInput(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxMinutes, false))}
-                      placeholder="0"
-                      className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm font-semibold outline-none focus:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:focus:border-[#22C58B]"
-                    />
-                  </div>
-                  <div className="col-span-2 sm:col-span-6">
-                    <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
-                      {str.selectPrinter}
-                    </label>
-                    <CustomSelect
-                      value={selectedPrinterId}
-                      options={printerSelectOptions}
-                      onChange={setSelectedPrinterId}
-                      ariaLabel={str.selectPrinter}
-                    />
-                  </div>
+
+                  {!activePrinter && (
+                    <div className="mt-3 grid grid-cols-3 gap-2.5 border-t border-[#DFE8E5] pt-3 sm:gap-3 dark:border-[#242E36]">
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                          {str.power}
+                        </label>
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          maxLength={7}
+                          value={customWatts}
+                          onChange={(e) => setCustomWatts(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxWatts))}
+                          className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                          {str.printerPrice} ({settings.currencySymbol})
+                        </label>
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          maxLength={10}
+                          value={customPrinterCost}
+                          onChange={(e) =>
+                            setCustomPrinterCost(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxPrinterCost))
+                          }
+                          className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
+                          {str.lifespan}
+                        </label>
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          maxLength={7}
+                          value={customLifespan}
+                          onChange={(e) =>
+                            setCustomLifespan(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxLifespanHours))
+                          }
+                          className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
-
-                {!activePrinter && (
-                  <div className="mt-3 grid grid-cols-3 gap-2.5 border-t border-[#DFE8E5] pt-3 sm:gap-3 dark:border-[#242E36]">
-                    <div>
-                      <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
-                        {str.power}
-                      </label>
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        maxLength={7}
-                        value={customWatts}
-                        onChange={(e) => setCustomWatts(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxWatts))}
-                        className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
-                        {str.printerPrice} ({settings.currencySymbol})
-                      </label>
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        maxLength={10}
-                        value={customPrinterCost}
-                        onChange={(e) =>
-                          setCustomPrinterCost(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxPrinterCost))
-                        }
-                        className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">
-                        {str.lifespan}
-                      </label>
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        maxLength={7}
-                        value={customLifespan}
-                        onChange={(e) =>
-                          setCustomLifespan(sanitizeNumericInput(e.target.value, CALC_LIMITS.maxLifespanHours))
-                        }
-                        className="w-full rounded-xl border border-[#C8D6D1] bg-[#F3F6F5] px-3 py-2 text-sm outline-none dark:border-[#323E48] dark:bg-[#1C242B]"
-                      />
-                    </div>
-                  </div>
-                )}
               </section>
 
-              {/* Add-ons (Progressive Disclosure Chips) */}
-              <section className="rounded-2xl border border-[#DFE8E5] bg-white p-5 dark:border-[#242E36] dark:bg-[#151B20]">
-                <h2 className="mb-3 text-sm font-bold text-[#101B18] dark:text-[#F2F6F5]">{str.extrasTitle}</h2>
-                <div className="flex flex-wrap gap-2">
+              {/* Add-ons (Collapsible Progressive Disclosure) */}
+              <section className="rounded-2xl border border-[#DFE8E5] bg-white px-4 py-3.5 sm:px-5 dark:border-[#242E36] dark:bg-[#151B20]">
+                <button
+                  type="button"
+                  onClick={() => setShowExtrasSection((v) => !v)}
+                  aria-expanded={showExtrasSection}
+                  className="flex w-full items-center justify-between gap-2 text-left"
+                >
+                  <div className="flex items-center gap-2">
+                    <SlidersHorizontal className="h-4 w-4 text-[#0E8A63] dark:text-[#22C58B]" />
+                    <h2 className="text-sm font-bold text-[#101B18] dark:text-[#F2F6F5]">{str.extrasTitle}</h2>
+                    {activeExtrasCount > 0 && (
+                      <span className="rounded-full bg-[#D9F3E8] px-2 py-0.5 text-[11px] font-bold text-[#0E8A63] dark:bg-[#103327] dark:text-[#22C58B]">
+                        {activeExtrasCount} {extrasStr.extrasActiveCount}
+                      </span>
+                    )}
+                  </div>
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 text-[#5D6F6A] transition-transform duration-200 dark:text-[#93A3AE] ${
+                      showExtrasSection ? "rotate-180 text-[#0E8A63] dark:text-[#22C58B]" : ""
+                    }`}
+                  />
+                </button>
+
+                {showExtrasSection && (
+                  <div className="mt-3.5 border-t border-[#DFE8E5] pt-3.5 dark:border-[#242E36]">
+                    <div className="flex flex-wrap gap-2">
                   {[
                     { key: "ams", label: str.chipAms, active: showAms, toggle: () => setShowAms((v) => !v) },
                     { key: "labor", label: str.chipLabor, active: showLabor, toggle: () => setShowLabor((v) => !v) },
@@ -1829,6 +1951,8 @@ const HomePage = () => {
                         </div>
                       </div>
                     )}
+                  </div>
+                )}
                   </div>
                 )}
               </section>
@@ -2086,6 +2210,7 @@ const HomePage = () => {
                 onCopyShort={() => void handleCopyShort()}
                 onCopyFull={() => void handleCopyFull()}
                 onCopyPng={() => void handleCopyPng()}
+                onCopyQuoteLink={() => void handleCopyQuoteLink()}
                 onExportPng={handleExportPng}
                 onExportPdf={handleExportPdf}
               />
