@@ -121,6 +121,8 @@ const URL_CURRENCY_MAP: Record<string, string> = {
 
 type ActiveTab = "calculator" | "materials" | "printers" | "history"
 
+const DRAFT_STORAGE_KEY = "pcc_draft_v1"
+
 const MARKUP_PRESETS = [50, 100, 150, 200, 300]
 const TAX_PRESETS = [0, 6, 10, 20]
 const DISCOUNT_PERCENT_PRESETS = [5, 10, 15, 20]
@@ -156,11 +158,11 @@ const HomePage = () => {
 
   const [selectedFilamentId, setSelectedFilamentId] = useState<string>("custom")
   const [customCostPerKg, setCustomCostPerKg] = useState("55")
-  const [weightInput, setWeightInput] = useState("80")
+  const [weightInput, setWeightInput] = useState("")
   const [cart, setCart] = useState<MaterialEntry[]>([])
 
-  const [hoursInput, setHoursInput] = useState("3")
-  const [minutesInput, setMinutesInput] = useState("30")
+  const [hoursInput, setHoursInput] = useState("")
+  const [minutesInput, setMinutesInput] = useState("")
   const [selectedPrinterId, setSelectedPrinterId] = useState<string>("custom")
   const [customWatts, setCustomWatts] = useState("150")
   const [customPrinterCost, setCustomPrinterCost] = useState("1400")
@@ -194,8 +196,9 @@ const HomePage = () => {
   const extrasStr = useMemo(() => getUiExtrasStrings(settings.language), [settings.language])
   const activeExtrasCount = [showAms, showLabor, showHardware, showWaste, showFees, showUrgency].filter(Boolean).length
 
-  // Auto-detect currency, realistic starter prices, and SEO deep-link presets (?lang=en&currency=USD&watts=250...)
+  // Auto-detect currency, realistic starter prices, restore last draft, and apply SEO deep-link presets
   const hasCheckedLocaleDefaults = useRef(false)
+  const hasLoadedDraftRef = useRef(false)
   useEffect(() => {
     if (!isSettingsHydrated || hasCheckedLocaleDefaults.current) return
     hasCheckedLocaleDefaults.current = true
@@ -279,6 +282,81 @@ const HomePage = () => {
     const printerCostParam = Number.parseFloat(params.get("printerCost") ?? "")
     const lifespanParam = Number.parseFloat(params.get("lifespan") ?? "")
     const feeParam = Number.parseFloat(params.get("fee") ?? "")
+    const hasSeoDeepLink =
+      Boolean(urlType) ||
+      (Number.isFinite(wattsParam) && wattsParam > 0) ||
+      (Number.isFinite(printerCostParam) && printerCostParam >= 0) ||
+      (Number.isFinite(lifespanParam) && lifespanParam > 0) ||
+      (Number.isFinite(feeParam) && feeParam > 0) ||
+      params.get("ams") === "1"
+
+    // Restore last calculator draft if no SEO deep-link preset overrides it
+    if (!hasSeoDeepLink) {
+      try {
+        const rawDraft = window.localStorage.getItem(DRAFT_STORAGE_KEY)
+        if (rawDraft) {
+          const d = JSON.parse(rawDraft) as Record<string, unknown>
+          if (d && typeof d === "object") {
+            if (d.printType === "FDM" || d.printType === "SLA") setPrintType(d.printType)
+            if (typeof d.projectName === "string") setProjectName(d.projectName)
+            if (typeof d.clientName === "string") setClientName(d.clientName)
+            if (typeof d.quantityInput === "string") setQuantityInput(d.quantityInput)
+            if (typeof d.parallelPrintersInput === "string") setParallelPrintersInput(d.parallelPrintersInput)
+            if (typeof d.selectedFilamentId === "string") setSelectedFilamentId(d.selectedFilamentId)
+            if (typeof d.customCostPerKg === "string" && d.customCostPerKg) setCustomCostPerKg(d.customCostPerKg)
+            if (typeof d.weightInput === "string") setWeightInput(d.weightInput)
+            if (Array.isArray(d.cart)) setCart(d.cart as MaterialEntry[])
+            if (typeof d.hoursInput === "string") setHoursInput(d.hoursInput)
+            if (typeof d.minutesInput === "string") setMinutesInput(d.minutesInput)
+            if (typeof d.selectedPrinterId === "string") setSelectedPrinterId(d.selectedPrinterId)
+            if (typeof d.customWatts === "string" && d.customWatts) setCustomWatts(d.customWatts)
+            if (typeof d.customPrinterCost === "string" && d.customPrinterCost) setCustomPrinterCost(d.customPrinterCost)
+            if (typeof d.customLifespan === "string" && d.customLifespan) setCustomLifespan(d.customLifespan)
+            if (typeof d.showAms === "boolean") setShowAms(d.showAms)
+            if (typeof d.showLabor === "boolean") setShowLabor(d.showLabor)
+            if (typeof d.showHardware === "boolean") setShowHardware(d.showHardware)
+            if (typeof d.showWaste === "boolean") setShowWaste(d.showWaste)
+            if (typeof d.showFees === "boolean") setShowFees(d.showFees)
+            if (typeof d.showUrgency === "boolean") setShowUrgency(d.showUrgency)
+            if (typeof d.purgeWeightInput === "string") setPurgeWeightInput(d.purgeWeightInput)
+            if (typeof d.laborMinutesInput === "string") setLaborMinutesInput(d.laborMinutesInput)
+            if (typeof d.hardwareCostInput === "string") setHardwareCostInput(d.hardwareCostInput)
+            if (typeof d.wastePercentInput === "string") setWastePercentInput(d.wastePercentInput)
+            if (typeof d.taxPercentInput === "string") setTaxPercentInput(d.taxPercentInput)
+            if (typeof d.platformFeeInput === "string") setPlatformFeeInput(d.platformFeeInput)
+            if (typeof d.urgencyMultiplier === "number" && Number.isFinite(d.urgencyMultiplier)) {
+              setUrgencyMultiplier(d.urgencyMultiplier)
+            }
+            if (typeof d.markupInput === "string" && d.markupInput !== "") setMarkupInput(d.markupInput)
+            if (d.pricingMode === "markup" || d.pricingMode === "manual_price" || d.pricingMode === "target_profit") {
+              setPricingMode(d.pricingMode)
+            }
+            if (typeof d.manualPriceInput === "string") setManualPriceInput(d.manualPriceInput)
+            if (typeof d.targetProfitInput === "string") setTargetProfitInput(d.targetProfitInput)
+            if (d.discountMode === "none" || d.discountMode === "percent" || d.discountMode === "fixed") {
+              setDiscountMode(d.discountMode)
+            }
+            if (typeof d.discountInput === "string") setDiscountInput(d.discountInput)
+
+            const hasDetails =
+              Boolean(typeof d.projectName === "string" && d.projectName.trim()) ||
+              Boolean(typeof d.clientName === "string" && d.clientName.trim()) ||
+              (typeof d.quantityInput === "string" && parseNumberInput(d.quantityInput) > 1)
+            if (hasDetails) setShowOrderDetails(true)
+
+            const hasExtraActive =
+              Boolean(d.showAms) ||
+              Boolean(d.showLabor) ||
+              Boolean(d.showHardware) ||
+              Boolean(d.showFees) ||
+              Boolean(d.showUrgency)
+            if (hasExtraActive) setShowExtrasSection(true)
+          }
+        }
+      } catch {
+        // Ignore corrupted draft JSON
+      }
+    }
 
     if (Number.isFinite(wattsParam) && wattsParam > 0) {
       setSelectedPrinterId("custom")
@@ -294,12 +372,100 @@ const HomePage = () => {
     }
     if (Number.isFinite(feeParam) && feeParam > 0) {
       setShowFees(true)
+      setShowExtrasSection(true)
       setPlatformFeeInput(String(clampNumber(feeParam, 0, CALC_LIMITS.maxPlatformFeePercent)))
     }
     if (params.get("ams") === "1") {
       setShowAms(true)
+      setShowExtrasSection(true)
     }
+
+    hasLoadedDraftRef.current = true
   }, [cloudUserId, isSettingsHydrated, printType, setFilaments, setPrinters, setSettings, settings])
+
+  // Auto-save calculator draft to localStorage so refreshes preserve the user's current work
+  useEffect(() => {
+    if (!hasLoadedDraftRef.current) return
+    const timer = window.setTimeout(() => {
+      try {
+        const draft = {
+          printType,
+          projectName,
+          clientName,
+          quantityInput,
+          parallelPrintersInput,
+          selectedFilamentId,
+          customCostPerKg,
+          weightInput,
+          cart,
+          hoursInput,
+          minutesInput,
+          selectedPrinterId,
+          customWatts,
+          customPrinterCost,
+          customLifespan,
+          showAms,
+          showLabor,
+          showHardware,
+          showWaste,
+          showFees,
+          showUrgency,
+          purgeWeightInput,
+          laborMinutesInput,
+          hardwareCostInput,
+          wastePercentInput,
+          taxPercentInput,
+          platformFeeInput,
+          urgencyMultiplier,
+          markupInput,
+          pricingMode,
+          manualPriceInput,
+          targetProfitInput,
+          discountMode,
+          discountInput
+        }
+        window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft))
+      } catch {
+        // Ignore storage quota errors
+      }
+    }, 250)
+    return () => window.clearTimeout(timer)
+  }, [
+    printType,
+    projectName,
+    clientName,
+    quantityInput,
+    parallelPrintersInput,
+    selectedFilamentId,
+    customCostPerKg,
+    weightInput,
+    cart,
+    hoursInput,
+    minutesInput,
+    selectedPrinterId,
+    customWatts,
+    customPrinterCost,
+    customLifespan,
+    showAms,
+    showLabor,
+    showHardware,
+    showWaste,
+    showFees,
+    showUrgency,
+    purgeWeightInput,
+    laborMinutesInput,
+    hardwareCostInput,
+    wastePercentInput,
+    taxPercentInput,
+    platformFeeInput,
+    urgencyMultiplier,
+    markupInput,
+    pricingMode,
+    manualPriceInput,
+    targetProfitInput,
+    discountMode,
+    discountInput
+  ])
 
   const handleSettingsChange = (next: WorkshopSettings) => {
     if (next.currencySymbol !== settings.currencySymbol) {
@@ -848,6 +1014,11 @@ const HomePage = () => {
     setTargetProfitInput("")
     setDiscountMode("none")
     setDiscountInput("")
+    try {
+      window.localStorage.removeItem(DRAFT_STORAGE_KEY)
+    } catch {
+      // Ignore storage error
+    }
   }
 
   const handleSaveOrder = () => {
