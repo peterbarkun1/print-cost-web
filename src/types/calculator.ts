@@ -136,6 +136,11 @@ export interface CalculationResult {
 }
 
 export interface OrderCalcSnapshot {
+  selectedFilamentId?: string
+  customCostPerKg?: string
+  weightInput?: string
+  hoursInput?: string
+  minutesInput?: string
   selectedPrinterId?: string
   customWatts?: string
   customPrinterCost?: string
@@ -147,6 +152,7 @@ export interface OrderCalcSnapshot {
   taxPercent?: string
   platformFeePercent?: string
   urgencyMultiplier?: number
+  markupInput?: string
   pricingMode?: PricingMode
   manualPrice?: string
   targetProfit?: string

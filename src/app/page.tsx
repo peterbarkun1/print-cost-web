@@ -876,6 +876,11 @@ const HomePage = () => {
       type: printType,
       previewDataUrl: parsedFile?.previewDataUrl,
       calcSnapshot: {
+        selectedFilamentId,
+        customCostPerKg,
+        weightInput,
+        hoursInput,
+        minutesInput,
         selectedPrinterId,
         customWatts,
         customPrinterCost,
@@ -887,6 +892,7 @@ const HomePage = () => {
         taxPercent: showFees ? taxPercentInput : "",
         platformFeePercent: showFees ? platformFeeInput : "",
         urgencyMultiplier: showUrgency ? urgencyMultiplier : 1,
+        markupInput,
         pricingMode,
         manualPrice: manualPriceInput,
         targetProfit: targetProfitInput,
@@ -1125,22 +1131,25 @@ const HomePage = () => {
     setParallelPrintersInput(String(snap?.parallelPrinters ?? 1))
     setShowOrderDetails(true)
 
-    // Restore materials: single material goes directly into primary fields for effortless editing
+    // Restore materials: single material goes directly into primary fields without rounding loss
     if (item.cart.length === 1) {
       const single = item.cart[0]
-      const matchingSpool = single.filamentId
-        ? filaments.find((f) => f.id === single.filamentId && f.type === item.type)
+      const targetFilamentId = snap?.selectedFilamentId ?? single.filamentId
+      const matchingSpool = targetFilamentId
+        ? filaments.find((f) => f.id === targetFilamentId && f.type === item.type)
         : undefined
       if (matchingSpool) {
         setSelectedFilamentId(matchingSpool.id)
       } else {
         setSelectedFilamentId("custom")
-        if (single.weight > 0) {
+        if (snap?.customCostPerKg) {
+          setCustomCostPerKg(snap.customCostPerKg)
+        } else if (single.weight > 0) {
           const inferredCostPerKg = (single.cost / single.weight) * 1000
-          setCustomCostPerKg(String(Number(inferredCostPerKg.toFixed(2))))
+          setCustomCostPerKg(String(Number(inferredCostPerKg.toFixed(4))))
         }
       }
-      setWeightInput(String(Number(single.weight.toFixed(1))))
+      setWeightInput(snap?.weightInput ?? String(Number(single.weight.toFixed(4))))
       setCart([])
     } else if (item.cart.length > 1) {
       setCart(item.cart)
@@ -1148,24 +1157,55 @@ const HomePage = () => {
     } else {
       setCart([])
       const unitWeight = item.totalWeight / itemQty
-      setWeightInput(unitWeight > 0 ? String(Number(unitWeight.toFixed(1))) : "")
+      setWeightInput(snap?.weightInput ?? (unitWeight > 0 ? String(Number(unitWeight.toFixed(4))) : ""))
     }
 
     // Restore print time
-    const totalMins = Math.round(item.hours * 60)
-    setHoursInput(String(Math.floor(totalMins / 60)))
-    setMinutesInput(String(totalMins % 60))
+    if (snap?.hoursInput !== undefined || snap?.minutesInput !== undefined) {
+      setHoursInput(snap.hoursInput ?? "0")
+      setMinutesInput(snap.minutesInput ?? "0")
+    } else {
+      const totalMins = Math.round(item.hours * 60)
+      setHoursInput(String(Math.floor(totalMins / 60)))
+      setMinutesInput(String(totalMins % 60))
+    }
 
-    // Restore printer
+    // Restore printer (exact snapshot, or match/infer from saved electricity & depreciation for legacy orders)
     if (snap?.selectedPrinterId) {
       const matchingPrinter = printers.find((p) => p.id === snap.selectedPrinterId && p.type === item.type)
       setSelectedPrinterId(matchingPrinter ? matchingPrinter.id : "custom")
+      if (snap.customWatts) setCustomWatts(snap.customWatts)
+      if (snap.customPrinterCost) setCustomPrinterCost(snap.customPrinterCost)
+      if (snap.customLifespan) setCustomLifespan(snap.customLifespan)
     } else {
-      setSelectedPrinterId("custom")
+      const unitElec = item.electricityCost / itemQty
+      const unitDep = item.depreciationCost / itemQty
+      const matchedLegacyPrinter = item.hours > 0
+        ? printers.find((p) => {
+            if (p.type !== item.type) return false
+            const expectedElec = (p.power / 1000) * item.hours * settings.electricityRate
+            const expectedDep = p.lifespan > 0 ? (p.cost / p.lifespan) * item.hours : 0
+            return Math.abs(expectedElec - unitElec) < 0.05 && Math.abs(expectedDep - unitDep) < 0.05
+          })
+        : undefined
+
+      if (matchedLegacyPrinter) {
+        setSelectedPrinterId(matchedLegacyPrinter.id)
+      } else {
+        setSelectedPrinterId("custom")
+        if (item.hours > 0) {
+          if (settings.electricityRate > 0 && unitElec >= 0) {
+            const inferredWatts = (unitElec / (item.hours * settings.electricityRate)) * 1000
+            setCustomWatts(String(Number(inferredWatts.toFixed(2))))
+          }
+          const lifespan = parseNumberInput(customLifespan) || 3000
+          if (unitDep >= 0) {
+            const inferredPrinterCost = (unitDep / item.hours) * lifespan
+            setCustomPrinterCost(String(Number(inferredPrinterCost.toFixed(2))))
+          }
+        }
+      }
     }
-    if (snap?.customWatts) setCustomWatts(snap.customWatts)
-    if (snap?.customPrinterCost) setCustomPrinterCost(snap.customPrinterCost)
-    if (snap?.customLifespan) setCustomLifespan(snap.customLifespan)
 
     // Restore add-ons (with smart fallback for legacy orders saved before calcSnapshot)
     const amsVal = snap?.purgeWeight ?? ""
@@ -1210,10 +1250,19 @@ const HomePage = () => {
 
     setShowExtrasSection(hasAms || hasLabor || hasHardware || hasFees || hasUrgency)
 
-    // Restore pricing mode & discount
-    setMarkupInput(String(item.markup))
+    // Restore pricing mode, exact markup & discount
     const mode = snap?.pricingMode ?? "markup"
     setPricingMode(mode)
+    if (snap?.markupInput !== undefined && snap.markupInput !== "") {
+      setMarkupInput(snap.markupInput)
+    } else if (item.totalCost > 0 && item.sellPrice > 0) {
+      const inferredMarkup = ((item.sellPrice - item.totalCost) / item.totalCost) * 100
+      const savedMarkup = Number.isFinite(item.markup) ? item.markup : inferredMarkup
+      const useInferred = Math.abs(savedMarkup - inferredMarkup) > 1.5
+      setMarkupInput(String(Number((useInferred ? inferredMarkup : savedMarkup).toFixed(2))))
+    } else {
+      setMarkupInput(String(item.markup ?? settings.defaultMarkupPercent))
+    }
     setManualPriceInput(snap?.manualPrice ?? "")
     setTargetProfitInput(snap?.targetProfit ?? "")
     const discMode = snap?.discountMode ?? "none"
