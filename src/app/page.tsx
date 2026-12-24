@@ -874,7 +874,25 @@ const HomePage = () => {
       sellPrice: calc.totalSellPrice,
       date: Date.now(),
       type: printType,
-      previewDataUrl: parsedFile?.previewDataUrl
+      previewDataUrl: parsedFile?.previewDataUrl,
+      calcSnapshot: {
+        selectedPrinterId,
+        customWatts,
+        customPrinterCost,
+        customLifespan,
+        parallelPrinters,
+        purgeWeight: showAms ? purgeWeightInput : "",
+        laborMinutes: showLabor ? laborMinutesInput : "",
+        hardwareCost: showHardware ? hardwareCostInput : "",
+        taxPercent: showFees ? taxPercentInput : "",
+        platformFeePercent: showFees ? platformFeeInput : "",
+        urgencyMultiplier: showUrgency ? urgencyMultiplier : 1,
+        pricingMode,
+        manualPrice: manualPriceInput,
+        targetProfit: targetProfitInput,
+        discountMode,
+        discountValue: discountInput
+      }
     }
     setHistory((prev) => [item, ...prev])
     trackEvent("order_saved", { type: printType, quantity })
@@ -1096,21 +1114,114 @@ const HomePage = () => {
   }
 
   const handleLoadHistoryItem = (item: HistoryItem) => {
+    const snap = item.calcSnapshot
+    const itemQty = Math.max(1, item.quantity || 1)
+
     setPrintType(item.type)
+    setParsedFile(null)
     setProjectName(item.name)
     setClientName(item.clientName)
-    setQuantityInput(String(item.quantity || 1))
-    setCart(item.cart)
-    setWeightInput("")
+    setQuantityInput(String(itemQty))
+    setParallelPrintersInput(String(snap?.parallelPrinters ?? 1))
+    setShowOrderDetails(true)
+
+    // Restore materials: single material goes directly into primary fields for effortless editing
+    if (item.cart.length === 1) {
+      const single = item.cart[0]
+      const matchingSpool = single.filamentId
+        ? filaments.find((f) => f.id === single.filamentId && f.type === item.type)
+        : undefined
+      if (matchingSpool) {
+        setSelectedFilamentId(matchingSpool.id)
+      } else {
+        setSelectedFilamentId("custom")
+        if (single.weight > 0) {
+          const inferredCostPerKg = (single.cost / single.weight) * 1000
+          setCustomCostPerKg(String(Number(inferredCostPerKg.toFixed(2))))
+        }
+      }
+      setWeightInput(String(Number(single.weight.toFixed(1))))
+      setCart([])
+    } else if (item.cart.length > 1) {
+      setCart(item.cart)
+      setWeightInput("")
+    } else {
+      setCart([])
+      const unitWeight = item.totalWeight / itemQty
+      setWeightInput(unitWeight > 0 ? String(Number(unitWeight.toFixed(1))) : "")
+    }
+
+    // Restore print time
     const totalMins = Math.round(item.hours * 60)
     setHoursInput(String(Math.floor(totalMins / 60)))
     setMinutesInput(String(totalMins % 60))
+
+    // Restore printer
+    if (snap?.selectedPrinterId) {
+      const matchingPrinter = printers.find((p) => p.id === snap.selectedPrinterId && p.type === item.type)
+      setSelectedPrinterId(matchingPrinter ? matchingPrinter.id : "custom")
+    } else {
+      setSelectedPrinterId("custom")
+    }
+    if (snap?.customWatts) setCustomWatts(snap.customWatts)
+    if (snap?.customPrinterCost) setCustomPrinterCost(snap.customPrinterCost)
+    if (snap?.customLifespan) setCustomLifespan(snap.customLifespan)
+
+    // Restore add-ons (with smart fallback for legacy orders saved before calcSnapshot)
+    const amsVal = snap?.purgeWeight ?? ""
+    const hasAms = parseNumberInput(amsVal) > 0
+    setShowAms(hasAms)
+    setPurgeWeightInput(hasAms ? amsVal : "")
+
+    let laborVal = snap?.laborMinutes ?? ""
+    if (!laborVal && item.laborCost > 0 && settings.laborRate > 0) {
+      const unitLaborCost = item.laborCost / itemQty
+      const inferredMins = Math.round((unitLaborCost / settings.laborRate) * 60)
+      if (inferredMins > 0) laborVal = String(inferredMins)
+    }
+    const hasLabor = parseNumberInput(laborVal) > 0
+    setShowLabor(hasLabor)
+    setLaborMinutesInput(hasLabor ? laborVal : "")
+
+    let hardwareVal = snap?.hardwareCost ?? ""
+    if (!hardwareVal && item.hardwareCost > 0) {
+      const unitHardware = item.hardwareCost / itemQty
+      hardwareVal = String(Number(unitHardware.toFixed(2)))
+    }
+    const hasHardware = parseNumberInput(hardwareVal) > 0
+    setShowHardware(hasHardware)
+    setHardwareCostInput(hasHardware ? hardwareVal : "")
+
+    const hasWaste = (item.wastePercent ?? 0) > 0
+    setShowWaste(hasWaste)
+    setWastePercentInput(String(item.wastePercent ?? 0))
+
+    const taxVal = snap?.taxPercent ?? ""
+    const feeVal = snap?.platformFeePercent ?? ""
+    const hasFees = parseNumberInput(taxVal) > 0 || parseNumberInput(feeVal) > 0
+    setShowFees(hasFees)
+    setTaxPercentInput(taxVal)
+    setPlatformFeeInput(feeVal)
+
+    const urgMult = snap?.urgencyMultiplier ?? 1
+    const hasUrgency = urgMult > 1
+    setShowUrgency(hasUrgency)
+    setUrgencyMultiplier(urgMult)
+
+    setShowExtrasSection(hasAms || hasLabor || hasHardware || hasFees || hasUrgency)
+
+    // Restore pricing mode & discount
     setMarkupInput(String(item.markup))
-    setPricingMode("markup")
-    setDiscountMode("none")
-    setDiscountInput("")
-    setWastePercentInput(String(item.wastePercent))
+    const mode = snap?.pricingMode ?? "markup"
+    setPricingMode(mode)
+    setManualPriceInput(snap?.manualPrice ?? "")
+    setTargetProfitInput(snap?.targetProfit ?? "")
+    const discMode = snap?.discountMode ?? "none"
+    setDiscountMode(discMode)
+    setDiscountInput(discMode === "none" ? "" : (snap?.discountValue ?? ""))
+
     setActiveTab("calculator")
+    triggerToast(extrasStr.orderRepeatedToast)
   }
 
   const handleExportBackup = () => {
@@ -2262,6 +2373,7 @@ const HomePage = () => {
         {activeTab === "history" && (
           <HistoryView
             str={str}
+            language={settings.language}
             currencySymbol={settings.currencySymbol}
             history={history}
             onStatusChange={handleOrderStatusChange}

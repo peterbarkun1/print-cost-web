@@ -18,6 +18,8 @@ export interface UiExtrasStrings {
   quotePagePoweredBy: string
   quotePageCreateOwn: string
   quotePageUrgentBadge: string
+  repeatOrderBtn: string
+  orderRepeatedToast: string
 }
 
 const EXTRAS_BY_LANG: Record<LanguageCode, UiExtrasStrings> = {
@@ -38,7 +40,9 @@ const EXTRAS_BY_LANG: Record<LanguageCode, UiExtrasStrings> = {
     quotePageOpenCalcBtn: "Открыть калькулятор",
     quotePagePoweredBy: "Рассчитано в 3D Cost & Profit",
     quotePageCreateOwn: "Создать свой расчёт →",
-    quotePageUrgentBadge: "Срочный заказ"
+    quotePageUrgentBadge: "Срочный заказ",
+    repeatOrderBtn: "Повторить",
+    orderRepeatedToast: "Все параметры заказа перенесены в расчёт"
   },
   be: {
     tryDemoStl: "Паспрабаваць дэма .STL",
@@ -57,7 +61,9 @@ const EXTRAS_BY_LANG: Record<LanguageCode, UiExtrasStrings> = {
     quotePageOpenCalcBtn: "Адкрыць калькулятар",
     quotePagePoweredBy: "Разлічана ў 3D Cost & Profit",
     quotePageCreateOwn: "Стварыць свой разлік →",
-    quotePageUrgentBadge: "Тэрміновая замова"
+    quotePageUrgentBadge: "Тэрміновая замова",
+    repeatOrderBtn: "Паўтарыць",
+    orderRepeatedToast: "Усе параметры замовы перанесены ў разлік"
   },
   en: {
     tryDemoStl: "Try Demo .STL",
@@ -76,7 +82,9 @@ const EXTRAS_BY_LANG: Record<LanguageCode, UiExtrasStrings> = {
     quotePageOpenCalcBtn: "Open Calculator",
     quotePagePoweredBy: "Calculated with 3D Cost & Profit",
     quotePageCreateOwn: "Create your own quote →",
-    quotePageUrgentBadge: "Rush Order"
+    quotePageUrgentBadge: "Rush Order",
+    repeatOrderBtn: "Repeat",
+    orderRepeatedToast: "All order parameters loaded into calculator"
   },
   pl: {
     tryDemoStl: "Wypróbuj demo .STL",
@@ -95,7 +103,9 @@ const EXTRAS_BY_LANG: Record<LanguageCode, UiExtrasStrings> = {
     quotePageOpenCalcBtn: "Otwórz kalkulator",
     quotePagePoweredBy: "Obliczono w 3D Cost & Profit",
     quotePageCreateOwn: "Stwórz własną wycenę →",
-    quotePageUrgentBadge: "Pilne zamówienie"
+    quotePageUrgentBadge: "Pilne zamówienie",
+    repeatOrderBtn: "Powtórz",
+    orderRepeatedToast: "Wszystkie parametry zamówienia załadowane"
   },
   de: {
     tryDemoStl: "Demo .STL testen",
@@ -114,7 +124,9 @@ const EXTRAS_BY_LANG: Record<LanguageCode, UiExtrasStrings> = {
     quotePageOpenCalcBtn: "Rechner öffnen",
     quotePagePoweredBy: "Berechnet mit 3D Cost & Profit",
     quotePageCreateOwn: "Eigenes Angebot erstellen →",
-    quotePageUrgentBadge: "Eilauftrag"
+    quotePageUrgentBadge: "Eilauftrag",
+    repeatOrderBtn: "Wiederholen",
+    orderRepeatedToast: "Alle Auftragsparameter in den Rechner geladen"
   },
   es: {
     tryDemoStl: "Probar demo .STL",
@@ -133,7 +145,9 @@ const EXTRAS_BY_LANG: Record<LanguageCode, UiExtrasStrings> = {
     quotePageOpenCalcBtn: "Abrir calculadora",
     quotePagePoweredBy: "Calculado con 3D Cost & Profit",
     quotePageCreateOwn: "Crear tu presupuesto →",
-    quotePageUrgentBadge: "Pedido urgente"
+    quotePageUrgentBadge: "Pedido urgente",
+    repeatOrderBtn: "Repetir",
+    orderRepeatedToast: "Todos los parámetros del pedido cargados"
   },
   zh: {
     tryDemoStl: "体验示例 .STL",
@@ -152,7 +166,9 @@ const EXTRAS_BY_LANG: Record<LanguageCode, UiExtrasStrings> = {
     quotePageOpenCalcBtn: "打开计算器",
     quotePagePoweredBy: "由 3D Cost & Profit 生成",
     quotePageCreateOwn: "创建我的报价 →",
-    quotePageUrgentBadge: "加急订单"
+    quotePageUrgentBadge: "加急订单",
+    repeatOrderBtn: "重复计算",
+    orderRepeatedToast: "已将订单全部参数载入计算器"
   }
 }
 

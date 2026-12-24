@@ -135,6 +135,25 @@ export interface CalculationResult {
   marginPercent: number
 }
 
+export interface OrderCalcSnapshot {
+  selectedPrinterId?: string
+  customWatts?: string
+  customPrinterCost?: string
+  customLifespan?: string
+  parallelPrinters?: number
+  purgeWeight?: string
+  laborMinutes?: string
+  hardwareCost?: string
+  taxPercent?: string
+  platformFeePercent?: string
+  urgencyMultiplier?: number
+  pricingMode?: PricingMode
+  manualPrice?: string
+  targetProfit?: string
+  discountMode?: DiscountMode
+  discountValue?: string
+}
+
 export interface HistoryItem {
   id: string
   name: string
@@ -159,6 +178,7 @@ export interface HistoryItem {
   type: PrintType
   previewDataUrl?: string
   spoolDeducted?: boolean
+  calcSnapshot?: OrderCalcSnapshot
 }
 
 export interface StlMeshData {

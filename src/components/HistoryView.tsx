@@ -1,15 +1,17 @@
 "use client"
 
 import { useState } from "react"
-import { ArrowUpRight, CheckCircle2, MinusCircle, Trash2 } from "lucide-react"
-import type { HistoryItem, OrderStatus } from "@/types/calculator"
+import { CheckCircle2, MinusCircle, Repeat2, Trash2 } from "lucide-react"
+import type { HistoryItem, LanguageCode, OrderStatus } from "@/types/calculator"
 import type { AppStrings } from "@/lib/i18n"
+import { getUiExtrasStrings } from "@/lib/uiExtrasI18n"
 import { formatCompactNumber, formatDuration, formatMoney } from "@/lib/calculations"
 import { CustomSelect } from "@/components/CustomSelect"
 import type { SelectOption } from "@/components/CustomSelect"
 
 interface HistoryViewProps {
   str: AppStrings
+  language?: LanguageCode
   currencySymbol: string
   history: HistoryItem[]
   onStatusChange: (id: string, status: OrderStatus) => void
@@ -29,6 +31,7 @@ const STATUS_DOT: Record<OrderStatus, string> = {
 
 export const HistoryView = ({
   str,
+  language = "en",
   currencySymbol,
   history,
   onStatusChange,
@@ -36,6 +39,7 @@ export const HistoryView = ({
   onLoad,
   onDelete
 }: HistoryViewProps) => {
+  const extrasStr = getUiExtrasStrings(language)
   const [deletingIds, setDeletingIds] = useState<Set<string>>(() => new Set())
   const paidOrders = history.filter((item) => item.status === "paid")
   const paidRevenue = paidOrders.reduce((acc, item) => acc + item.sellPrice, 0)
@@ -159,10 +163,11 @@ export const HistoryView = ({
                   <button
                     type="button"
                     onClick={() => onLoad(item)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-[#C8D6D1] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#101B18] transition hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5]"
+                    aria-label={extrasStr.repeatOrderBtn}
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#0E8A63]/35 bg-[#D9F3E8]/35 px-2.5 py-1.5 text-xs font-semibold text-[#0E8A63] transition hover:border-[#0E8A63] hover:bg-[#D9F3E8]/60 dark:border-[#22C58B]/35 dark:bg-[#103327]/50 dark:text-[#22C58B] dark:hover:border-[#22C58B]"
                   >
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                    {str.loadInCalcBtn}
+                    <Repeat2 className="h-3.5 w-3.5" />
+                    {extrasStr.repeatOrderBtn}
                   </button>
 
                   <button
