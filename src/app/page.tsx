@@ -1306,18 +1306,22 @@ const HomePage = () => {
     if (item.cart.length === 1) {
       const single = item.cart[0]
       const targetFilamentId = snap?.selectedFilamentId ?? single.filamentId
+      const inferredCostPerKg = single.weight > 0 ? (single.cost / single.weight) * 1000 : null
       const matchingSpool = targetFilamentId
         ? filaments.find((f) => f.id === targetFilamentId && f.type === item.type)
         : undefined
-      if (matchingSpool) {
+      const spoolPriceMatchesOrder =
+        matchingSpool &&
+        (inferredCostPerKg === null || Math.abs(matchingSpool.cost - inferredCostPerKg) < 0.05)
+
+      if (spoolPriceMatchesOrder) {
         setSelectedFilamentId(matchingSpool.id)
       } else {
         setSelectedFilamentId("custom")
-        if (snap?.customCostPerKg) {
+        if (inferredCostPerKg !== null) {
+          setCustomCostPerKg(String(Number(inferredCostPerKg.toFixed(2))))
+        } else if (snap?.customCostPerKg) {
           setCustomCostPerKg(snap.customCostPerKg)
-        } else if (single.weight > 0) {
-          const inferredCostPerKg = (single.cost / single.weight) * 1000
-          setCustomCostPerKg(String(Number(inferredCostPerKg.toFixed(4))))
         }
       }
       setWeightInput(snap?.weightInput ?? String(Number(single.weight.toFixed(4))))
