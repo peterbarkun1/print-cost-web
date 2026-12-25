@@ -62,7 +62,8 @@ export const PrintersView = ({ str, currencySymbol, printers, onChange, onDelete
       power: parseNumberInput(power),
       cost: parseNumberInput(cost),
       lifespan: Math.max(100, parseNumberInput(lifespan)),
-      type
+      type,
+      updatedAt: Date.now()
     }
 
     if (editingId) {

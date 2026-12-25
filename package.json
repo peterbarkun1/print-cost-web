@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --experimental-strip-types --test src/lib/calculations.test.ts src/lib/slicerParser.test.ts src/lib/security.test.ts src/lib/quoteShare.test.ts"
+    "test": "node --experimental-strip-types --test src/lib/calculations.test.ts src/lib/slicerParser.test.ts src/lib/security.test.ts src/lib/quoteShare.test.ts src/lib/cloudSync.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",

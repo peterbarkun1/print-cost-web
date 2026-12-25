@@ -9,39 +9,22 @@ import type {
 } from "@/types/calculator"
 import { getSupabaseClient } from "@/lib/supabaseClient"
 
+export {
+  isRemoteNewerThan,
+  isStarterPresetId,
+  mergeById,
+  mergeByLastWrite,
+  mergeLocalIntoCloud,
+  mergeSettingsByLastWrite
+} from "@/lib/cloudSyncMerge"
+export type { MergeLastWriteOptions } from "@/lib/cloudSyncMerge"
+
 export interface CloudWorkspacePayload {
   settings: WorkshopSettings
   filaments: Filament[]
   printers: Printer[]
   history: HistoryItem[]
   updatedAt?: string
-}
-
-const STARTER_ID_PREFIX = "starter-"
-
-export const isStarterPresetId = (id: string): boolean => id.startsWith(STARTER_ID_PREFIX)
-
-export const mergeById = <T extends { id: string }>(localItems: T[], cloudItems: T[]): T[] => {
-  const map = new Map<string, T>()
-  cloudItems.forEach((item) => map.set(item.id, item))
-  localItems.forEach((item) => {
-    if (!map.has(item.id)) {
-      map.set(item.id, item)
-    }
-  })
-  return Array.from(map.values())
-}
-
-export const mergeLocalIntoCloud = <T extends { id: string }>(localItems: T[], cloudItems: T[]): T[] => {
-  const map = new Map<string, T>()
-  cloudItems.forEach((item) => map.set(item.id, item))
-  localItems.forEach((item) => {
-    if (isStarterPresetId(item.id)) return
-    if (!map.has(item.id)) {
-      map.set(item.id, item)
-    }
-  })
-  return Array.from(map.values())
 }
 
 export const pullCloudWorkspace = async (userId: string): Promise<CloudWorkspacePayload | null> => {
@@ -67,7 +50,8 @@ export const pullCloudWorkspace = async (userId: string): Promise<CloudWorkspace
 
 export const pushCloudWorkspace = async (
   userId: string,
-  payload: CloudWorkspacePayload
+  payload: CloudWorkspacePayload,
+  updatedAtIso?: string
 ): Promise<boolean> => {
   const supabase = getSupabaseClient()
   if (!supabase) return false
@@ -79,7 +63,7 @@ export const pushCloudWorkspace = async (
       filaments: payload.filaments,
       printers: payload.printers,
       history: payload.history,
-      updated_at: new Date().toISOString()
+      updated_at: updatedAtIso ?? new Date().toISOString()
     },
     { onConflict: "user_id" }
   )

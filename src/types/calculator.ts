@@ -32,6 +32,7 @@ export interface Filament {
   color: string
   spoolWeightGrams: number
   remainingGrams: number
+  updatedAt?: number
 }
 
 export interface Printer {
@@ -41,6 +42,7 @@ export interface Printer {
   cost: number
   lifespan: number
   type: PrintType
+  updatedAt?: number
 }
 
 export interface MaterialEntry {
@@ -77,6 +79,7 @@ export interface WorkshopSettings {
   workshopContacts: string
   workshopLogoDataUrl: string
   showWatermark: boolean
+  updatedAt?: number
 }
 
 export interface CalculationInput {
@@ -185,6 +188,7 @@ export interface HistoryItem {
   previewDataUrl?: string
   spoolDeducted?: boolean
   calcSnapshot?: OrderCalcSnapshot
+  updatedAt?: number
 }
 
 export interface StlMeshData {

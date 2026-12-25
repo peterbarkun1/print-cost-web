@@ -179,7 +179,8 @@ export const FilamentsView = ({ str, currencySymbol, filaments, onChange, onDele
       type,
       color,
       spoolWeightGrams: Math.max(100, parseNumberInput(spoolWeight)),
-      remainingGrams: parseNumberInput(remaining)
+      remainingGrams: parseNumberInput(remaining),
+      updatedAt: Date.now()
     }
 
     if (editingId) {

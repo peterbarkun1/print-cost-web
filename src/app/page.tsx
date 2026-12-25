@@ -92,8 +92,9 @@ import { getSupabaseClient } from "@/lib/supabaseClient"
 import {
   deleteCloudAccount,
   fetchFounderSpotsStatus,
-  mergeById,
-  mergeLocalIntoCloud,
+  isRemoteNewerThan,
+  mergeByLastWrite,
+  mergeSettingsByLastWrite,
   pullCloudWorkspace,
   pullUserEntitlement,
   pushCloudWorkspace
@@ -476,6 +477,7 @@ const HomePage = () => {
   ])
 
   const handleSettingsChange = (next: WorkshopSettings) => {
+    const now = Date.now()
     if (next.currencySymbol !== settings.currencySymbol) {
       const oldPreset = getCurrencyPreset(settings.currencySymbol)
       const newPreset = getCurrencyPreset(next.currencySymbol)
@@ -483,29 +485,32 @@ const HomePage = () => {
         ...next,
         electricityRate:
           next.electricityRate === oldPreset.kwhRate ? newPreset.kwhRate : next.electricityRate,
-        laborRate: next.laborRate === oldPreset.laborRate ? newPreset.laborRate : next.laborRate
+        laborRate: next.laborRate === oldPreset.laborRate ? newPreset.laborRate : next.laborRate,
+        updatedAt: now
       }
       setSettings(updatedSettings)
       setCustomCostPerKg(String(printType === "SLA" ? newPreset.slaPrice : newPreset.fdmPrice))
       setCustomPrinterCost(String(printType === "SLA" ? newPreset.slaPrinterCost : newPreset.fdmPrinterCost))
       setFilaments((prev) =>
         prev.map((f) => {
-          if (f.id === "starter-pla-black" || f.id === "starter-pla-white") return { ...f, cost: newPreset.fdmPrice }
-          if (f.id === "starter-petg-emerald") return { ...f, cost: newPreset.petgPrice }
-          if (f.id === "starter-sla-grey") return { ...f, cost: newPreset.slaPrice }
+          if (f.id === "starter-pla-black" || f.id === "starter-pla-white") {
+            return { ...f, cost: newPreset.fdmPrice, updatedAt: now }
+          }
+          if (f.id === "starter-petg-emerald") return { ...f, cost: newPreset.petgPrice, updatedAt: now }
+          if (f.id === "starter-sla-grey") return { ...f, cost: newPreset.slaPrice, updatedAt: now }
           return f
         })
       )
       setPrinters((prev) =>
         prev.map((p) => {
-          if (p.id === "starter-bambu-a1") return { ...p, cost: newPreset.fdmPrinterCost }
-          if (p.id === "starter-elegoo-mars-5") return { ...p, cost: newPreset.slaPrinterCost }
+          if (p.id === "starter-bambu-a1") return { ...p, cost: newPreset.fdmPrinterCost, updatedAt: now }
+          if (p.id === "starter-elegoo-mars-5") return { ...p, cost: newPreset.slaPrinterCost, updatedAt: now }
           return p
         })
       )
       return
     }
-    setSettings(next)
+    setSettings({ ...next, updatedAt: now })
   }
 
   const handlePrintTypeChange = (nextType: PrintType) => {
@@ -617,47 +622,104 @@ const HomePage = () => {
       setCloudSyncState("syncing")
       const remote = await pullCloudWorkspace(userId)
       if (remote) {
-        if (!mergeLocal && remote.updatedAt && remote.updatedAt === lastRemoteUpdatedAtRef.current) {
+        if (!mergeLocal && !isRemoteNewerThan(remote.updatedAt, lastRemoteUpdatedAtRef.current)) {
           setCloudSyncState("synced")
           return
         }
 
-        const nextFilaments = mergeLocal ? mergeLocalIntoCloud(filaments, remote.filaments) : remote.filaments
-        const nextPrinters = mergeLocal ? mergeLocalIntoCloud(printers, remote.printers) : remote.printers
-        const nextHistory = (mergeLocal ? mergeById(history, remote.history) : remote.history).sort(
-          (a, b) => b.date - a.date
-        )
-        const nextSettings: WorkshopSettings = { ...settings, ...remote.settings }
-        const hasNewLocalData =
-          nextFilaments.length > remote.filaments.length ||
-          nextPrinters.length > remote.printers.length ||
-          nextHistory.length > remote.history.length
+        const nextFilaments = mergeLocal
+          ? mergeByLastWrite(filaments, remote.filaments, { ignoreLocalStarters: true, preferLocalOnTie: false })
+          : remote.filaments
+        const nextPrinters = mergeLocal
+          ? mergeByLastWrite(printers, remote.printers, { ignoreLocalStarters: true, preferLocalOnTie: false })
+          : remote.printers
+        const nextHistory = (
+          mergeLocal
+            ? mergeByLastWrite(history, remote.history, { preferLocalOnTie: false })
+            : remote.history
+        ).sort((a, b) => b.date - a.date)
+        const nextSettings: WorkshopSettings = mergeLocal
+          ? mergeSettingsByLastWrite(settings, remote.settings, false)
+          : { ...settings, ...remote.settings }
+
+        const hasLocalChangesToPush =
+          mergeLocal &&
+          (JSON.stringify(nextFilaments) !== JSON.stringify(remote.filaments) ||
+            JSON.stringify(nextPrinters) !== JSON.stringify(remote.printers) ||
+            JSON.stringify(nextHistory) !== JSON.stringify(remote.history) ||
+            JSON.stringify(nextSettings) !== JSON.stringify({ ...settings, ...remote.settings }))
 
         isApplyingRemoteRef.current = true
         lastRemoteUpdatedAtRef.current = remote.updatedAt ?? new Date().toISOString()
+
+        if (nextSettings.currencySymbol !== settings.currencySymbol) {
+          const oldPreset = getCurrencyPreset(settings.currencySymbol)
+          const newPreset = getCurrencyPreset(nextSettings.currencySymbol)
+          const currentCustomCost = parseNumberInput(customCostPerKg)
+          if (
+            selectedFilamentId === "custom" &&
+            (currentCustomCost === oldPreset.fdmPrice ||
+              currentCustomCost === oldPreset.slaPrice ||
+              currentCustomCost === 55)
+          ) {
+            setCustomCostPerKg(String(printType === "SLA" ? newPreset.slaPrice : newPreset.fdmPrice))
+          }
+          const currentPrinterCost = parseNumberInput(customPrinterCost)
+          if (
+            selectedPrinterId === "custom" &&
+            (currentPrinterCost === oldPreset.fdmPrinterCost ||
+              currentPrinterCost === oldPreset.slaPrinterCost ||
+              currentPrinterCost === 1400)
+          ) {
+            setCustomPrinterCost(String(printType === "SLA" ? newPreset.slaPrinterCost : newPreset.fdmPrinterCost))
+          }
+        }
+
         setSettings(nextSettings)
         setFilaments(nextFilaments)
         setPrinters(nextPrinters)
         setHistory(nextHistory)
 
-        if (mergeLocal && hasNewLocalData) {
-          await pushCloudWorkspace(userId, {
-            settings: nextSettings,
-            filaments: nextFilaments,
-            printers: nextPrinters,
-            history: nextHistory
-          })
+        if (hasLocalChangesToPush) {
+          const pushedIso = new Date().toISOString()
+          const ok = await pushCloudWorkspace(
+            userId,
+            {
+              settings: nextSettings,
+              filaments: nextFilaments,
+              printers: nextPrinters,
+              history: nextHistory
+            },
+            pushedIso
+          )
+          if (ok) lastRemoteUpdatedAtRef.current = pushedIso
         }
         window.setTimeout(() => {
           isApplyingRemoteRef.current = false
-        }, 300)
+        }, 400)
       } else {
-        await pushCloudWorkspace(userId, { settings, filaments, printers, history })
+        const pushedIso = new Date().toISOString()
+        const ok = await pushCloudWorkspace(userId, { settings, filaments, printers, history }, pushedIso)
+        if (ok) lastRemoteUpdatedAtRef.current = pushedIso
       }
       hasPulledInitialCloud.current = true
       setCloudSyncState("synced")
     },
-    [filaments, history, printers, setFilaments, setHistory, setPrinters, setSettings, settings]
+    [
+      customCostPerKg,
+      customPrinterCost,
+      filaments,
+      history,
+      printType,
+      printers,
+      selectedFilamentId,
+      selectedPrinterId,
+      setFilaments,
+      setHistory,
+      setPrinters,
+      setSettings,
+      settings
+    ]
   )
 
   useEffect(() => {
@@ -714,28 +776,72 @@ const HomePage = () => {
     if (isApplyingRemoteRef.current) return
 
     const timer = window.setTimeout(() => {
-      setCloudSyncState("syncing")
-      const nowIso = new Date().toISOString()
-      void pushCloudWorkspace(cloudUserId, { settings, filaments, printers, history }).then((ok) => {
+      void (async () => {
+        setCloudSyncState("syncing")
+        let payloadSettings = settings
+        let payloadFilaments = filaments
+        let payloadPrinters = printers
+        let payloadHistory = history
+
+        // Pull-before-push: if another device (e.g. Android) wrote newer data since our last sync,
+        // merge by per-item updatedAt so newer edits from both devices are preserved.
+        const remote = await pullCloudWorkspace(cloudUserId)
+        if (remote && isRemoteNewerThan(remote.updatedAt, lastRemoteUpdatedAtRef.current)) {
+          payloadFilaments = mergeByLastWrite(filaments, remote.filaments, {
+            ignoreLocalStarters: true,
+            preferLocalOnTie: true
+          })
+          payloadPrinters = mergeByLastWrite(printers, remote.printers, {
+            ignoreLocalStarters: true,
+            preferLocalOnTie: true
+          })
+          payloadHistory = mergeByLastWrite(history, remote.history, {
+            preferLocalOnTie: true
+          }).sort((a, b) => b.date - a.date)
+          payloadSettings = mergeSettingsByLastWrite(settings, remote.settings, true)
+
+          isApplyingRemoteRef.current = true
+          setSettings(payloadSettings)
+          setFilaments(payloadFilaments)
+          setPrinters(payloadPrinters)
+          setHistory(payloadHistory)
+          window.setTimeout(() => {
+            isApplyingRemoteRef.current = false
+          }, 400)
+        }
+
+        const nowIso = new Date().toISOString()
+        const ok = await pushCloudWorkspace(
+          cloudUserId,
+          {
+            settings: payloadSettings,
+            filaments: payloadFilaments,
+            printers: payloadPrinters,
+            history: payloadHistory
+          },
+          nowIso
+        )
         if (ok) lastRemoteUpdatedAtRef.current = nowIso
         setCloudSyncState(ok ? "synced" : "local")
-      })
+      })()
     }, 1200)
 
     return () => window.clearTimeout(timer)
-  }, [cloudUserId, isLocalHydrated, settings, filaments, printers, history, handleSyncWithCloud])
+  }, [
+    cloudUserId,
+    isLocalHydrated,
+    settings,
+    filaments,
+    printers,
+    history,
+    handleSyncWithCloud,
+    setSettings,
+    setFilaments,
+    setPrinters,
+    setHistory
+  ])
 
   // Auto-pull latest cloud changes when returning to tab or receiving Realtime update from Android
-  useEffect(() => {
-    if (!cloudUserId) return
-    void pullUserEntitlement(cloudUserId).then((ent) => {
-      setUserEntitlement(ent)
-    })
-    void fetchFounderSpotsStatus().then((spots) => {
-      if (spots) setFounderSpots(spots)
-    })
-  }, [cloudUserId])
-
   useEffect(() => {
     if (!cloudUserId || !isLocalHydrated) return
     const supabase = getSupabaseClient()
@@ -1276,11 +1382,13 @@ const HomePage = () => {
   }
 
   const handleOrderStatusChange = (id: string, status: OrderStatus) => {
-    setHistory((prev) => prev.map((item) => (item.id === id ? { ...item, status } : item)))
+    const now = Date.now()
+    setHistory((prev) => prev.map((item) => (item.id === id ? { ...item, status, updatedAt: now } : item)))
   }
 
   const handleDeductSpool = (order: HistoryItem) => {
     if (order.spoolDeducted) return
+    const now = Date.now()
     setFilaments((prev) =>
       prev.map((spool) => {
         const usedForSpool = order.cart
@@ -1289,12 +1397,13 @@ const HomePage = () => {
         if (usedForSpool <= 0) return spool
         return {
           ...spool,
-          remainingGrams: Math.max(0, Number((spool.remainingGrams - usedForSpool).toFixed(1)))
+          remainingGrams: Math.max(0, Number((spool.remainingGrams - usedForSpool).toFixed(1))),
+          updatedAt: now
         }
       })
     )
     setHistory((prev) =>
-      prev.map((item) => (item.id === order.id ? { ...item, spoolDeducted: true } : item))
+      prev.map((item) => (item.id === order.id ? { ...item, spoolDeducted: true, updatedAt: now } : item))
     )
   }
 
