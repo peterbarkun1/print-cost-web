@@ -10,19 +10,21 @@ interface ServiceErrorViewProps {
 }
 
 const COPY_RU = {
-  badge: "Автокалибровка стола (G29)",
+  badge: "Автокалибровка стола · G29",
   title: "Греем хотэнд и меняем катушку",
-  subtitle: "Сервис временно перегружен или обновляется. Попробуйте обновить страницу через пару секунд — ваши локальные расчёты в безопасности.",
-  gcode: "M109 S215 · G29 AUTO_BED_LEVELING · STATUS",
+  subtitle: "Сервис временно обновляется или перегружен. Попробуйте снова через пару секунд — ваши локальные расчёты в безопасности.",
+  hudStatus: "G29 · AUTO_BED_LEVELING",
+  hudMesh: "СЕТКА 7×7",
   retryBtn: "Попробовать снова",
   homeBtn: "На главную"
 }
 
 const COPY_EN = {
-  badge: "Auto Bed Leveling (G29)",
+  badge: "Auto Bed Leveling · G29",
   title: "Heating hotend & swapping spool",
-  subtitle: "The service is briefly unavailable or updating. Try again in a moment — your local calculations are safe.",
-  gcode: "M109 S215 · G29 AUTO_BED_LEVELING · STATUS",
+  subtitle: "The service is briefly updating or under load. Try again in a moment — your local calculations are safe.",
+  hudStatus: "G29 · AUTO_BED_LEVELING",
+  hudMesh: "MESH 7×7",
   retryBtn: "Try Again",
   homeBtn: "Back to Home"
 }
@@ -58,72 +60,97 @@ export const ServiceErrorView = ({ code = "503", onRetry }: ServiceErrorViewProp
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F3F6F5] px-4 py-12 text-[#101B18] dark:bg-[#0D1114] dark:text-[#F2F6F5]">
-      <div className="w-full max-w-lg rounded-3xl border border-[#DFE8E5] bg-white p-7 text-center shadow-lg sm:p-10 dark:border-[#242E36] dark:bg-[#151B20]">
-        {/* Hotend Heating & Bed Leveling Illustration */}
-        <div className="mx-auto mb-5 flex h-40 w-56 items-center justify-center rounded-2xl border border-[#DFE8E5] bg-[#F3F6F5]/80 dark:border-[#242E36] dark:bg-[#0D1114]/80">
-          <svg viewBox="0 0 220 150" className="h-36 w-52" fill="none" aria-hidden="true">
-            {/* Gantry rail */}
-            <rect x="24" y="22" width="172" height="8" rx="4" fill="#323E48" />
-            {/* Filament tube */}
-            <path d="M110 4V26" stroke="#22C58B" strokeWidth="4" strokeLinecap="round" />
-            {/* Extruder body */}
-            <rect x="86" y="24" width="48" height="36" rx="8" fill="#1C242B" stroke="#22C58B" strokeWidth="2" />
-            {/* Temp screen on extruder */}
-            <rect x="94" y="33" width="32" height="16" rx="4" fill="#103327" />
-            <text x="110" y="45" textAnchor="middle" fill="#22C58B" fontSize="9" fontWeight="700" fontFamily="monospace">
-              215°C
-            </text>
-            {/* Heatblock & glowing nozzle */}
-            <rect x="98" y="60" width="24" height="12" rx="3" fill="#475569" />
-            <path d="M103 72L110 86L117 72H103Z" fill="#F59E0B" />
-            {/* Heat waves */}
-            <path d="M92 92C96 86 96 82 92 76" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" strokeOpacity="0.7" />
-            <path d="M128 92C124 86 124 82 128 76" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" strokeOpacity="0.7" />
-            {/* Bed probing points */}
-            <circle cx="64" cy="116" r="4" fill="#22C58B" />
-            <circle cx="110" cy="116" r="4" fill="#F59E0B" />
-            <circle cx="156" cy="116" r="4" fill="#323E48" />
-            {/* Build plate */}
-            <rect x="44" y="124" width="132" height="10" rx="4" fill="#323E48" />
-            <rect x="52" y="121" width="116" height="4" rx="2" fill="#F59E0B" fillOpacity="0.45" />
-          </svg>
-        </div>
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#090D10] text-[#F2F6F5]">
+      {/* Ambient studio background glows */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-32 right-0 h-[520px] w-[520px] rounded-full bg-[#22C58B]/14 blur-[140px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-32 left-0 h-[420px] w-[420px] rounded-full bg-amber-500/12 blur-[130px]"
+      />
 
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D9F3E8] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#0E8A63] dark:bg-[#103327] dark:text-[#22C58B]">
-          {code} · {copy.badge}
-        </span>
-
-        <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
-          {copy.title}
-        </h1>
-        <p className="mt-2 text-sm leading-relaxed text-[#5D6F6A] dark:text-[#93A3AE]">
-          {copy.subtitle}
-        </p>
-
-        <div className="mt-5 rounded-xl border border-[#DFE8E5] bg-[#F3F6F5] px-3 py-2 font-mono text-[11px] text-[#0E8A63] dark:border-[#242E36] dark:bg-[#0D1114] dark:text-[#22C58B]">
-          {copy.gcode} {code}
-        </div>
-
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-          <button
-            type="button"
-            onClick={handleRetry}
-            aria-label={copy.retryBtn}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0E8A63] px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#0B7352] dark:bg-[#22C58B] dark:text-[#0D1114]"
-          >
-            <RefreshCw className="h-4 w-4" />
-            <span>{copy.retryBtn}</span>
-          </button>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#C8D6D1] bg-white px-4 py-2.5 text-sm font-bold text-[#101B18] transition hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5] dark:hover:border-[#22C58B]"
-          >
-            <Calculator className="h-4 w-4 text-[#0E8A63] dark:text-[#22C58B]" />
-            <span>{copy.homeBtn}</span>
+      {/* Minimal Brand Top Bar */}
+      <header className="relative z-10 border-b border-white/10 bg-[#090D10]/70 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+          <Link href="/" className="flex items-center gap-2.5">
+            <img src="/logo.jpg" alt="3D Cost & Profit" className="h-9 w-9 rounded-xl object-cover" />
+            <span className="text-sm font-extrabold tracking-tight">3D Cost &amp; Profit</span>
           </Link>
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#22C58B]/35 bg-[#103327]/80 px-3 py-1 font-mono text-[11px] font-bold text-[#22C58B]">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-[#22C58B]" />
+            M109 S215 · {code}
+          </span>
         </div>
-      </div>
+      </header>
+
+      {/* Full-Scale Editorial Hero */}
+      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-10 sm:px-6 lg:py-16">
+        <div className="grid w-full items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left Typography Column */}
+          <div className="order-2 lg:order-1 lg:col-span-5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#22C58B]/35 bg-[#103327]/70 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#22C58B]">
+              {copy.badge}
+            </div>
+
+            <div
+              aria-hidden="true"
+              className="mt-4 bg-gradient-to-br from-white via-[#D9F3E8] to-amber-300 bg-clip-text text-7xl font-black leading-none tracking-tighter text-transparent sm:text-8xl lg:text-[7rem]"
+            >
+              {code}
+            </div>
+
+            <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
+              {copy.title}
+            </h1>
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-[#93A3AE] sm:text-base">
+              {copy.subtitle}
+            </p>
+
+            <div className="mt-7 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={handleRetry}
+                aria-label={copy.retryBtn}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#22C58B] px-5 py-3 text-sm font-extrabold text-[#090D10] shadow-lg shadow-[#22C58B]/20 transition hover:bg-[#34D399]"
+              >
+                <RefreshCw className="h-4 w-4" />
+                <span>{copy.retryBtn}</span>
+              </button>
+              <Link
+                href="/"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-bold text-[#F2F6F5] backdrop-blur-sm transition hover:border-[#22C58B]/60 hover:bg-white/10"
+              >
+                <Calculator className="h-4 w-4 text-[#22C58B]" />
+                <span>{copy.homeBtn}</span>
+              </Link>
+            </div>
+          </div>
+
+          {/* Right Full-Scale 3D Render Showcase */}
+          <div className="order-1 lg:order-2 lg:col-span-7">
+            <div className="relative overflow-hidden rounded-3xl border border-white/12 bg-[#11181D] shadow-2xl shadow-black/60">
+              <img
+                src="/errors/error-503.jpg"
+                alt={copy.title}
+                className="aspect-video w-full object-cover"
+              />
+              {/* Bottom Telemetry HUD Overlay */}
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#090D10]/95 via-[#090D10]/70 to-transparent px-4 pb-4 pt-12 sm:px-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                  <span className="font-bold text-[#22C58B]">{copy.hudStatus}</span>
+                  <div className="flex items-center gap-3 text-[#93A3AE]">
+                    <span>NOZZLE <strong className="text-amber-300">215°C</strong></span>
+                    <span>BED <strong className="text-white">60°C</strong></span>
+                    <span className="text-[#22C58B]">{copy.hudMesh}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
     </div>
   )
 }

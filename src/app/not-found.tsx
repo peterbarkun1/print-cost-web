@@ -2,32 +2,35 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { ArrowLeft, Calculator, Compass } from "lucide-react"
+import { ArrowRight, Calculator, Compass } from "lucide-react"
 
 interface NotFoundCopy {
   badge: string
   title: string
   subtitle: string
-  gcode: string
+  hudStatus: string
+  hudLayer: string
   calcBtn: string
   hubBtn: string
 }
 
 const COPY_RU: NotFoundCopy = {
   badge: "Спагетти-детектор сработал",
-  title: "Ой! Деталь отклеилась от стола",
-  subtitle: "Эта страница не прошла первый слой — её нет на печатном столе или ссылка устарела.",
-  gcode: "M117 ERR_404: LAYER_NOT_FOUND · BED_ADHESION_FAILED",
-  calcBtn: "Вернуться в калькулятор",
+  title: "Деталь отклеилась от стола",
+  subtitle: "Эта страница не прошла первый слой — её нет на печатном столе, либо ссылка устарела.",
+  hudStatus: "ERR_404 · BED_ADHESION_FAILED",
+  hudLayer: "СЛОЙ 0 / 128",
+  calcBtn: "Открыть калькулятор",
   hubBtn: "Все калькуляторы"
 }
 
 const COPY_EN: NotFoundCopy = {
   badge: "Spaghetti Detector Triggered",
-  title: "Oops! Print detached from the bed",
+  title: "Print detached from the bed",
   subtitle: "This page failed its first layer — it is missing from the build plate or the link moved.",
-  gcode: "M117 ERR_404: LAYER_NOT_FOUND · BED_ADHESION_FAILED",
-  calcBtn: "Back to Calculator",
+  hudStatus: "ERR_404 · BED_ADHESION_FAILED",
+  hudLayer: "LAYER 0 / 128",
+  calcBtn: "Open Calculator",
   hubBtn: "All Calculators"
 }
 
@@ -54,76 +57,96 @@ const NotFoundPage = () => {
   const copy = isRu ? COPY_RU : COPY_EN
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F3F6F5] px-4 py-12 text-[#101B18] dark:bg-[#0D1114] dark:text-[#F2F6F5]">
-      <div className="w-full max-w-lg rounded-3xl border border-[#DFE8E5] bg-white p-7 text-center shadow-lg sm:p-10 dark:border-[#242E36] dark:bg-[#151B20]">
-        {/* 3D Printer Spaghetti Illustration */}
-        <div className="mx-auto mb-5 flex h-40 w-56 items-center justify-center rounded-2xl border border-[#DFE8E5] bg-[#F3F6F5]/80 dark:border-[#242E36] dark:bg-[#0D1114]/80">
-          <svg viewBox="0 0 220 150" className="h-36 w-52" fill="none" aria-hidden="true">
-            {/* Printer gantry */}
-            <rect x="24" y="18" width="172" height="8" rx="4" fill="#323E48" />
-            <rect x="30" y="18" width="6" height="114" rx="3" fill="#242E36" />
-            <rect x="184" y="18" width="6" height="114" rx="3" fill="#242E36" />
-            {/* Print head / hotend */}
-            <rect x="92" y="14" width="36" height="28" rx="6" fill="#0E8A63" />
-            <rect x="102" y="42" width="16" height="10" rx="2" fill="#93A3AE" />
-            <path d="M104 52L110 62L116 52H104Z" fill="#F59E0B" />
-            {/* Filament spaghetti mess */}
-            <path
-              d="M110 62C110 74 88 68 84 82C80 96 132 76 138 92C144 108 74 96 78 112C82 124 146 108 152 118C156 124 114 126 98 118C88 112 128 84 114 78"
-              stroke="#22C58B"
-              strokeWidth="3.2"
-              strokeLinecap="round"
-            />
-            <path
-              d="M108 66C94 78 138 80 124 98C110 116 70 104 92 120"
-              stroke="#10B981"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeDasharray="4 4"
-            />
-            {/* Build plate */}
-            <rect x="44" y="124" width="132" height="10" rx="4" fill="#323E48" />
-            <rect x="52" y="121" width="116" height="4" rx="2" fill="#22C58B" fillOpacity="0.45" />
-          </svg>
-        </div>
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#090D10] text-[#F2F6F5]">
+      {/* Ambient studio background glows */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-32 right-0 h-[520px] w-[520px] rounded-full bg-[#22C58B]/12 blur-[140px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-32 left-0 h-[420px] w-[420px] rounded-full bg-amber-500/10 blur-[130px]"
+      />
 
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-          404 · {copy.badge}
-        </span>
-
-        <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
-          {copy.title}
-        </h1>
-        <p className="mt-2 text-sm leading-relaxed text-[#5D6F6A] dark:text-[#93A3AE]">
-          {copy.subtitle}
-        </p>
-
-        <div className="mt-5 rounded-xl border border-[#DFE8E5] bg-[#F3F6F5] px-3 py-2 font-mono text-[11px] text-[#0E8A63] dark:border-[#242E36] dark:bg-[#0D1114] dark:text-[#22C58B]">
-          {copy.gcode}
-        </div>
-
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0E8A63] px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#0B7352] dark:bg-[#22C58B] dark:text-[#0D1114]"
-          >
-            <Calculator className="h-4 w-4" />
-            <span>{copy.calcBtn}</span>
+      {/* Minimal Brand Top Bar */}
+      <header className="relative z-10 border-b border-white/10 bg-[#090D10]/70 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+          <Link href="/" className="flex items-center gap-2.5">
+            <img src="/logo.jpg" alt="3D Cost & Profit" className="h-9 w-9 rounded-xl object-cover" />
+            <span className="text-sm font-extrabold tracking-tight">3D Cost &amp; Profit</span>
           </Link>
-          <Link
-            href={isRu ? "/ru/calculators" : "/calculators"}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#C8D6D1] bg-white px-4 py-2.5 text-sm font-bold text-[#101B18] transition hover:border-[#0E8A63] dark:border-[#323E48] dark:bg-[#1C242B] dark:text-[#F2F6F5] dark:hover:border-[#22C58B]"
-          >
-            <Compass className="h-4 w-4 text-[#0E8A63] dark:text-[#22C58B]" />
-            <span>{copy.hubBtn}</span>
-          </Link>
+          <span className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 font-mono text-[11px] font-bold text-amber-300">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-amber-400" />
+            M117 · 404
+          </span>
         </div>
+      </header>
 
-        <div className="mt-6 flex items-center justify-center gap-1.5 text-xs text-[#5D6F6A] dark:text-[#93A3AE]">
-          <ArrowLeft className="h-3.5 w-3.5" />
-          <span>3D Cost &amp; Profit</span>
+      {/* Full-Scale Editorial Hero */}
+      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-10 sm:px-6 lg:py-16">
+        <div className="grid w-full items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left Typography Column */}
+          <div className="order-2 lg:order-1 lg:col-span-5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-amber-300">
+              {copy.badge}
+            </div>
+
+            <div
+              aria-hidden="true"
+              className="mt-4 bg-gradient-to-br from-white via-[#D9F3E8] to-[#22C58B] bg-clip-text text-7xl font-black leading-none tracking-tighter text-transparent sm:text-8xl lg:text-[7rem]"
+            >
+              404
+            </div>
+
+            <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
+              {copy.title}
+            </h1>
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-[#93A3AE] sm:text-base">
+              {copy.subtitle}
+            </p>
+
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#22C58B] px-5 py-3 text-sm font-extrabold text-[#090D10] shadow-lg shadow-[#22C58B]/20 transition hover:bg-[#34D399]"
+              >
+                <Calculator className="h-4 w-4" />
+                <span>{copy.calcBtn}</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href={isRu ? "/ru/calculators" : "/calculators"}
+                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-bold text-[#F2F6F5] backdrop-blur-sm transition hover:border-[#22C58B]/60 hover:bg-white/10"
+              >
+                <Compass className="h-4 w-4 text-[#22C58B]" />
+                <span>{copy.hubBtn}</span>
+              </Link>
+            </div>
+          </div>
+
+          {/* Right Full-Scale 3D Render Showcase */}
+          <div className="order-1 lg:order-2 lg:col-span-7">
+            <div className="relative overflow-hidden rounded-3xl border border-white/12 bg-[#11181D] shadow-2xl shadow-black/60">
+              <img
+                src="/errors/error-404.jpg"
+                alt={copy.title}
+                className="aspect-video w-full object-cover"
+              />
+              {/* Bottom Telemetry HUD Overlay */}
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#090D10]/95 via-[#090D10]/70 to-transparent px-4 pb-4 pt-12 sm:px-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                  <span className="font-bold text-amber-300">{copy.hudStatus}</span>
+                  <div className="flex items-center gap-3 text-[#93A3AE]">
+                    <span>NOZZLE <strong className="text-white">215°C</strong></span>
+                    <span>BED <strong className="text-white">60°C</strong></span>
+                    <span className="text-[#22C58B]">{copy.hudLayer}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   )
 }
