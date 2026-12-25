@@ -61,7 +61,7 @@ export const SlicerDropzone = ({
         setErrorMsg(str.dropzoneError)
         return
       }
-      if (result.format === "stl") {
+      if (result.isEstimated) {
         setStlInfill(printType === "SLA" ? 100 : 20)
       }
       onParsed(result)
@@ -74,7 +74,7 @@ export const SlicerDropzone = ({
 
   const handleInfillSelect = (infill: number) => {
     setStlInfill(infill)
-    if (!parsedFile || parsedFile.format !== "stl" || !parsedFile.volumeCm3) return
+    if (!parsedFile || !parsedFile.isEstimated || !parsedFile.volumeCm3) return
     const est = estimateFromStlVolume(parsedFile.volumeCm3, infill, printType, parsedFile.dimensionsMm?.z)
     onParsed({
       ...parsedFile,
@@ -283,7 +283,7 @@ export const SlicerDropzone = ({
             </button>
           </div>
 
-          {parsedFile.format === "stl" && parsedFile.stlMesh && (
+          {parsedFile.stlMesh && (
             <StlViewer
               mesh={parsedFile.stlMesh}
               colorHex={modelColor}
@@ -291,7 +291,7 @@ export const SlicerDropzone = ({
             />
           )}
 
-          {parsedFile.format === "stl" && parsedFile.volumeCm3 !== undefined && (
+          {parsedFile.isEstimated && parsedFile.volumeCm3 !== undefined && (
             <div className="flex flex-wrap items-center gap-2 border-t border-[#C8D6D1]/60 pt-2.5 dark:border-[#323E48]">
               <span className="text-xs font-semibold text-[#5D6F6A] dark:text-[#93A3AE]">
                 {str.stlInfillLabel}:

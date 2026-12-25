@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import { estimateFromStlVolume, parseGcodeText, parseStlBuffer } from "./slicerParser.ts"
+import { estimateFromStlVolume, parse3mfModelXml, parseGcodeText, parseStlBuffer } from "./slicerParser.ts"
 
 describe("parseGcodeText", () => {
   it("parses Bambu / OrcaSlicer gcode metadata including AMS flush weight", () => {
@@ -135,5 +135,50 @@ endsolid cube`
     const low = estimateFromStlVolume(100, 15)
     const full = estimateFromStlVolume(100, 100)
     assert.ok(full.weightGrams > low.weightGrams * 2)
+  })
+})
+
+describe("parse3mfModelXml", () => {
+  it("parses unsliced 3MF 3D/*.model XML geometry (MakerWorld / Bambu Studio)", () => {
+    const cube3mfXml = `<?xml version="1.0" encoding="UTF-8"?>
+<model unit="millimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
+  <resources>
+    <object id="1" type="model">
+      <mesh>
+        <vertices>
+          <vertex x="0" y="0" z="0" />
+          <vertex x="10" y="0" z="0" />
+          <vertex x="10" y="10" z="0" />
+          <vertex x="0" y="10" z="0" />
+          <vertex x="0" y="0" z="10" />
+          <vertex x="10" y="0" z="10" />
+          <vertex x="10" y="10" z="10" />
+          <vertex x="0" y="10" z="10" />
+        </vertices>
+        <triangles>
+          <triangle v1="0" v2="2" v3="1" />
+          <triangle v1="0" v2="3" v3="2" />
+          <triangle v1="4" v2="5" v3="6" />
+          <triangle v1="4" v2="6" v3="7" />
+          <triangle v1="0" v2="1" v3="5" />
+          <triangle v1="0" v2="5" v3="4" />
+          <triangle v1="3" v2="6" v3="2" />
+          <triangle v1="3" v2="7" v3="6" />
+          <triangle v1="0" v2="4" v3="7" />
+          <triangle v1="0" v2="7" v3="3" />
+          <triangle v1="1" v2="2" v3="6" />
+          <triangle v1="1" v2="6" v3="5" />
+        </triangles>
+      </mesh>
+    </object>
+  </resources>
+</model>`
+
+    const parsed = parse3mfModelXml([cube3mfXml], "makerworld-project.3mf", 100, "FDM")
+    assert.equal(parsed.volumeCm3, 1)
+    assert.deepEqual(parsed.dimensionsMm, { x: 10, y: 10, z: 10 })
+    assert.equal(parsed.weightGrams, 1.2)
+    assert.equal(parsed.isEstimated, true)
+    assert.ok(parsed.stlMesh && parsed.stlMesh.triangleCount === 12)
   })
 })

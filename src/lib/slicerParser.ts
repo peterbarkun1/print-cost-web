@@ -127,7 +127,140 @@ export const parseGcodeText = (text: string, fileName: string): SlicerParseResul
   return result
 }
 
-export const parse3mfFile = async (file: File): Promise<SlicerParseResult> => {
+const MODEL_UNIT_TO_MM: Record<string, number> = {
+  millimeter: 1,
+  centimeter: 10,
+  meter: 1000,
+  inch: 25.4,
+  foot: 304.8,
+  micron: 0.001
+}
+
+const extractAttrNumber = (tag: string, name: string): number => {
+  const match = tag.match(new RegExp(`\\b${name}="([^"]+)"`, "i"))
+  if (!match) return Number.NaN
+  return Number.parseFloat(match[1])
+}
+
+export const parse3mfModelXml = (
+  xmlTexts: string[],
+  fileName: string,
+  infillPercent: number = 20,
+  printType: PrintType = "FDM"
+): Partial<SlicerParseResult> => {
+  let totalVolumeMm3 = 0
+  let minX = Number.POSITIVE_INFINITY
+  let maxX = Number.NEGATIVE_INFINITY
+  let minY = Number.POSITIVE_INFINITY
+  let maxY = Number.NEGATIVE_INFINITY
+  let minZ = Number.POSITIVE_INFINITY
+  let maxZ = Number.NEGATIVE_INFINITY
+  let totalTriangles = 0
+  const rawPositions: number[] = []
+
+  const meshRegex = /<mesh\b[^>]*>([\s\S]*?)<\/mesh>/gi
+  const vertexRegex = /<vertex\b[^>]*>/gi
+  const triangleRegex = /<triangle\b[^>]*>/gi
+
+  for (const xml of xmlTexts) {
+    const unitMatch = xml.match(/<model\b[^>]*\bunit="([^"]+)"/i)
+    const unitScale = unitMatch ? (MODEL_UNIT_TO_MM[unitMatch[1].toLowerCase()] ?? 1) : 1
+
+    meshRegex.lastIndex = 0
+    let meshMatch: RegExpExecArray | null
+    while ((meshMatch = meshRegex.exec(xml)) !== null) {
+      const meshBody = meshMatch[1]
+      const vertices: number[] = []
+
+      vertexRegex.lastIndex = 0
+      let vMatch: RegExpExecArray | null
+      while ((vMatch = vertexRegex.exec(meshBody)) !== null) {
+        const tag = vMatch[0]
+        const x = extractAttrNumber(tag, "x") * unitScale
+        const y = extractAttrNumber(tag, "y") * unitScale
+        const z = extractAttrNumber(tag, "z") * unitScale
+        if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z)) {
+          vertices.push(x, y, z)
+          if (x < minX) minX = x
+          if (x > maxX) maxX = x
+          if (y < minY) minY = y
+          if (y > maxY) maxY = y
+          if (z < minZ) minZ = z
+          if (z > maxZ) maxZ = z
+        } else {
+          vertices.push(0, 0, 0)
+        }
+      }
+
+      const vertexCount = vertices.length / 3
+      if (vertexCount < 3) continue
+
+      let meshVolumeMm3 = 0
+      triangleRegex.lastIndex = 0
+      let tMatch: RegExpExecArray | null
+      while ((tMatch = triangleRegex.exec(meshBody)) !== null) {
+        const tag = tMatch[0]
+        const v1 = Math.trunc(extractAttrNumber(tag, "v1"))
+        const v2 = Math.trunc(extractAttrNumber(tag, "v2"))
+        const v3 = Math.trunc(extractAttrNumber(tag, "v3"))
+        if (
+          v1 < 0 || v2 < 0 || v3 < 0 ||
+          v1 >= vertexCount || v2 >= vertexCount || v3 >= vertexCount
+        ) {
+          continue
+        }
+
+        const i1 = v1 * 3
+        const i2 = v2 * 3
+        const i3 = v3 * 3
+        const x1 = vertices[i1]
+        const y1 = vertices[i1 + 1]
+        const z1 = vertices[i1 + 2]
+        const x2 = vertices[i2]
+        const y2 = vertices[i2 + 1]
+        const z2 = vertices[i2 + 2]
+        const x3 = vertices[i3]
+        const y3 = vertices[i3 + 1]
+        const z3 = vertices[i3 + 2]
+
+        meshVolumeMm3 += signedTriangleVolume(x1, y1, z1, x2, y2, z2, x3, y3, z3)
+        if (totalTriangles < MAX_PREVIEW_TRIANGLES) {
+          rawPositions.push(x1, y1, z1, x2, y2, z2, x3, y3, z3)
+        }
+        totalTriangles += 1
+      }
+
+      totalVolumeMm3 += Math.abs(meshVolumeMm3)
+    }
+  }
+
+  const volumeCm3 = Number((totalVolumeMm3 / 1000).toFixed(2))
+  if (totalTriangles === 0 || volumeCm3 <= 0 || !Number.isFinite(minX)) {
+    return {}
+  }
+
+  const heightMm = Number((maxZ - minZ).toFixed(1))
+  const est = estimateFromStlVolume(volumeCm3, infillPercent, printType, heightMm)
+  const stlMesh = buildNormalizedMesh(rawPositions, minX, maxX, minY, maxY, minZ, maxZ)
+
+  return {
+    fileName,
+    slicerName: "3MF Project Mesh",
+    stlMesh,
+    volumeCm3,
+    dimensionsMm: {
+      x: Number((maxX - minX).toFixed(1)),
+      y: Number((maxY - minY).toFixed(1)),
+      z: heightMm
+    },
+    weightGrams: est.weightGrams,
+    hours: est.hours,
+    minutes: est.minutes,
+    isEstimated: true
+  }
+}
+
+export const parse3mfFile = async (file: File, printType: PrintType = "FDM"): Promise<SlicerParseResult> => {
   const zip = await JSZip.loadAsync(file)
   const result: SlicerParseResult = {
     fileName: file.name,
@@ -183,7 +316,19 @@ export const parse3mfFile = async (file: File): Promise<SlicerParseResult> => {
     }
   }
 
-  // 3. Extract plate preview thumbnail PNG if available
+  // 3. Fallback for unsliced 3MF project files (MakerWorld / Bambu Studio / PrusaSlicer):
+  // parse 3D/*.model XML geometry to compute volume, dimensions, 3D preview & estimate weight/time
+  if (!result.weightGrams && result.hours === undefined && result.minutes === undefined) {
+    const modelEntries = zip.file(/^3D\/.*\.model$/i)
+    if (modelEntries.length > 0) {
+      const xmlTexts = await Promise.all(modelEntries.map((entry) => entry.async("text")))
+      const defaultInfill = printType === "SLA" ? 100 : 20
+      const meshParsed = parse3mfModelXml(xmlTexts, file.name, defaultInfill, printType)
+      Object.assign(result, meshParsed)
+    }
+  }
+
+  // 4. Extract plate preview thumbnail PNG if available
   const previewEntry =
     zip.file(/Metadata\/plate_1\.png$/i)[0] ||
     zip.file(/Metadata\/thumbnail\.png$/i)[0] ||
@@ -441,7 +586,7 @@ export const parseStlBuffer = (
 export const parseSlicerFile = async (file: File, printType: PrintType = "FDM"): Promise<SlicerParseResult> => {
   const lowerName = file.name.toLowerCase()
   if (lowerName.endsWith(".3mf")) {
-    return parse3mfFile(file)
+    return parse3mfFile(file, printType)
   }
   if (lowerName.endsWith(".stl")) {
     const buffer = await file.arrayBuffer()

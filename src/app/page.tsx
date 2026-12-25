@@ -510,7 +510,7 @@ const HomePage = () => {
     setCustomWatts(nextType === "SLA" ? "72" : "150")
     setCustomLifespan(nextType === "SLA" ? "2000" : "3000")
 
-    if (parsedFile?.format === "stl" && parsedFile.volumeCm3 !== undefined) {
+    if (parsedFile?.isEstimated && parsedFile.volumeCm3 !== undefined) {
       const est = estimateFromStlVolume(
         parsedFile.volumeCm3,
         nextType === "SLA" ? 100 : 20,
