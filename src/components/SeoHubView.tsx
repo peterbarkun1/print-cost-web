@@ -27,45 +27,53 @@ export const SeoHubView = ({ locale }: SeoHubViewProps) => {
       className="min-h-screen bg-[#F3F6F5] text-[#101B18] dark:bg-[#0D1114] dark:text-[#F2F6F5]"
     >
       <header className="border-b border-[#DFE8E5] bg-white/90 backdrop-blur-md dark:border-[#242E36] dark:bg-[#0D1114]/90">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <Link href={studioHref} className="flex items-center gap-2.5">
-            <img src="/logo.jpg" alt="3D Cost & Profit" className="h-9 w-9 rounded-xl object-cover" />
-            <span className="text-sm font-extrabold">3D Cost &amp; Profit</span>
-          </Link>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <nav
-              aria-label="Language Switcher"
-              className="flex items-center gap-1 rounded-xl border border-[#DFE8E5] bg-[#F3F6F5] p-1 text-[11px] font-bold dark:border-[#242E36] dark:bg-[#151B20]"
-            >
-              <Globe className="ml-1 h-3.5 w-3.5 text-[#5D6F6A] dark:text-[#93A3AE]" />
-              {ALL_SEO_LOCALES.map((code) => {
-                const isActive = code === locale
-                return (
-                  <Link
-                    key={code}
-                    href={getSeoCalculatorPath(code)}
-                    hrefLang={code}
-                    className={`rounded-lg px-1.5 py-0.5 transition ${
-                      isActive
-                        ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
-                        : "text-[#5D6F6A] hover:text-[#101B18] dark:text-[#93A3AE] dark:hover:text-[#F2F6F5]"
-                    }`}
-                  >
-                    {SEO_LOCALE_PROFILES[code].label}
-                  </Link>
-                )
-              })}
-            </nav>
+        <div className="mx-auto flex max-w-6xl flex-col gap-2.5 px-4 py-3 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-4">
+          <div className="flex items-center justify-between gap-3 lg:justify-start">
+            <Link href={studioHref} className="flex shrink-0 items-center gap-2.5">
+              <img src="/logo.jpg" alt="3D Cost & Profit" className="h-9 w-9 rounded-xl object-cover" />
+              <span className="whitespace-nowrap text-sm font-extrabold">3D Cost &amp; Profit</span>
+            </Link>
 
             <Link
               href={studioHref}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0E8A63] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0B7352] dark:bg-[#22C58B] dark:text-[#0D1114]"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#0E8A63] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#0B7352] lg:hidden dark:bg-[#22C58B] dark:text-[#0D1114]"
             >
               {hubStr.openStudioBtn}
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" />
             </Link>
           </div>
+
+          <nav
+            aria-label="Language Switcher"
+            className="flex items-center gap-1 overflow-x-auto rounded-xl border border-[#DFE8E5] bg-[#F3F6F5] p-1 text-[11px] font-bold lg:justify-self-center dark:border-[#242E36] dark:bg-[#151B20]"
+          >
+            <Globe className="ml-1 h-3.5 w-3.5 shrink-0 text-[#5D6F6A] dark:text-[#93A3AE]" />
+            {ALL_SEO_LOCALES.map((code) => {
+              const isActive = code === locale
+              return (
+                <Link
+                  key={code}
+                  href={getSeoCalculatorPath(code)}
+                  hrefLang={code}
+                  className={`shrink-0 rounded-lg px-1.5 py-0.5 transition ${
+                    isActive
+                      ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
+                      : "text-[#5D6F6A] hover:text-[#101B18] dark:text-[#93A3AE] dark:hover:text-[#F2F6F5]"
+                  }`}
+                >
+                  {SEO_LOCALE_PROFILES[code].label}
+                </Link>
+              )
+            })}
+          </nav>
+
+          <Link
+            href={studioHref}
+            className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#0E8A63] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0B7352] lg:inline-flex lg:justify-self-end dark:bg-[#22C58B] dark:text-[#0D1114]"
+          >
+            {hubStr.openStudioBtn}
+            <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+          </Link>
         </div>
       </header>
 
