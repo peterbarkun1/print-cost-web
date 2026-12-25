@@ -99,7 +99,7 @@ import {
   pushCloudWorkspace
 } from "@/lib/cloudSync"
 
-const URL_LANG_SET = new Set<LanguageCode>(["ru", "be", "en", "pl", "de", "es", "zh"])
+const URL_LANG_SET = new Set<LanguageCode>(["ru", "be", "en", "pl", "de", "es", "zh", "fr", "pt", "it"])
 const URL_CURRENCY_MAP: Record<string, string> = {
   USD: "$",
   "$": "$",
@@ -107,12 +107,20 @@ const URL_CURRENCY_MAP: Record<string, string> = {
   "€": "€",
   GBP: "£",
   "£": "£",
+  CAD: "C$",
+  "C$": "C$",
+  BRL: "R$",
+  "R$": "R$",
+  INR: "₹",
+  "₹": "₹",
   PLN: "zł",
   "zł": "zł",
   RUB: "₽",
   "₽": "₽",
   BYN: "Br",
   Br: "Br",
+  KZT: "₸",
+  "₸": "₸",
   UAH: "₴",
   "₴": "₴",
   CNY: "¥",

@@ -77,6 +77,10 @@ export const CURRENCY_OPTIONS: { symbol: string; label: string }[] = [
   { symbol: "₽", label: "RUB (₽)" },
   { symbol: "$", label: "USD ($)" },
   { symbol: "€", label: "EUR (€)" },
+  { symbol: "£", label: "GBP (£)" },
+  { symbol: "C$", label: "CAD (C$)" },
+  { symbol: "R$", label: "BRL (R$)" },
+  { symbol: "₹", label: "INR (₹)" },
   { symbol: "zł", label: "PLN (zł)" },
   { symbol: "¥", label: "CNY (¥)" },
   { symbol: "₸", label: "KZT (₸)" },
@@ -98,6 +102,10 @@ export const CURRENCY_PRESETS: Record<string, CurrencyPreset> = {
   "₽": { fdmPrice: 1600, petgPrice: 1900, slaPrice: 2800, kwhRate: 6, laborRate: 600, fdmPrinterCost: 45000, slaPrinterCost: 30000 },
   $: { fdmPrice: 20, petgPrice: 24, slaPrice: 32, kwhRate: 0.16, laborRate: 20, fdmPrinterCost: 400, slaPrinterCost: 270 },
   "€": { fdmPrice: 20, petgPrice: 24, slaPrice: 30, kwhRate: 0.3, laborRate: 22, fdmPrinterCost: 399, slaPrinterCost: 270 },
+  "£": { fdmPrice: 17, petgPrice: 20, slaPrice: 26, kwhRate: 0.28, laborRate: 18, fdmPrinterCost: 339, slaPrinterCost: 230 },
+  "C$": { fdmPrice: 26, petgPrice: 32, slaPrice: 44, kwhRate: 0.14, laborRate: 25, fdmPrinterCost: 549, slaPrinterCost: 370 },
+  "R$": { fdmPrice: 110, petgPrice: 130, slaPrice: 180, kwhRate: 0.9, laborRate: 60, fdmPrinterCost: 2600, slaPrinterCost: 1800 },
+  "₹": { fdmPrice: 1200, petgPrice: 1500, slaPrice: 2400, kwhRate: 8, laborRate: 500, fdmPrinterCost: 35000, slaPrinterCost: 24000 },
   zł: { fdmPrice: 75, petgPrice: 90, slaPrice: 120, kwhRate: 1.1, laborRate: 60, fdmPrinterCost: 1600, slaPrinterCost: 1100 },
   "¥": { fdmPrice: 79, petgPrice: 89, slaPrice: 145, kwhRate: 0.6, laborRate: 50, fdmPrinterCost: 2200, slaPrinterCost: 1500 },
   "₸": { fdmPrice: 9500, petgPrice: 11500, slaPrice: 16000, kwhRate: 30, laborRate: 3000, fdmPrinterCost: 220000, slaPrinterCost: 150000 },
@@ -126,10 +134,39 @@ export const detectDefaultCurrency = (): string => {
     ) {
       return "₽"
     }
+    if (tz === "Europe/London") return "£"
     if (tz === "Europe/Warsaw") return "zł"
     if (tz === "Europe/Kyiv" || tz === "Europe/Kiev") return "₴"
+    if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta") return "₹"
     if (tz.startsWith("Asia/Almaty") || tz.startsWith("Asia/Aqtau") || tz.startsWith("Asia/Qyzylorda")) return "₸"
     if (tz === "Asia/Shanghai" || tz === "Asia/Chongqing" || tz === "Asia/Hong_Kong") return "¥"
+    if (
+      tz === "America/Sao_Paulo" ||
+      tz === "America/Fortaleza" ||
+      tz === "America/Recife" ||
+      tz === "America/Bahia" ||
+      tz === "America/Manaus" ||
+      tz === "America/Belem" ||
+      tz === "America/Cuiaba" ||
+      tz === "America/Campo_Grande" ||
+      tz === "America/Porto_Velho" ||
+      tz === "America/Boa_Vista" ||
+      tz === "America/Rio_Branco"
+    ) {
+      return "R$"
+    }
+    if (
+      tz === "America/Toronto" ||
+      tz === "America/Vancouver" ||
+      tz === "America/Montreal" ||
+      tz === "America/Edmonton" ||
+      tz === "America/Winnipeg" ||
+      tz === "America/Halifax" ||
+      tz === "America/St_Johns" ||
+      tz === "America/Regina"
+    ) {
+      return "C$"
+    }
     if (tz.startsWith("America/")) return "$"
     if (tz.startsWith("Europe/")) return "€"
   } catch {

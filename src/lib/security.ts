@@ -48,7 +48,7 @@ export const sanitizeCssColor = (color?: string, fallback = "#0e8a63"): string =
   return trimmed
 }
 
-const VALID_LANGUAGES = new Set<LanguageCode>(["ru", "be", "en", "pl", "de", "es", "zh"])
+const VALID_LANGUAGES = new Set<LanguageCode>(["ru", "be", "en", "pl", "de", "es", "zh", "fr", "pt", "it"])
 const VALID_STATUSES = new Set<OrderStatus>(["quote", "printing", "ready", "paid"])
 
 const clampSafeNumber = (val: unknown, min: number, max: number, fallback: number): number => {

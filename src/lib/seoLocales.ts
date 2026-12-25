@@ -1,8 +1,10 @@
 import type { LanguageCode } from "@/types/calculator"
 import type { SeoCalculatorPageConfig, PrinterSeed } from "@/lib/seoCalculators"
 import { getSeoCalculatorBySlug, PRINTER_SEEDS, SEO_CALCULATOR_PAGES } from "@/lib/seoCalculators"
+import { EXTRA_WORKFLOW_TRANSLATIONS } from "@/lib/seoLocalesExtra"
+import type { ExtraSeoLocale } from "@/lib/seoLocalesExtra"
 
-export const NON_EN_SEO_LOCALES = ["ru", "be", "pl", "de", "es", "zh"] as const
+export const NON_EN_SEO_LOCALES = ["ru", "be", "pl", "de", "es", "zh", "fr", "pt", "it"] as const
 export type NonEnSeoLocale = (typeof NON_EN_SEO_LOCALES)[number]
 
 export const ALL_SEO_LOCALES: LanguageCode[] = ["en", ...NON_EN_SEO_LOCALES]
@@ -21,6 +23,9 @@ export const SEO_LOCALE_PROFILES: Record<LanguageCode, SeoLocaleProfile> = {
   en: { code: "en", label: "EN", currencyCode: "USD", currencySymbol: "$", fxFromUsd: 1, kwhRate: 0.15, roundPrinterStep: 1 },
   ru: { code: "ru", label: "RU", currencyCode: "RUB", currencySymbol: "₽", fxFromUsd: 95, kwhRate: 6.5, roundPrinterStep: 500 },
   be: { code: "be", label: "BE", currencyCode: "BYN", currencySymbol: "Br", fxFromUsd: 3.3, kwhRate: 0.25, roundPrinterStep: 10 },
+  fr: { code: "fr", label: "FR", currencyCode: "EUR", currencySymbol: "€", fxFromUsd: 0.95, kwhRate: 0.25, roundPrinterStep: 10 },
+  pt: { code: "pt", label: "PT", currencyCode: "BRL", currencySymbol: "R$", fxFromUsd: 5.8, kwhRate: 0.9, roundPrinterStep: 50 },
+  it: { code: "it", label: "IT", currencyCode: "EUR", currencySymbol: "€", fxFromUsd: 0.95, kwhRate: 0.28, roundPrinterStep: 10 },
   pl: { code: "pl", label: "PL", currencyCode: "PLN", currencySymbol: "zł", fxFromUsd: 4.0, kwhRate: 1.15, roundPrinterStep: 50 },
   de: { code: "de", label: "DE", currencyCode: "EUR", currencySymbol: "€", fxFromUsd: 0.95, kwhRate: 0.32, roundPrinterStep: 10 },
   es: { code: "es", label: "ES", currencyCode: "EUR", currencySymbol: "€", fxFromUsd: 0.95, kwhRate: 0.24, roundPrinterStep: 10 },
@@ -55,11 +60,13 @@ const formatLocalPrice = (usd: number, profile: SeoLocaleProfile): number => {
 
 const formatMoneyBrief = (amount: number, symbol: string, decimals = 2): string => {
   const formatted = decimals === 0 ? String(Math.round(amount)) : amount.toFixed(decimals)
-  if (symbol === "$" || symbol === "€" || symbol === "¥") return `${symbol}${formatted}`
+  if (symbol === "$" || symbol === "€" || symbol === "¥" || symbol === "£" || symbol === "R$" || symbol === "₹") {
+    return `${symbol}${formatted}`
+  }
   return `${formatted} ${symbol}`
 }
 
-interface WorkflowLocaleCopy {
+export interface WorkflowLocaleCopy {
   shortLabel: string
   metaTitle: string
   metaDescription: string
@@ -359,6 +366,168 @@ const buildLocalizedPrinterPage = (
     }
   }
 
+  if (lang === "fr") {
+    return {
+      slug: seed.slug,
+      category: "printer",
+      shortLabel: `Calculateur ${seed.name}`,
+      metaTitle: `Calculateur de Coût d'Impression 3D ${seed.name} — Tarif Horaire & Devis (€)`,
+      metaDescription: `Calculateur gratuit pour ${seed.name} : consommation ${seed.avgWatts}W, amortissement ${deprStr}/h, ${seed.supportsAms ? "purge AMS, " : ""}marge et devis PDF/PNG.`,
+      badge: `${seed.brand} · Profil ${seed.tech}`,
+      h1: `Calculateur de Coût et Devis 3D pour ${seed.name}`,
+      subtitle: `Chiffrez vos impressions sur ${seed.name} avec précision : puissance moyenne préremplie (${seed.avgWatts}W), amortissement (${priceStr} / ${seed.lifespanHours} h = ${deprStr}/h), taux de rebut et marge en euros.`,
+      ctaHref,
+      ctaLabel: `Ouvrir le calculateur ${seed.name} (${prof.currencySymbol})`,
+      highlights: [
+        `Profil ${seed.name} prêt : ${seed.avgWatts}W et ${deprStr}/h d'amortissement`,
+        `Analyse 100 % locale dans le navigateur pour ${seed.slicerLabel}`,
+        seed.supportsAms
+          ? "Calcul automatique des déchets de purge multicolore AMS / flush"
+          : "Inclut main-d'œuvre, quincaillerie, inserts et risque d'échec",
+        "Export en 1 clic d'une carte PNG et d'un devis PDF A4 avec votre logo"
+      ],
+      specCards: [
+        { label: "Technologie", value: seed.tech === "SLA" ? "Résine MSLA" : "Filament FDM" },
+        { label: "Puissance moyenne", value: `${seed.avgWatts} W (~${pwrStr}/h)` },
+        { label: "Amortissement", value: `${deprStr}/h (${priceStr})` },
+        { label: "Durée de vie", value: `${seed.lifespanHours} h d'impression` }
+      ],
+      sections: [
+        {
+          heading: `Coût horaire réel de la ${seed.name}`,
+          body: `À ${kwhStr}/kWh, la ${seed.name} consomme environ ${pwrStr}/h d'électricité plus ${deprStr}/h d'usure machine — avant même d'ajouter le matériau, les ratés et votre temps.`
+        },
+        {
+          heading: "Du fichier slicer au devis client en 10 secondes",
+          body: `Glissez votre .3MF, .GCODE ou .STL dans le navigateur : les modèles clients restent 100 % privés sur votre appareil.`
+        }
+      ],
+      faqs: [
+        {
+          q: `Combien d'électricité consomme la ${seed.name} par heure ?`,
+          a: `En moyenne ${seed.avgWatts}W pendant l'impression, soit ~${pwrStr}/h à ${kwhStr}/kWh (modifiable dans les paramètres).`
+        },
+        {
+          q: `Comment est calculé l'amortissement de la ${seed.name} ?`,
+          a: `Prix d'achat (~${priceStr}) divisé par ${seed.lifespanHours} heures de durée de vie commerciale (~${deprStr}/h).`
+        },
+        {
+          q: "Mes fichiers 3D sont-ils envoyés sur un serveur ?",
+          a: "Non. L'analyse .STL, .3MF et .GCODE s'exécute à 100 % localement dans votre navigateur."
+        }
+      ],
+      relatedSlugs: seed.relatedSlugs
+    }
+  }
+
+  if (lang === "pt") {
+    return {
+      slug: seed.slug,
+      category: "printer",
+      shortLabel: `Calculadora ${seed.name}`,
+      metaTitle: `Calculadora de Custo de Impressão 3D ${seed.name} — Hora-Máquina e Orçamento (R$)`,
+      metaDescription: `Calcule o custo real na ${seed.name}: consumo de ${seed.avgWatts}W, depreciação de ${deprStr}/h, ${seed.supportsAms ? "purga AMS, " : ""}margem e orçamento em PDF/PNG.`,
+      badge: `${seed.brand} · Perfil ${seed.tech}`,
+      h1: `Calculadora de Custo e Orçamento 3D para ${seed.name}`,
+      subtitle: `Precifique pedidos na ${seed.name} em reais sem chutar: perfil pronto com potência média (${seed.avgWatts}W), depreciação (${priceStr} / ${seed.lifespanHours} h = ${deprStr}/h), margem de falha e lucro.`,
+      ctaHref,
+      ctaLabel: `Abrir calculadora ${seed.name} (${prof.currencySymbol})`,
+      highlights: [
+        `Perfil ${seed.name} pronto: ${seed.avgWatts}W e ${deprStr}/h de depreciação`,
+        `Leitura 100% local no navegador para ${seed.slicerLabel}`,
+        seed.supportsAms
+          ? "Cálculo automático de desperdício multicolorido AMS / purga"
+          : "Inclui mão de obra, pós-processamento, parafusos e taxa de falha",
+        "Gere cartões PNG para WhatsApp e orçamentos PDF A4 em 1 clique"
+      ],
+      specCards: [
+        { label: "Tecnologia", value: seed.tech === "SLA" ? "Resina MSLA" : "Filamento FDM" },
+        { label: "Potência média", value: `${seed.avgWatts} W (~${pwrStr}/h)` },
+        { label: "Depreciação", value: `${deprStr}/h (${priceStr})` },
+        { label: "Vida útil", value: `${seed.lifespanHours} h de impressão` }
+      ],
+      sections: [
+        {
+          heading: `Custo real da hora-máquina na ${seed.name}`,
+          body: `Com energia a ${kwhStr}/kWh, a ${seed.name} gasta cerca de ${pwrStr}/h de eletricidade mais ${deprStr}/h de desgaste do equipamento — antes de somar filamento/resina e seu tempo.`
+        },
+        {
+          heading: "Do arquivo fatiado ao orçamento no WhatsApp em segundos",
+          body: `Arraste seu arquivo .3MF, .GCODE ou .STL direto no navegador sem subir modelos confidenciais para servidores.`
+        }
+      ],
+      faqs: [
+        {
+          q: `Quanto de energia a ${seed.name} gasta por hora?`,
+          a: `Média de ${seed.avgWatts}W durante a impressão, equivalente a ~${pwrStr}/h na tarifa de ${kwhStr}/kWh.`
+        },
+        {
+          q: `Como é calculada a depreciação da ${seed.name}?`,
+          a: `Valor estimado (${priceStr}) dividido por ${seed.lifespanHours} horas de vida útil comercial (~${deprStr}/h).`
+        },
+        {
+          q: "Meus arquivos 3D são enviados para algum servidor?",
+          a: "Não. Todo o processamento de .STL, .3MF e .GCODE ocorre localmente no seu dispositivo."
+        }
+      ],
+      relatedSlugs: seed.relatedSlugs
+    }
+  }
+
+  if (lang === "it") {
+    return {
+      slug: seed.slug,
+      category: "printer",
+      shortLabel: `Calcolatore ${seed.name}`,
+      metaTitle: `Calcolatore Costi Stampa 3D ${seed.name} — Tariffa Oraria e Preventivo (€)`,
+      metaDescription: `Calcola il costo orario reale su ${seed.name}: consumo ${seed.avgWatts}W, ammortamento ${deprStr}/h, ${seed.supportsAms ? "spurgo AMS, " : ""}margine e preventivo PDF/PNG.`,
+      badge: `${seed.brand} · Profilo ${seed.tech}`,
+      h1: `Calcolatore Costi e Preventivi 3D per ${seed.name}`,
+      subtitle: `Preventiva le stampe su ${seed.name} con precisione in euro: profilo precaricato con potenza media (${seed.avgWatts}W), ammortamento (${priceStr} / ${seed.lifespanHours} h = ${deprStr}/h), scarti e ricarico.`,
+      ctaHref,
+      ctaLabel: `Apri calcolatore ${seed.name} (${prof.currencySymbol})`,
+      highlights: [
+        `Profilo ${seed.name} pronto: ${seed.avgWatts}W e ${deprStr}/h di ammortamento`,
+        `Analisi 100% locale nel browser per ${seed.slicerLabel}`,
+        seed.supportsAms
+          ? "Calcolo automatico degli scarti multicolore AMS / spurgo"
+          : "Include manodopera, post-produzione, ferramenta e rischio scarti",
+        "Esporta schede PNG per WhatsApp e preventivi PDF A4 in 1 clic"
+      ],
+      specCards: [
+        { label: "Tecnologia", value: seed.tech === "SLA" ? "Resina MSLA" : "Filamento FDM" },
+        { label: "Potenza media", value: `${seed.avgWatts} W (~${pwrStr}/h)` },
+        { label: "Ammortamento", value: `${deprStr}/h (${priceStr})` },
+        { label: "Durata stimata", value: `${seed.lifespanHours} h di stampa` }
+      ],
+      sections: [
+        {
+          heading: `Costo orario reale della ${seed.name}`,
+          body: `Con una tariffa elettrica di ${kwhStr}/kWh, la ${seed.name} consuma circa ${pwrStr}/h di elettricità più ${deprStr}/h di ammortamento macchina — prima ancora di aggiungere materiale e manodopera.`
+        },
+        {
+          heading: "Dal file slicer al preventivo cliente in 10 secondi",
+          body: `Trascina il file .3MF, .GCODE o .STL direttamente nel browser: nessun modello riservato viene caricato su server esterni.`
+        }
+      ],
+      faqs: [
+        {
+          q: `Quanta elettricità consuma la ${seed.name} all'ora?`,
+          a: `In media circa ${seed.avgWatts}W durante la stampa, pari a ~${pwrStr}/h con tariffa di ${kwhStr}/kWh.`
+        },
+        {
+          q: `Come si calcola l'ammortamento della ${seed.name}?`,
+          a: `Prezzo della stampante (~${priceStr}) diviso ${seed.lifespanHours} ore di utilizzo commerciale (~${deprStr}/h).`
+        },
+        {
+          q: "I file 3D vengono caricati sul cloud?",
+          a: "Mai. L'analisi di .STL, .3MF e .GCODE avviene al 100% localmente nel browser."
+        }
+      ],
+      relatedSlugs: seed.relatedSlugs
+    }
+  }
+
   // zh
   return {
     slug: seed.slug,
@@ -413,7 +582,7 @@ const buildLocalizedPrinterPage = (
   }
 }
 
-const WORKFLOW_TRANSLATIONS: Record<string, Record<NonEnSeoLocale, WorkflowLocaleCopy>> = {
+const WORKFLOW_TRANSLATIONS: Record<string, Partial<Record<NonEnSeoLocale, WorkflowLocaleCopy>>> = {
   "etsy-3d-print-profit-calculator": {
     ru: {
       shortLabel: "Калькулятор комиссий маркетплейсов и Etsy",
@@ -1601,7 +1770,9 @@ export const getLocalizedSeoCalculator = (
     return buildLocalizedPrinterPage(seed, nonEn)
   }
 
-  const translated = WORKFLOW_TRANSLATIONS[slug]?.[nonEn]
+  const translated =
+    WORKFLOW_TRANSLATIONS[slug]?.[nonEn] ??
+    EXTRA_WORKFLOW_TRANSLATIONS[slug]?.[nonEn as ExtraSeoLocale]
   if (!translated) return baseEn
 
   const ctaUrl = new URL(baseEn.ctaHref, "https://3dcostprofit.com")
@@ -1762,6 +1933,57 @@ export const SEO_HUB_STRINGS: Record<LanguageCode, SeoHubStrings> = {
     faqHeading: "常见问题解答 (FAQ)",
     mainCalcLabel: "返回主计算器",
     allCalculatorsLabel: "全部计算器"
+  },
+  fr: {
+    metaTitle: "Calculateurs de Coût et Prix d'Impression 3D (FDM, Résine, Etsy, Bambu AMS)",
+    metaDescription:
+      "26 calculateurs gratuits d'impression 3D : tarif horaire par imprimante, purge Bambu AMS, frais Etsy, analyseur .STL/.3MF/.GCODE et devis PDF/PNG.",
+    openStudioBtn: "Ouvrir le studio principal",
+    heroBadge: "Outils Gratuits pour Ateliers 3D",
+    heroH1: "Calculateurs de Coûts, Marge et Tarif Horaire d'Impression 3D",
+    heroSubtitle:
+      "Choisissez un outil spécialisé ou un profil d'imprimante précalibré. Tous les fichiers .STL, .3MF et .GCODE sont analysés à 100 % localement dans votre navigateur.",
+    workflowSectionTitle: "Tarification, frais marketplace et analyseurs de fichiers",
+    printerSectionTitle: "Profils de coût horaire par modèle d'imprimante 3D",
+    openCalcLink: "Ouvrir le calculateur",
+    viewPresetLink: "Voir le profil",
+    faqHeading: "Questions fréquentes (FAQ)",
+    mainCalcLabel: "Calculateur principal",
+    allCalculatorsLabel: "Tous les calculateurs"
+  },
+  pt: {
+    metaTitle: "Calculadoras de Custo e Preço de Impressão 3D (FDM, Resina, Etsy, Bambu AMS)",
+    metaDescription:
+      "26 calculadoras gratuitas de impressão 3D: hora-máquina por impressora, purga Bambu AMS, taxas de marketplace, leitor .STL/.3MF/.GCODE e orçamentos PDF/PNG.",
+    openStudioBtn: "Abrir estúdio principal",
+    heroBadge: "Ferramentas Gratuitas para Makers",
+    heroH1: "Calculadoras de Custo, Margem e Hora-Máquina para Impressão 3D",
+    heroSubtitle:
+      "Escolha um fluxo específico ou o perfil pré-calibrado da sua impressora 3D. Todos os arquivos .STL, .3MF e .GCODE são processados 100% localmente no navegador.",
+    workflowSectionTitle: "Precificação, taxas de marketplace e leitores de arquivos",
+    printerSectionTitle: "Perfis de custo por hora para impressoras 3D populares",
+    openCalcLink: "Abrir calculadora",
+    viewPresetLink: "Ver perfil",
+    faqHeading: "Perguntas Frequentes (FAQ)",
+    mainCalcLabel: "Calculadora principal",
+    allCalculatorsLabel: "Todas as calculadoras"
+  },
+  it: {
+    metaTitle: "Calcolatori Costi e Prezzi Stampa 3D (FDM, Resina, Etsy, Bambu AMS)",
+    metaDescription:
+      "26 calcolatori gratuiti per la stampa 3D: costo orario per stampante, spurgo Bambu AMS, commissioni Etsy, parser .STL/.3MF/.GCODE e preventivi PDF/PNG.",
+    openStudioBtn: "Apri studio principale",
+    heroBadge: "Strumenti Gratuiti per Laboratori 3D",
+    heroH1: "Calcolatori di Costi, Margine e Tariffa Oraria Stampa 3D",
+    heroSubtitle:
+      "Scegli un calcolatore dedicato o il profilo precalibrato della tua stampante 3D. Tutti i file .STL, .3MF e .GCODE sono elaborati al 100% localmente nel browser.",
+    workflowSectionTitle: "Prezzi, commissioni marketplace e parser file",
+    printerSectionTitle: "Profili costo orario per modelli di stampanti 3D",
+    openCalcLink: "Apri calcolatore",
+    viewPresetLink: "Vedi profilo",
+    faqHeading: "Domande Frequenti (FAQ)",
+    mainCalcLabel: "Calcolatore principale",
+    allCalculatorsLabel: "Tutti i calcolatori"
   }
 }
 

@@ -181,6 +181,75 @@ const FAQ_BY_LANG: Record<LanguageCode, FaqContent> = {
         a: "支持。可使用邮箱或 Google 账号登录，在网页版、Android 客户端和 iPhone（Safari 添加到主屏幕 PWA）之间实时同步耗材、打印机和订单记录。"
       }
     ]
+  },
+  fr: {
+    title: "Calculateur gratuit de coût d'impression 3D en ligne (.STL, .3MF, .GCODE)",
+    subtitle:
+      "Conçu pour les ateliers et fermes d'impression 3D : calcul précis FDM et SLA incluant la purge AMS, l'électricité, l'amortissement imprimante, la main-d'œuvre et le taux de rebut.",
+    items: [
+      {
+        q: "Comment calculer le coût d'impression 3D depuis un fichier .STL, .3MF ou .GCODE ?",
+        a: "Glissez-déposez un fichier slicé depuis Bambu Studio, OrcaSlicer, PrusaSlicer, Cura ou un .STL brut. Le poids, la purge AMS, le temps d'impression et l'aperçu 3D sont extraits à 100 % localement dans votre navigateur."
+      },
+      {
+        q: "Le calculateur prend-il en charge la purge multicolore AMS et la résine SLA ?",
+        a: "Oui. Passez de FDM à SLA à tout moment, ajoutez plusieurs bobines sur une commande et activez l'option Purge AMS pour inclure les déchets de changement de couleur."
+      },
+      {
+        q: "Comment envoyer un devis professionnel au client ?",
+        a: "Copiez un texte clair pour WhatsApp/Telegram, exportez un devis PDF A4 ou copiez une carte PNG HD prête à l'emploi avec votre logo et vos coordonnées."
+      },
+      {
+        q: "La synchronisation fonctionne-t-elle entre PC, Android et iPhone ?",
+        a: "Oui. Connectez-vous par e-mail ou Google pour synchroniser vos bobines, imprimantes et commandes entre le Web, l'application Android Google Play et iOS (PWA)."
+      }
+    ]
+  },
+  pt: {
+    title: "Calculadora Gratuita de Custo de Impressão 3D Online (.STL, .3MF, .GCODE)",
+    subtitle:
+      "Feita para estúdios, makers e print farms: calcule custos reais de FDM e SLA incluindo purga AMS, energia elétrica, depreciação da impressora, mão de obra e taxa de falhas.",
+    items: [
+      {
+        q: "Como calcular o preço de impressão 3D a partir de um arquivo .STL, .3MF ou .GCODE?",
+        a: "Arraste qualquer arquivo fatiado do Bambu Studio, OrcaSlicer, PrusaSlicer, Cura ou .STL bruto. Peso, purga AMS, tempo de impressão e prévia 3D são processados 100% localmente no navegador."
+      },
+      {
+        q: "Funciona com impressão multicolorida AMS e resina SLA?",
+        a: "Sim. Alterne entre FDM e SLA a qualquer momento, combine vários filamentos no mesmo pedido e ative a opção Purga AMS para incluir o desperdício de troca de cor."
+      },
+      {
+        q: "Como enviar um orçamento profissional para o cliente?",
+        a: "Copie um texto limpo para WhatsApp, gere um orçamento PDF A4 ou copie um cartão PNG com o logo e os contatos do seu estúdio em 1 clique."
+      },
+      {
+        q: "Os dados sincronizam entre PC, Android e iPhone?",
+        a: "Sim. Entre com e-mail ou Google para sincronizar seus filamentos, impressoras e pedidos entre a versão Web, o app Android no Google Play e o iPhone (PWA)."
+      }
+    ]
+  },
+  it: {
+    title: "Calcolatore Gratuito Costi Stampa 3D Online (.STL, .3MF, .GCODE)",
+    subtitle:
+      "Progettato per laboratori e print farm: calcola costi FDM e SLA includendo spurgo AMS, elettricità, ammortamento stampante, manodopera, ferramenta e rischio scarti.",
+    items: [
+      {
+        q: "Come calcolare il costo di stampa 3D da un file .STL, .3MF o .GCODE?",
+        a: "Trascina un file da Bambu Studio, OrcaSlicer, PrusaSlicer, Cura o un .STL grezzo. Peso, spurgo AMS, tempo di stampa e anteprima 3D vengono calcolati al 100% localmente nel browser."
+      },
+      {
+        q: "Supporta la stampa multicolore AMS e la resina SLA?",
+        a: "Sì. Passa da FDM a SLA in qualsiasi momento, aggiungi più bobine nello stesso ordine e attiva l'opzione Spurgo AMS per includere gli scarti di cambio colore."
+      },
+      {
+        q: "Come inviare un preventivo professionale al cliente?",
+        a: "Copia un testo rapido per WhatsApp/Telegram, esporta un preventivo PDF A4 oppure copia la scheda PNG HD con il logo e i contatti del tuo laboratorio."
+      },
+      {
+        q: "Si sincronizza tra PC, Android e iPhone?",
+        a: "Sì. Accedi con email o Google per sincronizzare bobine, stampanti e storico ordini tra Web, app Android su Google Play e iOS (PWA)."
+      }
+    ]
   }
 }
 

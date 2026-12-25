@@ -499,6 +499,108 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
         ]
       }
     ]
+  },
+  fr: {
+    title: "Nouveautés",
+    subtitle: "Dernière mise à jour",
+    allVersionsBtn: "Historique complet",
+    modalTitle: "Historique des versions",
+    entries: [
+      {
+        version: "v1.9",
+        date: "24 déc.",
+        isNew: true,
+        items: [
+          "Lien public de devis client — carte propre sans dévoiler votre coût de revient ni votre marge",
+          "Interface allégée avec sections repliables et barre d'export repensée",
+          "Bouton « Essayer la démo .STL » en 1 clic avec aperçu 3D en direct"
+        ]
+      },
+      {
+        version: "v1.6",
+        date: "22 déc.",
+        items: [
+          "Lancement de la Mini App Telegram et du bot @my_3d_print_calc_bot",
+          "Synchronisation automatique du thème et mode plein écran dans Telegram"
+        ]
+      },
+      {
+        version: "v1.5",
+        date: "19 déc.",
+        items: [
+          "3 modes de tarification : Marge %, Prix manuel et Bénéfice cible",
+          "Remise client (% ou montant fixe) incluse dans les devis PNG, PDF et texte"
+        ]
+      }
+    ]
+  },
+  pt: {
+    title: "Novidades",
+    subtitle: "Última atualização",
+    allVersionsBtn: "Histórico completo",
+    modalTitle: "Histórico de versões",
+    entries: [
+      {
+        version: "v1.9",
+        date: "24 dez",
+        isNew: true,
+        items: [
+          "Link público de orçamento para o cliente — proposta limpa sem revelar custo interno ou margem",
+          "Interface mais leve com blocos recolhíveis e painel de exportação renovado",
+          "Botão «Testar demo .STL» em 1 clique com visualização 3D na cor do filamento"
+        ]
+      },
+      {
+        version: "v1.6",
+        date: "22 dez",
+        items: [
+          "Lançamento do Telegram Mini App e bot @my_3d_print_calc_bot",
+          "Sincronização automática de tema e tela cheia no Telegram WebApp"
+        ]
+      },
+      {
+        version: "v1.5",
+        date: "19 dez",
+        items: [
+          "3 modos de preço: Margem %, Preço manual e Lucro desejado",
+          "Desconto para o cliente (% ou valor fixo) exibido no PNG, PDF e texto"
+        ]
+      }
+    ]
+  },
+  it: {
+    title: "Novità",
+    subtitle: "Ultimo aggiornamento",
+    allVersionsBtn: "Cronologia completa",
+    modalTitle: "Cronologia versioni",
+    entries: [
+      {
+        version: "v1.9",
+        date: "24 dic",
+        isNew: true,
+        items: [
+          "Link pubblico preventivo cliente — scheda pulita senza mostrare costi interni e margine",
+          "Interfaccia più snella con sezioni richiudibili e pannello export aggiornato",
+          "Pulsante «Prova demo .STL» in 1 clic con anteprima 3D dal vivo"
+        ]
+      },
+      {
+        version: "v1.6",
+        date: "22 dic",
+        items: [
+          "Lancio della Telegram Mini App e del bot @my_3d_print_calc_bot",
+          "Sincronizzazione automatica del tema e schermo intero in Telegram"
+        ]
+      },
+      {
+        version: "v1.5",
+        date: "19 dic",
+        items: [
+          "3 modalità prezzo: Ricarico %, Prezzo manuale e Profitto target",
+          "Sconto cliente (% o importo fisso) visibile in PNG, PDF e testo"
+        ]
+      }
+    ]
   }
 }
 
