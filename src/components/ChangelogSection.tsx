@@ -31,9 +31,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "История обновлений",
     entries: [
       {
+        version: "v1.10",
+        date: "25 дек",
+        isNew: true,
+        items: [
+          "Поддержка всех .3MF (включая неслайсенные проекты с MakerWorld и Bambu Studio) с 3D-просмотром и выбором заполнения",
+          "Кнопка «Повторить» в заказах — точный перенос всех параметров расчёта, принтера, наценки и исторической цены материала",
+          "Чистый старт калькулятора с нуля и автосохранение черновика при обновлении страницы"
+        ]
+      },
+      {
         version: "v1.9",
         date: "24 дек",
-        isNew: true,
         items: [
           "Публичная ссылка на расчёт для клиента («Ссылка клиенту») — красивая карточка КП без раскрытия себестоимости и прибыли",
           "Разгруженный интерфейс калькулятора: компактные сворачиваемые блоки и обновлённая панель экспорта",
@@ -99,9 +108,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Гісторыя абнаўленняў",
     entries: [
       {
+        version: "v1.10",
+        date: "25 снеж",
+        isNew: true,
+        items: [
+          "Падтрымка ўсіх .3MF (уключаючы неслайсаныя праекты з MakerWorld і Bambu Studio) з 3D-праглядам і выбарам запаўнення",
+          "Кнопка «Паўтарыць» у замовах — дакладны перанос усіх параметраў разліку, прынтара, нацэнкі і цаны матэрыялу",
+          "Чысты старт калькулятара з нуля і аўтазахаванне чарнавіка пры абнаўленні старонкі"
+        ]
+      },
+      {
         version: "v1.9",
         date: "24 снеж",
-        isNew: true,
         items: [
           "Публічная спасылка на разлік для кліента («Спасылка кліенту») — картка КП без сабекошту і прыбытку",
           "Абноўлены лёгкі інтэрфейс калькулятара: кампактныя блокі і зручная панэль экспарту",
@@ -167,9 +185,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Release History",
     entries: [
       {
+        version: "v1.10",
+        date: "Dec 25",
+        isNew: true,
+        items: [
+          "Full .3MF support (including unsliced MakerWorld & Bambu Studio projects) with live 3D viewer & infill selector",
+          "Repeat Order button — restores every calculation setting, printer, markup & historical filament price",
+          "Clean empty start on first visit with automatic draft saving across page reloads"
+        ]
+      },
+      {
         version: "v1.9",
         date: "Dec 24",
-        isNew: true,
         items: [
           "Shareable Client Quote Link — send a clean interactive price quote without exposing your cost or profit",
           "Streamlined calculator UI with collapsible order/extra panels and a compact export bar",
@@ -235,9 +262,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Historia zmian",
     entries: [
       {
+        version: "v1.10",
+        date: "25 gru",
+        isNew: true,
+        items: [
+          "Obsługa wszystkich plików .3MF (także niepociętych projektów z MakerWorld i Bambu Studio) z podglądem 3D i wypełnieniem",
+          "Przycisk «Powtórz» w zamówieniach — pełne odtworzenie parametrów, drukarki, marży i historycznej ceny materiału",
+          "Czysty start kalkulatora od zera i automatyczne zapisywanie wersji roboczej po odświeżeniu"
+        ]
+      },
+      {
         version: "v1.9",
         date: "24 gru",
-        isNew: true,
         items: [
           "Publiczny link wyceny dla klienta — przejrzysta karta oferty bez ujawniania kosztów i marży",
           "Uproszczony interfejs kalkulatora: zwijane sekcje i kompaktowy pasek eksportu",
@@ -303,9 +339,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Versionsverlauf",
     entries: [
       {
+        version: "v1.10",
+        date: "25. Dez",
+        isNew: true,
+        items: [
+          "Unterstützung für alle .3MF-Dateien (auch ungeslicte MakerWorld- & Bambu-Studio-Projekte) inkl. 3D-Vorschau & Infill",
+          "«Wiederholen»-Button in Aufträgen — stellt alle Parameter, Drucker, Aufschlag & damaligen Materialpreis exakt wieder her",
+          "Sauberer Start bei Null mit automatischer Entwurfsspeicherung beim Neuladen"
+        ]
+      },
+      {
         version: "v1.9",
         date: "24. Dez",
-        isNew: true,
         items: [
           "Öffentlicher Kunden-Link — professionelles Angebot teilen, ohne Selbstkosten oder Gewinn preiszugeben",
           "Aufgeräumtes Kalkulator-UI mit einklappbaren Bereichen und kompakter Export-Leiste",
@@ -371,9 +416,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Historial de versiones",
     entries: [
       {
+        version: "v1.10",
+        date: "25 dic",
+        isNew: true,
+        items: [
+          "Soporte completo de .3MF (incluidos proyectos sin laminar de MakerWorld y Bambu Studio) con visor 3D y relleno",
+          "Botón «Repetir» en pedidos — restaura todos los parámetros, impresora, margen y precio histórico del material",
+          "Inicio limpio en cero y autoguardado de borrador al recargar la página"
+        ]
+      },
+      {
         version: "v1.9",
         date: "24 dic",
-        isNew: true,
         items: [
           "Enlace público de presupuesto para clientes — comparte una tarjeta limpia sin mostrar tu coste ni beneficio",
           "Interfaz más limpia con secciones plegables y barra compacta de exportación",
@@ -439,9 +493,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "版本更新历史",
     entries: [
       {
+        version: "v1.10",
+        date: "12月25日",
+        isNew: true,
+        items: [
+          "全面支持所有 .3MF（含 MakerWorld 与 Bambu Studio 未切片工程文件），自带 3D 预览与填充率切换",
+          "订单新增“重复计算”按钮 — 完整还原所有参数、打印机、加价率与历史耗材单价",
+          "首次进入清爽归零，页面刷新自动保存当前草稿"
+        ]
+      },
+      {
         version: "v1.9",
         date: "12月24日",
-        isNew: true,
         items: [
           "新增客户专属报价链接 — 一键分享精美报价页，自动隐藏成本与利润",
           "全新清爽界面：可折叠订单与附加项面板，以及紧凑导出工具栏",
@@ -507,9 +570,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Historique des versions",
     entries: [
       {
+        version: "v1.10",
+        date: "25 déc.",
+        isNew: true,
+        items: [
+          "Prise en charge complète de tous les .3MF (y compris les projets non tranchés MakerWorld et Bambu Studio) avec aperçu 3D et remplissage",
+          "Bouton « Répéter » dans les commandes — restaure tous les paramètres, l'imprimante, la marge et le prix historique du filament",
+          "Démarrage propre à zéro et sauvegarde automatique du brouillon lors du rechargement"
+        ]
+      },
+      {
         version: "v1.9",
         date: "24 déc.",
-        isNew: true,
         items: [
           "Lien public de devis client — carte propre sans dévoiler votre coût de revient ni votre marge",
           "Interface allégée avec sections repliables et barre d'export repensée",
@@ -541,9 +613,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Histórico de versões",
     entries: [
       {
+        version: "v1.10",
+        date: "25 dez",
+        isNew: true,
+        items: [
+          "Suporte completo a todos os .3MF (incluindo projetos não fatiados do MakerWorld e Bambu Studio) com visualização 3D e preenchimento",
+          "Botão «Repetir» nos pedidos — restaura todos os parâmetros, impressora, margem e preço histórico do filamento",
+          "Início limpo do zero e salvamento automático de rascunho ao recarregar a página"
+        ]
+      },
+      {
         version: "v1.9",
         date: "24 dez",
-        isNew: true,
         items: [
           "Link público de orçamento para o cliente — proposta limpa sem revelar custo interno ou margem",
           "Interface mais leve com blocos recolhíveis e painel de exportação renovado",
@@ -575,9 +656,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Cronologia versioni",
     entries: [
       {
+        version: "v1.10",
+        date: "25 dic",
+        isNew: true,
+        items: [
+          "Supporto completo per tutti i .3MF (inclusi i progetti non affettati da MakerWorld e Bambu Studio) con anteprima 3D e riempimento",
+          "Pulsante «Ripeti» negli ordini — ripristina tutti i parametri, la stampante, il ricarico e il prezzo storico del filamento",
+          "Avvio pulito da zero e salvataggio automatico della bozza al ricaricamento della pagina"
+        ]
+      },
+      {
         version: "v1.9",
         date: "24 dic",
-        isNew: true,
         items: [
           "Link pubblico preventivo cliente — scheda pulita senza mostrare costi interni e margine",
           "Interfaccia più snella con sezioni richiudibili e pannello export aggiornato",
