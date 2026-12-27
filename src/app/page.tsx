@@ -59,6 +59,7 @@ import {
 import { getStrings } from "@/lib/i18n"
 import { getUiExtrasStrings } from "@/lib/uiExtrasI18n"
 import { encodeClientQuote } from "@/lib/quoteShare"
+import { shareQuoteViaTelegram, triggerTelegramHaptic } from "@/components/TelegramMiniAppBridge"
 import { getSeoCalculatorPath } from "@/lib/seoLocales"
 import { buildFounderLifetimeBadge, buildFounderPromoBadge } from "@/lib/badges"
 import { sanitizeImportedWorkspace } from "@/lib/security"
@@ -291,12 +292,19 @@ const HomePage = () => {
     const printerCostParam = Number.parseFloat(params.get("printerCost") ?? "")
     const lifespanParam = Number.parseFloat(params.get("lifespan") ?? "")
     const feeParam = Number.parseFloat(params.get("fee") ?? "")
+    const weightParam = Number.parseFloat(params.get("weight") ?? "")
+    const hoursParam = Number.parseFloat(params.get("hours") ?? "")
+    const minutesParam = Number.parseFloat(params.get("minutes") ?? "")
+    const markupParam = Number.parseFloat(params.get("markup") ?? "")
     const hasSeoDeepLink =
       Boolean(urlType) ||
       (Number.isFinite(wattsParam) && wattsParam > 0) ||
       (Number.isFinite(printerCostParam) && printerCostParam >= 0) ||
       (Number.isFinite(lifespanParam) && lifespanParam > 0) ||
       (Number.isFinite(feeParam) && feeParam > 0) ||
+      (Number.isFinite(weightParam) && weightParam > 0) ||
+      (Number.isFinite(hoursParam) && hoursParam >= 0) ||
+      (Number.isFinite(minutesParam) && minutesParam >= 0) ||
       params.get("ams") === "1"
 
     // Restore last calculator draft if no SEO deep-link preset overrides it
@@ -387,6 +395,18 @@ const HomePage = () => {
     if (params.get("ams") === "1") {
       setShowAms(true)
       setShowExtrasSection(true)
+    }
+    if (Number.isFinite(weightParam) && weightParam > 0) {
+      setWeightInput(String(clampNumber(weightParam, 0.1, CALC_LIMITS.maxWeightGrams)))
+    }
+    if (Number.isFinite(hoursParam) && hoursParam >= 0) {
+      setHoursInput(String(Math.floor(clampNumber(hoursParam, 0, CALC_LIMITS.maxHours))))
+    }
+    if (Number.isFinite(minutesParam) && minutesParam >= 0) {
+      setMinutesInput(String(Math.floor(clampNumber(minutesParam, 0, CALC_LIMITS.maxMinutes))))
+    }
+    if (Number.isFinite(markupParam) && markupParam >= 0) {
+      setMarkupInput(String(clampNumber(markupParam, 0, CALC_LIMITS.maxMarkupPercent)))
     }
 
     hasLoadedDraftRef.current = true
@@ -1186,6 +1206,7 @@ const HomePage = () => {
       }
     }
     setHistory((prev) => [item, ...prev])
+    triggerTelegramHaptic("success")
     trackEvent("order_saved", { type: printType, quantity })
     triggerToast(str.savedToast)
   }
@@ -1342,7 +1363,12 @@ const HomePage = () => {
       }
     }
 
+    triggerTelegramHaptic("success")
     trackEvent("quote_link_copied")
+
+    const tgShareText = `${projectName.trim() || extrasStr.quotePageTitle} — ${formatMoney(calc.totalSellPrice, settings.currencySymbol)}`
+    shareQuoteViaTelegram(url, tgShareText)
+
     triggerQuoteSaveToast(extrasStr.shareQuoteLinkCopied)
   }
 

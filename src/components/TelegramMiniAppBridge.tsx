@@ -4,6 +4,11 @@ import { useCallback, useEffect, useRef } from "react"
 import Script from "next/script"
 import { trackEvent } from "@/lib/analytics"
 
+interface TelegramHapticFeedback {
+  impactOccurred?: (style: "light" | "medium" | "heavy") => void
+  notificationOccurred?: (type: "error" | "success" | "warning") => void
+}
+
 interface TelegramWebApp {
   initData?: string
   platform?: string
@@ -11,6 +16,8 @@ interface TelegramWebApp {
   expand: () => void
   setHeaderColor?: (color: string) => void
   setBackgroundColor?: (color: string) => void
+  openTelegramLink?: (url: string) => void
+  HapticFeedback?: TelegramHapticFeedback
 }
 
 interface TelegramWindow extends Window {
@@ -28,6 +35,34 @@ const getTelegramWebApp = (): TelegramWebApp | null => {
   const tg = (window as TelegramWindow).Telegram?.WebApp
   if (!tg || !tg.initData) return null
   return tg
+}
+
+export const isTelegramMiniApp = (): boolean => Boolean(getTelegramWebApp())
+
+export const triggerTelegramHaptic = (kind: "light" | "success" = "light"): void => {
+  const tg = getTelegramWebApp()
+  if (!tg?.HapticFeedback) return
+  try {
+    if (kind === "success") {
+      tg.HapticFeedback.notificationOccurred?.("success")
+    } else {
+      tg.HapticFeedback.impactOccurred?.("light")
+    }
+  } catch {
+    // Ignore haptic errors on desktop clients
+  }
+}
+
+export const shareQuoteViaTelegram = (url: string, text: string): boolean => {
+  const tg = getTelegramWebApp()
+  if (!tg?.openTelegramLink) return false
+  try {
+    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`
+    tg.openTelegramLink(shareUrl)
+    return true
+  } catch {
+    return false
+  }
 }
 
 const syncTelegramChromeColors = (tg: TelegramWebApp): void => {

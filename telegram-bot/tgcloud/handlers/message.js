@@ -1,132 +1,164 @@
 import { api } from "sdk"
+import {
+  buildClientQuoteUrl,
+  buildMiniAppUrl,
+  buildSetupPayload,
+  calculateQuickQuote,
+  formatMoney,
+  getBotStrings,
+  getLocale,
+  getUserPrefs,
+  parseQuickCalcInput
+} from "../lib/calc.js"
 
-const APP_URL = "https://3dcostprofit.com"
-const UTM_BASE = "utm_source=telegram&utm_medium=miniapp&utm_campaign=my_3d_print_calc_bot"
-const MENU_APP_URL = `${APP_URL}/?${UTM_BASE}&utm_content=menu_button`
-const CHAT_APP_URL = `${APP_URL}/?${UTM_BASE}&utm_content=chat_button`
-const PRINTABLES_URL = "https://www.printables.com/app/BRXJXNn-3d-cost-profit-free-3d-print-cost-calculator-stl-3"
-
-const getLocale = (languageCode) => {
-  const normalized = (languageCode ?? "").toLowerCase()
-  if (normalized.startsWith("ru") || normalized.startsWith("be")) {
-    return "ru"
-  }
-  return "en"
-}
-
-const buildMainKeyboard = (locale) => {
-  const openLabel = locale === "ru"
-    ? "Открыть калькулятор 3D Cost"
-    : "Open 3D Cost Calculator"
-
+const buildStartKeyboard = (locale, prefs) => {
+  const s = getBotStrings(locale)
   return {
     inline_keyboard: [
       [
         {
-          text: openLabel,
-          web_app: { url: CHAT_APP_URL }
+          text: s.openFdm,
+          web_app: { url: buildMiniAppUrl(locale, prefs, { utm_content: "chat_fdm" }) }
+        }
+      ],
+      [
+        {
+          text: s.openSla,
+          web_app: { url: buildMiniAppUrl(locale, prefs, { type: "SLA", utm_content: "chat_sla" }) }
+        },
+        {
+          text: s.openAms,
+          web_app: { url: buildMiniAppUrl(locale, prefs, { ams: 1, utm_content: "chat_ams" }) }
+        }
+      ],
+      [
+        {
+          text: s.setupBtn,
+          callback_data: "setup:open"
         }
       ]
     ]
   }
 }
 
-const getWelcomeText = (locale) => {
-  if (locale === "ru") {
-    return [
-      "<b>3D Cost &amp; Profit</b> — бесплатный калькулятор себестоимости и прибыли 3D-печати (FDM и SLA).",
-      "",
-      "• Парсинг <code>.STL</code>, <code>.3MF</code> и <code>.GCODE</code> прямо на устройстве",
-      "• 3D-просмотр <code>.STL</code> в цвете катушки",
-      "• Учёт AMS-продувки, электроэнергии, амортизации, брака и налогов",
-      "• Готовые КП для клиента в PNG, PDF и текстом + облачная синхронизация",
-      "",
-      "Нажмите кнопку ниже, чтобы открыть калькулятор прямо в Telegram:"
-    ].join("\n")
-  }
-
-  return [
-    "<b>3D Cost &amp; Profit</b> — free 3D printing cost &amp; profit calculator (FDM &amp; SLA).",
-    "",
-    "• Local <code>.STL</code>, <code>.3MF</code> &amp; <code>.GCODE</code> parsing",
-    "• Interactive 3D <code>.STL</code> preview in spool color",
-    "• AMS purge waste, electricity, depreciation, failure rate &amp; taxes",
-    "• Branded PNG/PDF/text client quotes + cloud sync",
-    "",
-    "Tap the button below to launch the calculator inside Telegram:"
-  ].join("\n")
-}
-
-const getHelpText = (locale) => {
-  if (locale === "ru") {
-    return [
-      "<b>Как пользоваться:</b>",
-      "1. Нажмите <b>«Открыть калькулятор 3D Cost»</b> ниже или кнопку меню слева от поля ввода.",
-      "2. Загрузите <code>.stl</code>, <code>.3mf</code> или <code>.gcode</code> — либо введите вес и время вручную.",
-      "3. Скопируйте готовый расчёт для клиента (текст, PNG-карточка или PDF).",
-      "",
-      `Веб-версия: ${APP_URL}`,
-      `Printables: ${PRINTABLES_URL}`
-    ].join("\n")
-  }
-
-  return [
-    "<b>How to use:</b>",
-    "1. Tap <b>Open 3D Cost Calculator</b> below or use the Menu button.",
-    "2. Drop a <code>.stl</code>, <code>.3mf</code>, or <code>.gcode</code> file — or enter weight &amp; print time manually.",
-    "3. Export a branded client quote as text, PNG card, or PDF.",
-    "",
-    `Web app: ${APP_URL}`,
-    `Printables: ${PRINTABLES_URL}`
-  ].join("\n")
-}
-
 const handleMessage = async (message) => {
   if (!message?.chat?.id) return
 
   const chatId = message.chat.id
+  const userId = message.from?.id
   const locale = getLocale(message.from?.language_code)
+  const s = getBotStrings(locale)
+  const prefs = await getUserPrefs(userId, locale)
   const text = (message.text ?? "").trim()
-  const isHelp = text.startsWith("/help")
 
-  // Automatically configure the chat Menu Button to open the Mini App
-  try {
-    await api.setChatMenuButton({
+  if (text.startsWith("/start")) {
+    // Configure localized Menu Button
+    try {
+      await api.setChatMenuButton({
+        chat_id: chatId,
+        menu_button: {
+          type: "web_app",
+          text: s.menuBtn,
+          web_app: { url: buildMiniAppUrl(locale, prefs, { utm_content: "menu_button" }) }
+        }
+      })
+    } catch {
+      // Non-fatal
+    }
+
+    // Clear legacy Reply Keyboard only on /start so regular chat doesn't flicker
+    try {
+      const clearMsg = await api.sendMessage({
+        chat_id: chatId,
+        text: "…",
+        disable_notification: true,
+        reply_markup: { remove_keyboard: true }
+      })
+      if (clearMsg?.message_id) {
+        await api.deleteMessage({ chat_id: chatId, message_id: clearMsg.message_id })
+      }
+    } catch {
+      // Ignore cleanup errors
+    }
+
+    await api.sendMessage({
       chat_id: chatId,
-      menu_button: {
-        type: "web_app",
-        text: locale === "ru" ? "Калькулятор 3D" : "3D Calculator",
-        web_app: { url: MENU_APP_URL }
+      text: s.welcome,
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+      reply_markup: buildStartKeyboard(locale, prefs)
+    })
+    return
+  }
+
+  if (text.startsWith("/setup")) {
+    const setup = buildSetupPayload(locale, prefs)
+    await api.sendMessage({
+      chat_id: chatId,
+      text: setup.text,
+      parse_mode: "HTML",
+      reply_markup: setup.reply_markup
+    })
+    return
+  }
+
+  if (text.startsWith("/help")) {
+    await api.sendMessage({
+      chat_id: chatId,
+      text: s.help,
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+      reply_markup: buildStartKeyboard(locale, prefs)
+    })
+    return
+  }
+
+  // Try instant quick calculation: "120г 4ч", "85 3.5", "120g 4h 30m 200%"
+  const parsed = parseQuickCalcInput(text)
+  if (parsed) {
+    const result = calculateQuickQuote(parsed, prefs)
+    const timeStr = parsed.minutes > 0
+      ? `${parsed.hours}${s.hourShort} ${parsed.minutes}${s.minShort}`
+      : `${parsed.hours}${s.hourShort}`
+
+    const replyText = [
+      `<b>${s.quickTitle}</b> (${parsed.weightGrams}${s.weightShort} · ${timeStr})`,
+      "",
+      `• ${s.costLabel}: <code>${formatMoney(result.totalCost, prefs.currency)}</code>`,
+      `• ${s.profitLabel} (+${result.markup}%): <code>+${formatMoney(result.profit, prefs.currency)}</code>`,
+      `• <b>${s.clientPriceLabel}: ${formatMoney(result.sellPrice, prefs.currency)}</b>`
+    ].join("\n")
+
+    const calcDeepLink = buildMiniAppUrl(locale, prefs, {
+      weight: parsed.weightGrams,
+      hours: parsed.hours,
+      minutes: parsed.minutes,
+      markup: result.markup,
+      utm_content: "quick_calc"
+    })
+    const quoteUrl = buildClientQuoteUrl(locale, parsed, result, prefs)
+
+    await api.sendMessage({
+      chat_id: chatId,
+      text: replyText,
+      parse_mode: "HTML",
+      reply_markup: {
+        inline_keyboard: [
+          [{ text: s.openInCalcBtn, web_app: { url: calcDeepLink } }],
+          [{ text: s.clientQuoteBtn, url: quoteUrl }]
+        ]
       }
     })
-  } catch {
-    // Non-fatal if chat type does not support custom menu button
+    return
   }
 
-  // Clear legacy Reply Keyboard from the previous bot version
-  try {
-    const clearMsg = await api.sendMessage({
-      chat_id: chatId,
-      text: "…",
-      disable_notification: true,
-      reply_markup: { remove_keyboard: true }
-    })
-    if (clearMsg?.message_id) {
-      await api.deleteMessage({
-        chat_id: chatId,
-        message_id: clearMsg.message_id
-      })
-    }
-  } catch {
-    // Ignore cleanup errors
-  }
-
+  // Fallback: show welcome + menu
   await api.sendMessage({
     chat_id: chatId,
-    text: isHelp ? getHelpText(locale) : getWelcomeText(locale),
+    text: s.welcome,
     parse_mode: "HTML",
     disable_web_page_preview: true,
-    reply_markup: buildMainKeyboard(locale)
+    reply_markup: buildStartKeyboard(locale, prefs)
   })
 }
 
