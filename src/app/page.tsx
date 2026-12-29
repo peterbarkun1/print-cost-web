@@ -2783,6 +2783,15 @@ const HomePage = () => {
               {str.androidAppLabel}
             </a>
             <a
+              href="https://appgallery.huawei.com/app/C120517551"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Huawei AppGallery"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#CF0A2C]/30 bg-[#CF0A2C]/10 px-2 py-0.5 font-semibold text-[#CF0A2C] transition hover:border-[#CF0A2C] hover:bg-[#CF0A2C]/15 dark:text-[#FB7185]"
+            >
+              AppGallery <ExternalLink className="h-3 w-3" />
+            </a>
+            <a
               href="https://www.printables.com/app/BRXJXNn-3d-cost-profit-free-3d-print-cost-calculator-stl-3"
               target="_blank"
               rel="noopener noreferrer"

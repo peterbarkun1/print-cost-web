@@ -425,6 +425,16 @@ export const SettingsModal = ({
                   Google Play
                 </a>
                 <a
+                  href="https://appgallery.huawei.com/app/C120517551"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Huawei AppGallery"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#CF0A2C]/40 bg-[#CF0A2C]/10 px-2.5 py-1.5 text-xs font-semibold text-[#CF0A2C] transition hover:border-[#CF0A2C] hover:bg-[#CF0A2C]/15 dark:text-[#FB7185]"
+                >
+                  <Smartphone className="h-3.5 w-3.5" />
+                  AppGallery
+                </a>
+                <a
                   href="https://github.com/peterbarkun1"
                   target="_blank"
                   rel="noopener noreferrer"
