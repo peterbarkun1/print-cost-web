@@ -100,7 +100,7 @@ export const PrintersView = ({ str, currencySymbol, printers, onChange, onDelete
       </div>
 
       {showForm && (
-        <div className="rounded-2xl border border-[#0E8A63]/40 bg-white p-5 shadow-sm dark:border-[#22C58B]/40 dark:bg-[#151B20]">
+        <div className="glass-card rounded-2xl border-[#0E8A63]/40 p-5 dark:border-[#22C58B]/40">
           <h3 className="text-base font-bold text-[#101B18] dark:text-[#F2F6F5]">
             {editingId ? str.dialogEditPrinterTitle : str.dialogNewPrinterTitle}
           </h3>
@@ -225,7 +225,7 @@ export const PrintersView = ({ str, currencySymbol, printers, onChange, onDelete
             return (
               <div
                 key={item.id}
-                className={`rounded-2xl border border-[#DFE8E5] bg-white p-4 transition-all duration-200 ease-in dark:border-[#242E36] dark:bg-[#151B20] ${
+                className={`glass-card rounded-2xl p-4 transition-all duration-200 ease-in hover:border-[#0E8A63]/40 dark:hover:border-[#22C58B]/40 ${
                   isDeleting ? "pointer-events-none scale-95 opacity-0 -translate-y-1" : "scale-100 opacity-100"
                 }`}
               >

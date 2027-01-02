@@ -66,19 +66,19 @@ export const HistoryView = ({
   return (
     <div className="ym-hide-content space-y-4">
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[#DFE8E5] bg-white p-4 dark:border-[#242E36] dark:bg-[#151B20]">
+        <div className="glass-card rounded-2xl p-4">
           <div className="text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">{str.historyTotalQuotes}</div>
-          <div className="mt-1 text-2xl font-extrabold text-[#101B18] dark:text-[#F2F6F5]">{history.length}</div>
+          <div className="mt-1 text-2xl font-extrabold tabular-nums text-[#101B18] dark:text-[#F2F6F5]">{history.length}</div>
         </div>
-        <div className="rounded-2xl border border-[#DFE8E5] bg-white p-4 dark:border-[#242E36] dark:bg-[#151B20]">
+        <div className="glass-card rounded-2xl p-4">
           <div className="text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">{str.historyPaidRevenue}</div>
-          <div className="mt-1 text-2xl font-extrabold text-[#101B18] dark:text-[#F2F6F5]">
+          <div className="mt-1 text-2xl font-extrabold tabular-nums text-[#101B18] dark:text-[#F2F6F5]">
             {formatMoney(paidRevenue, currencySymbol)}
           </div>
         </div>
-        <div className="rounded-2xl border border-[#DFE8E5] bg-white p-4 dark:border-[#242E36] dark:bg-[#151B20]">
+        <div className="glass-card rounded-2xl p-4">
           <div className="text-xs font-medium text-[#5D6F6A] dark:text-[#93A3AE]">{str.historyTotalProfit}</div>
-          <div className="mt-1 text-2xl font-extrabold text-[#0E8A63] dark:text-[#22C58B]">
+          <div className="mt-1 text-2xl font-extrabold tabular-nums text-[#0E8A63] dark:text-[#22C58B]">
             +{formatMoney(paidProfit, currencySymbol)}
           </div>
         </div>
@@ -96,7 +96,7 @@ export const HistoryView = ({
             return (
               <div
                 key={item.id}
-                className={`flex flex-col justify-between gap-4 rounded-2xl border border-[#DFE8E5] bg-white p-4 transition-all duration-200 ease-in sm:flex-row sm:items-center dark:border-[#242E36] dark:bg-[#151B20] ${
+                className={`glass-card flex flex-col justify-between gap-4 rounded-2xl p-4 transition-all duration-200 ease-in hover:border-[#0E8A63]/40 sm:flex-row sm:items-center dark:hover:border-[#22C58B]/40 ${
                   isDeleting ? "pointer-events-none scale-95 opacity-0 -translate-x-3" : "scale-100 opacity-100"
                 }`}
               >

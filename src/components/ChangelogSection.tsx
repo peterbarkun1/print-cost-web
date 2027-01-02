@@ -31,9 +31,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "История обновлений",
     entries: [
       {
+        version: "v2.0",
+        date: "2 янв",
+        isNew: true,
+        items: [
+          "Новый дизайн Spatial Atmospheric Glass: стеклянные карточки, мягкие студийные свечения и обновлённая светлая тема",
+          "Загрузка больших .STL / .3MF / .GCODE файлов до 150 МБ с мгновенным кусочным парсингом .GCODE",
+          "Поиск, фильтры по типу пластика, показ остатка и кнопка «Дублировать» для удобной работы с 50+ катушками"
+        ]
+      },
+      {
         version: "v1.10",
         date: "25 дек",
-        isNew: true,
         items: [
           "Поддержка всех .3MF (включая неслайсенные проекты с MakerWorld и Bambu Studio) с 3D-просмотром и выбором заполнения",
           "Кнопка «Повторить» в заказах — точный перенос всех параметров расчёта, принтера, наценки и исторической цены материала",
@@ -108,9 +117,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Гісторыя абнаўленняў",
     entries: [
       {
+        version: "v2.0",
+        date: "2 студз",
+        isNew: true,
+        items: [
+          "Новы дызайн Spatial Atmospheric Glass: шкляныя карткі, мяккае студыйнае свячэнне і абноўленая светлая тэма",
+          "Загрузка вялікіх файлаў .STL / .3MF / .GCODE да 150 МБ з імгненным парсінгам .GCODE",
+          "Пошук, фільтры па тыпе пластыку, рэшта ў грамах і кнопка «Дубляваць» для 50+ шпуль"
+        ]
+      },
+      {
         version: "v1.10",
         date: "25 снеж",
-        isNew: true,
         items: [
           "Падтрымка ўсіх .3MF (уключаючы неслайсаныя праекты з MakerWorld і Bambu Studio) з 3D-праглядам і выбарам запаўнення",
           "Кнопка «Паўтарыць» у замовах — дакладны перанос усіх параметраў разліку, прынтара, нацэнкі і цаны матэрыялу",
@@ -185,9 +203,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Release History",
     entries: [
       {
+        version: "v2.0",
+        date: "Jan 2",
+        isNew: true,
+        items: [
+          "Spatial Atmospheric Glass redesign: frosted glass cards, soft studio ambient glows & refined light mode",
+          "Large .STL / .3MF / .GCODE file support up to 150 MB with instant head+tail .GCODE parsing",
+          "Search, material-type filter chips, remaining grams & 1-click Duplicate button for 50+ spool libraries"
+        ]
+      },
+      {
         version: "v1.10",
         date: "Dec 25",
-        isNew: true,
         items: [
           "Full .3MF support (including unsliced MakerWorld & Bambu Studio projects) with live 3D viewer & infill selector",
           "Repeat Order button — restores every calculation setting, printer, markup & historical filament price",
@@ -262,9 +289,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Historia zmian",
     entries: [
       {
+        version: "v2.0",
+        date: "2 sty",
+        isNew: true,
+        items: [
+          "Nowy design Spatial Atmospheric Glass: szklane karty, subtelne poświaty i odświeżony jasny motyw",
+          "Obsługa dużych plików .STL / .3MF / .GCODE do 150 MB z błyskawicznym parsowaniem .GCODE",
+          "Wyszukiwarka, filtry typu filamentu, stan szpuli i przycisk «Duplikuj» dla 50+ szpul"
+        ]
+      },
+      {
         version: "v1.10",
         date: "25 gru",
-        isNew: true,
         items: [
           "Obsługa wszystkich plików .3MF (także niepociętych projektów z MakerWorld i Bambu Studio) z podglądem 3D i wypełnieniem",
           "Przycisk «Powtórz» w zamówieniach — pełne odtworzenie parametrów, drukarki, marży i historycznej ceny materiału",
@@ -339,9 +375,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Versionsverlauf",
     entries: [
       {
+        version: "v2.0",
+        date: "2. Jan",
+        isNew: true,
+        items: [
+          "Neues Spatial Atmospheric Glass Design: Milchglas-Karten, dezente Studio-Glows & verfeinerter Hellmodus",
+          "Große .STL- / .3MF- / .GCODE-Dateien bis 150 MB mit blitzschnellem .GCODE-Parsing",
+          "Suche, Materialtyp-Filter, Restgewicht-Anzeige & 1-Klick-Duplizieren für 50+ Spulen"
+        ]
+      },
+      {
         version: "v1.10",
         date: "25. Dez",
-        isNew: true,
         items: [
           "Unterstützung für alle .3MF-Dateien (auch ungeslicte MakerWorld- & Bambu-Studio-Projekte) inkl. 3D-Vorschau & Infill",
           "«Wiederholen»-Button in Aufträgen — stellt alle Parameter, Drucker, Aufschlag & damaligen Materialpreis exakt wieder her",
@@ -416,9 +461,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Historial de versiones",
     entries: [
       {
+        version: "v2.0",
+        date: "2 ene",
+        isNew: true,
+        items: [
+          "Nuevo diseño Spatial Atmospheric Glass: tarjetas de cristal esmerilado, brillos suaves y modo claro renovado",
+          "Soporte para archivos .STL / .3MF / .GCODE de hasta 150 MB con lectura instantánea de .GCODE",
+          "Búsqueda, filtros por material, gramos restantes y botón «Duplicar» para gestionar 50+ bobinas"
+        ]
+      },
+      {
         version: "v1.10",
         date: "25 dic",
-        isNew: true,
         items: [
           "Soporte completo de .3MF (incluidos proyectos sin laminar de MakerWorld y Bambu Studio) con visor 3D y relleno",
           "Botón «Repetir» en pedidos — restaura todos los parámetros, impresora, margen y precio histórico del material",
@@ -493,9 +547,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "版本更新历史",
     entries: [
       {
+        version: "v2.0",
+        date: "1月2日",
+        isNew: true,
+        items: [
+          "全新 Spatial Atmospheric Glass 视觉设计：磨砂玻璃卡片、柔和氛围光晕与焕新浅色主题",
+          "支持高达 150 MB 的大型 .STL / .3MF / .GCODE 文件，超大 .GCODE 毫秒级解析",
+          "新增耗材搜索、材质筛选标签、剩余克重显示及一键复制，轻松管理 50+ 卷耗材"
+        ]
+      },
+      {
         version: "v1.10",
         date: "12月25日",
-        isNew: true,
         items: [
           "全面支持所有 .3MF（含 MakerWorld 与 Bambu Studio 未切片工程文件），自带 3D 预览与填充率切换",
           "订单新增“重复计算”按钮 — 完整还原所有参数、打印机、加价率与历史耗材单价",
@@ -570,9 +633,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Historique des versions",
     entries: [
       {
+        version: "v2.0",
+        date: "2 janv.",
+        isNew: true,
+        items: [
+          "Nouveau design Spatial Atmospheric Glass : cartes en verre dépoli, lueurs douces et mode clair repensé",
+          "Fichiers .STL / .3MF / .GCODE jusqu'à 150 Mo avec analyse instantanée des gros .GCODE",
+          "Recherche, filtres par matériau, stock restant et bouton « Dupliquer » pour 50+ bobines"
+        ]
+      },
+      {
         version: "v1.10",
         date: "25 déc.",
-        isNew: true,
         items: [
           "Prise en charge complète de tous les .3MF (y compris les projets non tranchés MakerWorld et Bambu Studio) avec aperçu 3D et remplissage",
           "Bouton « Répéter » dans les commandes — restaure tous les paramètres, l'imprimante, la marge et le prix historique du filament",
@@ -613,9 +685,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Histórico de versões",
     entries: [
       {
+        version: "v2.0",
+        date: "2 jan",
+        isNew: true,
+        items: [
+          "Novo design Spatial Atmospheric Glass: cartões translúcidos, brilho ambiente e tema claro refinado",
+          "Suporte a arquivos .STL / .3MF / .GCODE de até 150 MB com leitura instantânea de .GCODE",
+          "Busca, filtros por tipo de plástico, estoque restante e botão «Duplicar» para 50+ bobinas"
+        ]
+      },
+      {
         version: "v1.10",
         date: "25 dez",
-        isNew: true,
         items: [
           "Suporte completo a todos os .3MF (incluindo projetos não fatiados do MakerWorld e Bambu Studio) com visualização 3D e preenchimento",
           "Botão «Repetir» nos pedidos — restaura todos os parâmetros, impressora, margem e preço histórico do filamento",
@@ -656,9 +737,18 @@ const RELEASES_BY_LANG: Record<LanguageCode, ChangelogContent> = {
     modalTitle: "Cronologia versioni",
     entries: [
       {
+        version: "v2.0",
+        date: "2 gen",
+        isNew: true,
+        items: [
+          "Nuovo design Spatial Atmospheric Glass: schede in vetro satinato, bagliori studio e tema chiaro rinnovato",
+          "Supporto per file .STL / .3MF / .GCODE fino a 150 MB con lettura istantanea dei .GCODE",
+          "Ricerca, filtri per materiale, grammi residui e pulsante «Duplica» per oltre 50 bobine"
+        ]
+      },
+      {
         version: "v1.10",
         date: "25 dic",
-        isNew: true,
         items: [
           "Supporto completo per tutti i .3MF (inclusi i progetti non affettati da MakerWorld e Bambu Studio) con anteprima 3D e riempimento",
           "Pulsante «Ripeti» negli ordini — ripristina tutti i parametri, la stampante, il ricarico e il prezzo storico del filamento",
@@ -712,7 +802,7 @@ export const ChangelogSection = ({ language }: ChangelogSectionProps) => {
     <>
       <section
         aria-label={content.title}
-        className="flex h-full flex-col rounded-2xl border border-[#DFE8E5] bg-white/70 p-6 dark:border-[#242E36] dark:bg-[#151B20]/70"
+        className="glass-card flex h-full flex-col rounded-2xl p-6"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
