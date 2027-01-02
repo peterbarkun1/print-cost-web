@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { AlertTriangle, Check, Pencil, Plus, Trash2 } from "lucide-react"
+import { AlertTriangle, Check, Copy, Pencil, Plus, Search, Trash2, X } from "lucide-react"
 import type { Filament, PrintType } from "@/types/calculator"
 import type { AppStrings } from "@/lib/i18n"
 import {
@@ -29,6 +29,8 @@ const ADD_BRAND_VALUE = "__add_brand__"
 
 export const FilamentsView = ({ str, currencySymbol, filaments, onChange, onDeleteItem }: FilamentsViewProps) => {
   const [filter, setFilter] = useState<"ALL" | PrintType>("ALL")
+  const [materialFilter, setMaterialFilter] = useState<string>("ALL")
+  const [searchQuery, setSearchQuery] = useState("")
   const [editingId, setEditingId] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
   const [deletingIds, setDeletingIds] = useState<Set<string>>(() => new Set())
@@ -50,7 +52,21 @@ export const FilamentsView = ({ str, currencySymbol, filaments, onChange, onDele
   const [spoolWeight, setSpoolWeight] = useState("1000")
   const [remaining, setRemaining] = useState("1000")
 
-  const filtered = filter === "ALL" ? filaments : filaments.filter((f) => f.type === filter)
+  const byPrintType = filter === "ALL" ? filaments : filaments.filter((f) => f.type === filter)
+
+  const availableMaterialTypes = useMemo(() => {
+    return Array.from(new Set(byPrintType.map((f) => f.materialType).filter(Boolean)))
+  }, [byPrintType])
+
+  const filtered = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    return byPrintType.filter((f) => {
+      if (materialFilter !== "ALL" && f.materialType !== materialFilter) return false
+      if (!q) return true
+      const hay = `${f.name} ${f.brand ?? ""} ${f.materialType} ${f.type}`.toLowerCase()
+      return hay.includes(q)
+    })
+  }, [byPrintType, materialFilter, searchQuery])
 
   const typePresetList = type === "FDM" ? FDM_MATERIAL_TYPES : SLA_MATERIAL_TYPES
 
@@ -116,6 +132,31 @@ export const FilamentsView = ({ str, currencySymbol, filaments, onChange, onDele
     setColor(item.color)
     setSpoolWeight(String(item.spoolWeightGrams || 1000))
     setRemaining(String(item.remainingGrams ?? item.spoolWeightGrams ?? 1000))
+    setShowForm(true)
+  }
+
+  const handleDuplicate = (item: Filament) => {
+    setEditingId(null)
+    setName(`${item.name} (2)`)
+    setBrand(item.brand ?? "")
+    setIsAddingBrand(false)
+    setNewBrandInput("")
+    setType(item.type)
+    const presets = item.type === "FDM" ? FDM_MATERIAL_TYPES : SLA_MATERIAL_TYPES
+    if (presets.includes(item.materialType)) {
+      setMaterialType(item.materialType)
+      setIsCustomType(false)
+      setCustomTypeInput("")
+    } else {
+      setMaterialType(CUSTOM_TYPE_VALUE)
+      setIsCustomType(true)
+      setCustomTypeInput(item.materialType)
+    }
+    setCost(String(item.cost))
+    setColor(item.color)
+    const weight = item.spoolWeightGrams || 1000
+    setSpoolWeight(String(weight))
+    setRemaining(String(weight))
     setShowForm(true)
   }
 
@@ -206,21 +247,48 @@ export const FilamentsView = ({ str, currencySymbol, filaments, onChange, onDele
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-xl border border-[#DFE8E5] bg-white p-1 dark:border-[#242E36] dark:bg-[#151B20]">
-          {(["ALL", "FDM", "SLA"] as const).map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setFilter(tab)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                filter === tab
-                  ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
-                  : "text-[#5D6F6A] hover:text-[#101B18] dark:text-[#93A3AE] dark:hover:text-[#F2F6F5]"
-              }`}
-            >
-              {tab === "ALL" ? str.filterAll : tab}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="glass-nested inline-flex rounded-xl p-1">
+            {(["ALL", "FDM", "SLA"] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => {
+                  setFilter(tab)
+                  setMaterialFilter("ALL")
+                }}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  filter === tab
+                    ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
+                    : "text-[#5D6F6A] hover:text-[#101B18] dark:text-[#93A3AE] dark:hover:text-[#F2F6F5]"
+                }`}
+              >
+                {tab === "ALL" ? `${str.filterAll} (${filaments.length})` : tab}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative min-w-[200px] flex-1 sm:w-56 sm:flex-none">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5D6F6A] dark:text-[#93A3AE]" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={`${str.selectMat}...`}
+              aria-label={str.selectMat}
+              className="glass-nested h-[38px] w-full rounded-xl pl-8 pr-8 text-xs text-[#101B18] outline-none focus:border-[#0E8A63] dark:text-[#F2F6F5] dark:focus:border-[#22C58B]"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5D6F6A] hover:text-[#101B18] dark:text-[#93A3AE] dark:hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
         </div>
 
         <button
@@ -233,8 +301,38 @@ export const FilamentsView = ({ str, currencySymbol, filaments, onChange, onDele
         </button>
       </div>
 
+      {availableMaterialTypes.length >= 2 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setMaterialFilter("ALL")}
+            className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+              materialFilter === "ALL"
+                ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
+                : "glass-nested text-[#5D6F6A] hover:text-[#101B18] dark:text-[#93A3AE] dark:hover:text-white"
+            }`}
+          >
+            {str.filterAll}
+          </button>
+          {availableMaterialTypes.map((matType) => (
+            <button
+              key={matType}
+              type="button"
+              onClick={() => setMaterialFilter(matType)}
+              className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                materialFilter === matType
+                  ? "bg-[#0E8A63] text-white dark:bg-[#22C58B] dark:text-[#0D1114]"
+                  : "glass-nested text-[#5D6F6A] hover:text-[#101B18] dark:text-[#93A3AE] dark:hover:text-white"
+              }`}
+            >
+              {matType}
+            </button>
+          ))}
+        </div>
+      )}
+
       {showForm && (
-        <div className="rounded-2xl border border-[#0E8A63]/40 bg-white p-5 shadow-sm dark:border-[#22C58B]/40 dark:bg-[#151B20]">
+        <div className="glass-card rounded-2xl border-[#0E8A63]/40 p-5 dark:border-[#22C58B]/40">
           <h3 className="text-base font-bold text-[#101B18] dark:text-[#F2F6F5]">
             {editingId ? str.dialogEditMatTitle : str.dialogNewMatTitle}
           </h3>
@@ -429,7 +527,7 @@ export const FilamentsView = ({ str, currencySymbol, filaments, onChange, onDele
             return (
               <div
                 key={item.id}
-                className={`flex flex-col justify-between rounded-2xl border border-[#DFE8E5] bg-white p-4 transition-all duration-200 ease-in dark:border-[#242E36] dark:bg-[#151B20] ${
+                className={`glass-card flex flex-col justify-between rounded-2xl p-4 transition-all duration-200 ease-in hover:border-[#0E8A63]/40 dark:hover:border-[#22C58B]/40 ${
                   isDeleting ? "pointer-events-none scale-95 opacity-0 -translate-y-1" : "scale-100 opacity-100"
                 }`}
               >
@@ -448,6 +546,15 @@ export const FilamentsView = ({ str, currencySymbol, filaments, onChange, onDele
                     </div>
                   </div>
                   <div className="flex gap-1">
+                    <button
+                      type="button"
+                      onClick={() => handleDuplicate(item)}
+                      title="Duplicate"
+                      aria-label={`Duplicate ${item.name}`}
+                      className="rounded-lg p-1.5 text-[#5D6F6A] hover:bg-[#D9F3E8]/60 hover:text-[#0E8A63] dark:text-[#93A3AE] dark:hover:bg-[#103327] dark:hover:text-[#22C58B]"
+                    >
+                      <Copy className="h-4 w-4" />
+                    </button>
                     <button
                       type="button"
                       onClick={() => handleOpenEdit(item)}

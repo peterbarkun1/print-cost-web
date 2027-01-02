@@ -1632,14 +1632,19 @@ const HomePage = () => {
         label: str.customMat,
         icon: <MaterialSwatchIcon type={printType} color="#10B981" size="sm" />
       },
-      ...filteredFilaments.map((f) => ({
-        value: f.id,
-        label: `${f.name} (${f.materialType})`,
-        sublabel: `${f.brand ? `${f.brand} · ` : ""}${formatMoney(f.cost, settings.currencySymbol)}`,
-        icon: <MaterialSwatchIcon type={f.type} color={f.color} size="sm" />
-      }))
+      ...filteredFilaments.map((f) => {
+        const rem = Math.max(0, f.remainingGrams ?? f.spoolWeightGrams ?? 1000)
+        return {
+          value: f.id,
+          label: `${f.name} (${f.materialType})`,
+          sublabel: `${f.brand ? `${f.brand} · ` : ""}${formatMoney(f.cost, settings.currencySymbol)} · ${formatCompactNumber(rem)} ${str.gramsShort}`,
+          group: f.materialType,
+          searchText: `${f.name} ${f.brand ?? ""} ${f.materialType}`,
+          icon: <MaterialSwatchIcon type={f.type} color={f.color} size="sm" />
+        }
+      })
     ],
-    [filteredFilaments, printType, settings.currencySymbol, str.customMat]
+    [filteredFilaments, printType, settings.currencySymbol, str.customMat, str.gramsShort]
   )
 
   const printerSelectOptions: SelectOption[] = useMemo(
@@ -1709,7 +1714,7 @@ const HomePage = () => {
   return (
     <div className="min-h-screen overflow-x-clip pb-24 md:pb-16">
       {/* Top Navigation */}
-      <header className="sticky top-0 z-30 border-b border-[#DFE8E5] bg-white/90 backdrop-blur-md dark:border-[#242E36] dark:bg-[#0D1114]/90">
+      <header className="glass-card sticky top-0 z-30 rounded-none border-x-0 border-t-0">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:px-4 sm:py-3 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-3">
           <button
             type="button"
@@ -1931,7 +1936,7 @@ const HomePage = () => {
               </div>
 
               {/* Project & Client info (collapsible to keep first screen clean) */}
-              <section className="rounded-2xl border border-[#DFE8E5] bg-white px-4 py-3 sm:px-5 dark:border-[#242E36] dark:bg-[#151B20]">
+              <section className="glass-card rounded-2xl px-4 py-3 transition-colors hover:border-[#0E8A63]/35 sm:px-5 dark:hover:border-[#22C58B]/35">
                 <button
                   type="button"
                   onClick={() => setShowOrderDetails((v) => !v)}
@@ -2026,7 +2031,7 @@ const HomePage = () => {
               </section>
 
               {/* Unified Material + Print Time & Printer Card */}
-              <section className="rounded-2xl border border-[#DFE8E5] bg-white p-4 sm:p-5 dark:border-[#242E36] dark:bg-[#151B20]">
+              <section className="glass-card rounded-2xl p-4 transition-colors hover:border-[#0E8A63]/35 sm:p-5 dark:hover:border-[#22C58B]/35">
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="flex items-center gap-2 text-sm font-bold text-[#101B18] dark:text-[#F2F6F5]">
                     <Package className="h-4 w-4 text-[#0E8A63] dark:text-[#22C58B]" />
@@ -2213,7 +2218,7 @@ const HomePage = () => {
               </section>
 
               {/* Add-ons (Collapsible Progressive Disclosure) */}
-              <section className="rounded-2xl border border-[#DFE8E5] bg-white px-4 py-3.5 sm:px-5 dark:border-[#242E36] dark:bg-[#151B20]">
+              <section className="glass-card rounded-2xl px-4 py-3.5 transition-colors hover:border-[#0E8A63]/35 sm:px-5 dark:hover:border-[#22C58B]/35">
                 <button
                   type="button"
                   onClick={() => setShowExtrasSection((v) => !v)}
@@ -2457,7 +2462,7 @@ const HomePage = () => {
               </section>
 
               {/* Pricing & Discount Card */}
-              <section className="rounded-2xl border border-[#DFE8E5] bg-white p-5 dark:border-[#242E36] dark:bg-[#151B20]">
+              <section className="glass-card rounded-2xl p-5 transition-colors hover:border-[#0E8A63]/35 dark:hover:border-[#22C58B]/35">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-sm font-bold text-[#101B18] dark:text-[#F2F6F5]">{str.markupTitle}</h2>
                   <div
@@ -2547,7 +2552,7 @@ const HomePage = () => {
                         }}
                         onChange={(e) => handleMarkupSliderChange(e.target.value)}
                         aria-label={str.markupTitle}
-                        className="w-full cursor-pointer accent-[#0E8A63] dark:accent-[#22C58B]"
+                        className="emerald-slider w-full cursor-pointer"
                       />
                     </div>
 

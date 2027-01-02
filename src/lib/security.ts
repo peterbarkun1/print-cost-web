@@ -9,7 +9,7 @@ import type {
   WorkshopSettings
 } from "../types/calculator.ts"
 
-export const MAX_SLICER_FILE_BYTES = 50 * 1024 * 1024
+export const MAX_SLICER_FILE_BYTES = 150 * 1024 * 1024
 export const MAX_LOGO_FILE_BYTES = 2 * 1024 * 1024
 export const MAX_BACKUP_FILE_BYTES = 5 * 1024 * 1024
 

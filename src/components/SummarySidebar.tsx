@@ -129,48 +129,50 @@ export const SummarySidebar = ({
 
   return (
     <aside className="space-y-4">
-      <div className="overflow-hidden rounded-2xl border border-[#DFE8E5] bg-white shadow-sm dark:border-[#242E36] dark:bg-[#151B20]">
-        {/* Hero Selling Price */}
-        <div className="bg-gradient-to-br from-[#0E8A63] to-[#065F46] p-5 text-white dark:from-[#10B981] dark:to-[#047857]">
-          <div className="flex items-center justify-between gap-2 text-xs font-semibold tracking-wider uppercase text-white/80">
+      <div className="glass-card overflow-hidden rounded-3xl">
+        {/* Hero Selling Price (Spatial Atmospheric Glass Wash) */}
+        <div className="summary-header-wash p-5">
+          <div className="flex items-center justify-between gap-2 text-xs font-bold tracking-wider uppercase text-[#0E8A63] dark:text-[#22C58B]">
             <span className="truncate">{str.sellPrice}</span>
-            <span className="shrink-0">
+            <span className="shrink-0 rounded-full bg-[#0E8A63]/12 px-2.5 py-0.5 font-mono text-[11px] dark:bg-[#22C58B]/15">
               {str.marginLabel}: {formatCompactNumber(calc.marginPercent)}%
             </span>
           </div>
-          <div className="mt-2 flex flex-wrap items-baseline gap-2 break-words text-2xl font-extrabold tracking-tight tabular-nums sm:text-3xl">
+          <div className="mt-2.5 flex flex-wrap items-baseline gap-2.5 break-words text-3xl font-black tracking-tight tabular-nums text-[#0E8A63] sm:text-4xl dark:text-white">
             <RollingMoney value={calc.totalSellPrice} currencySymbol={currencySymbol} />
             {calc.discountAmount > 0 && (
-              <span className="text-sm font-semibold line-through text-white/65">
+              <span className="text-sm font-semibold line-through text-[#5D6F6A] dark:text-[#93A3AE]">
                 {formatMoney(calc.priceBeforeDiscount, currencySymbol)}
               </span>
             )}
           </div>
           {calc.discountAmount > 0 && (
-            <div className="mt-1 text-xs font-semibold text-amber-200">
+            <div className="mt-1 text-xs font-bold text-amber-600 dark:text-amber-300">
               {str.discountLabel}: −{formatMoney(calc.discountAmount, currencySymbol)}
             </div>
           )}
           {quantity > 1 && (
-            <div className="mt-1 break-words text-xs tabular-nums text-white/85">
+            <div className="mt-1 break-words text-xs font-medium tabular-nums text-[#5D6F6A] dark:text-[#93A3AE]">
               {formatMoney(calc.unitSellPrice, currencySymbol)} {str.perUnitLabel} × {quantity}
             </div>
           )}
 
-          <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-black/15 p-3 text-xs">
-            <div className="min-w-0">
-              <div className="truncate text-white/75">{str.costPrice}</div>
-              <div className="mt-0.5 break-words text-sm font-bold tabular-nums">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 text-xs">
+            <div className="glass-nested min-w-0 rounded-xl p-3">
+              <div className="truncate text-[#5D6F6A] dark:text-[#93A3AE]">{str.costPrice}</div>
+              <div className="mt-0.5 break-words text-sm font-extrabold tabular-nums text-[#101B18] dark:text-[#F2F6F5]">
                 <RollingMoney value={calc.totalCost} currencySymbol={currencySymbol} />
               </div>
             </div>
-            <div className="min-w-0">
-              <div className="truncate text-white/75">
+            <div className="glass-nested min-w-0 rounded-xl p-3">
+              <div className="truncate text-[#5D6F6A] dark:text-[#93A3AE]">
                 {str.profit} ({markupPercent >= 0 ? "+" : ""}{formatCompactNumber(markupPercent)}%)
               </div>
               <div
-                className={`mt-0.5 break-words text-sm font-bold tabular-nums ${
-                  calc.totalProfit < 0 ? "text-rose-200" : ""
+                className={`mt-0.5 break-words text-sm font-extrabold tabular-nums ${
+                  calc.totalProfit < 0
+                    ? "text-rose-600 dark:text-rose-400"
+                    : "text-[#0E8A63] dark:text-[#22C58B]"
                 }`}
               >
                 <RollingMoney

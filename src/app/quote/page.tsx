@@ -62,10 +62,10 @@ const QuoteViewerInner = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#F3F6F5] to-[#E6EFEA] px-4 py-8 text-[#101B18] sm:py-12 dark:from-[#0D1114] dark:to-[#11191E] dark:text-[#F2F6F5]">
+    <div className="min-h-screen px-4 py-8 text-[#101B18] sm:py-12 dark:text-[#F2F6F5]">
       <div className="mx-auto max-w-xl">
         {/* Main Client Quote Card */}
-        <article className="overflow-hidden rounded-3xl border border-[#DFE8E5] bg-white shadow-lg dark:border-[#242E36] dark:bg-[#151B20]">
+        <article className="glass-card overflow-hidden rounded-3xl">
           {/* Top Brand & Type Header */}
           <div className="border-b border-[#DFE8E5] px-6 py-5 dark:border-[#242E36]">
             <div className="flex items-center justify-between gap-3">

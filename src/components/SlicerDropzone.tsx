@@ -130,7 +130,7 @@ export const SlicerDropzone = ({
   }
 
   return (
-    <div className="rounded-2xl border border-[#DFE8E5] bg-white p-4 shadow-xs dark:border-[#242E36] dark:bg-[#151B20]">
+    <div className="glass-card rounded-2xl p-4 transition-colors hover:border-[#0E8A63]/35 dark:hover:border-[#22C58B]/35">
       <input
         ref={inputRef}
         type="file"

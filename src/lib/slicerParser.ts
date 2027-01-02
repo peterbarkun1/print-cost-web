@@ -592,6 +592,12 @@ export const parseSlicerFile = async (file: File, printType: PrintType = "FDM"):
     const buffer = await file.arrayBuffer()
     return parseStlBuffer(buffer, file.name, printType === "SLA" ? 100 : 20, printType)
   }
+  // For large .gcode files (> 2 MB), read only head (64 KB) + tail (96 KB) so 80-150 MB files parse in ~5 ms
+  if (file.size > 2 * 1024 * 1024) {
+    const headText = await file.slice(0, 65536).text()
+    const tailText = await file.slice(Math.max(0, file.size - 98304)).text()
+    return parseGcodeText(`${headText}\n${tailText}`, file.name)
+  }
   const text = await file.text()
   return parseGcodeText(text, file.name)
 }
